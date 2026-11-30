@@ -52,3 +52,13 @@
 - npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=3000 重試仍 EAI_AGAIN。無 lockfile/browser runtime。
 - 限制：尚無 cast 資源/冷卻、entity ID、完整事件上下文及佇列、世界狀態原子提交、異常/DOT、完整戰鬥 replay；轉換總和浮點邊界待加強；防禦與 modifiers 仍需 content schema 驗證。不得標記 P01-05/06/07 完成。無可玩遊戲。
 - 下一步：P01-05 穩定 ID/事件排序，P01-06 完整命中事件上下文與整合，P01-07 有界觸發佇列/冷卻/根事件與每 tick 上限；P01-01/02 npm 安裝仍需可連線環境。保留原規格，CI/pre-push 未啟用。
+
+## 2026-12-01｜V0.1 / LOG-0005｜事件上下文、穩定 ID 與技能觸發排程
+- 分支 feature/v0.1-core；PR #2 draft；基底 18e3a4ae12a4bba51f30e60eaba2cb61f671f0ec。P01-05/06/07 進行中，尚未完成完整里程碑。
+- 新增 packages/core/src/events.ts、packages/core/tests/events.test.mjs；core package exports 公開 ./damage、./events 子路徑；更新 COMBAT_RULES、狀態、README、CHANGELOG、雙交接文件。
+- StableIds 提供單調數字 ID、snapshot/restore 與溢位保護。contextualizeEvents 將 resolveHit 輸出加上 tick、rootCastId、sourceId、targetId、skillId、cause、tags、rulePath、depth、事件 ID。
+- TriggerScheduler：事件 ID 升序、規則 priority 升序再 ID；依事件種類/擁有者/標籤匹配；每規則實例最短冷卻6 tick（0.2s），跨 root；預設禁止由觸發技能再觸發，明確前置規則 allowlist 才允許，祖先重複仍拒絕；深度4、每 root 64、每 tick 256 intents / 1024 輸入事件、最多1024個活躍 root、512規則。重複/過期事件與超量輸入拒絕，記錄各類抑制原因。DOT 不可發 hit/critical，damage/kill 須明確 allowDot。
+- 驗證：Node 22.16.0 / npm 10.9.2 / 全域 tsc 5.8.3；npm run typecheck PASS；npm test 29 pass、0 fail（原17+12）。新增測試覆蓋 ID 還原/溢位、resolveHit 事件上下文、規則排序/篩選、chain policy/循環/深度、冷卻邊界、root/tick 預算、事件重複/過期、DOT 政策、無效規則與輸入預算。package exports 更新後重新跑完整測試仍通過。Node strip-types 實驗警告仍在。
+- npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=3000 再次失敗 EAI_AGAIN。未跑 lint/build/e2e/Vitest/CI/benchmark，沒有 lockfile、Phaser runtime 或可玩版本。
+- 設計界線：排程只產生 TriggerIntent，不直接施法，不遞迴呼叫；冷卻/預算於接受 intent 時消耗，尚未定案失效施法補償政策。規則 ID 必須是全局唯一的來源實例 ID；事件來源/祖先由可信世界模組產生，非外部任意輸入。呼叫端負責實際技能 tags、目標與資源驗證、世界狀態原子提交、root 終止、跨批次事件 ID 單調。未實作 scheduler 完整 snapshot、延遲排程、異常狀態/DOT 傷害、擊殺去重於世界層、完整 replay、轉換浮點邊界修正、content schema；不得將 P01-05/06/07 全部標完成。
+- 下一步：實作最小 headless combat world（實體狀態/技能成本/冷卻/命中原子提交、iterative intent queue、合法 root 生命週期與同 seed replay），補 scheduler checkpoint 及轉換浮點測試；再加入 ailments/DOT、CI/pre-push；P01-01/02 仍需可連 npm 環境。
