@@ -1,0 +1,19 @@
+# Roadmap
+## V0.0 Foundation
+Design baseline, AGENTS, architecture, status, changelog. Review proposed defaults; no runtime code.
+## V0.1 Core & engine spike
+Initialize npm workspaces, strict TS, lint/Vitest/Playwright/Vite React, Phaser 4 stable pinned after docs and compatibility check. Benchmark minimal Phaser scene as specified in architecture. Implement seeded RNG, fixed tick, tags/modifier algebra, damage/events with tests. CI target scripts. Gate: reproducible tests, build and engine smoke; record ADR.
+## V0.2 Build
+Small working talent graph, two active/three support gems, gear and sockets, then expand to target. Gate: validated builds, support links alter combat stats, no disconnected allocation, no item/gem loss.
+## V0.3 Combat
+Playable arena with movement, aiming, two distinct skills, enemy AI and feedback. Core owns simulation. Gate: identical headless/replay rules and performance smoke.
+## V0.4 Tower
+20F, elites, two bosses, accelerated cleared floors, death to 1F. Integrate minimal durable profile immediately; no release with destructive death.
+## V0.5 Permanent progression
+Full XP/level, item/gem drops, crafting, migrations, export/import, reward idempotence. Gate: death/reload preserve committed data, no duplicate rewards.
+## V0.6 Build lab
+Headless batch simulator, build comparison, balance fixtures, three viable archetypes.
+## V0.7 UX and polish
+Mobile, controls, accessibility, original art/sound, offline PWA after save verification. Deploy preview to Vercel after runnable build.
+## V1.0
+50F and content targets from GDD, performance and playtest gates. V2 100F+ endless. Milestones are scope proposals, not dates or completion promises.

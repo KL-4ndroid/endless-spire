@@ -1,0 +1,6 @@
+# Balance and simulator
+All numeric tuning is provisional, not verified gameplay.
+Baseline profile and seeds kept as fixtures; no UI/render imports in simulator. Simulate same core with deterministic scripted movement/targeting policies; not proof of fun or real player skill.
+Track median/p10/p90 highest floor, clear time, boss TTK, deaths by cause, effective damage, uptime, resource starvation, defense and item progression. Compare builds at equal level, talent points and loot budget across ≥30 seeds initially; expand to 1000+ runs after performance profiling. Avoid ranking based only on DPS.
+Initial target normal floors 20–90s near frontier, lower cleared floors much faster; Boss telegraphs readable and avoidable, no hard immunities. At least three distinct V0 archetypes viable (e.g. melee, elemental, projectile). Test support tradeoffs and sustain. No single mandatory keystone or support; if best-in-slot dominates across all archetypes, review.
+Test monotonic/stat bounds, zero denominators, extreme attack speed, poison stacking cap, chain targets, recursion budget, RNG reproducibility, loot distributions and replay. Document seeds, content version and policies in reports; store summaries not giant generated logs. Change one tuning family per PR when practical.
