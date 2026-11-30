@@ -33,3 +33,12 @@
 - 交接注意（環境、存檔、依賴、部署、未提交事項）：
 
 不得將預計工作寫成完成；不得把沒有執行的測試標為通過。不需要記錄秘密或私人資料。
+
+## 2026-12-01｜V0.1 / LOG-0003｜合併設計基礎、獨立核心第一批
+- 分支：feature/v0.1-core；基底 c71c9e2f5e34404197c8806a0a46085950c541e6。PR #1 已合併，main 已核對。
+- 任務：P00-03 完成；P01-01/02 部分完成但 npm DNS 阻塞；P01-05/06 進行中。
+- 新增 package.json、packages/core/{package.json,tsconfig.json,src/index.ts,tests/core.test.mjs}、docs/adr/0001-phaser-selection.md；更新雙交接文件、README、開發狀態、CHANGELOG。
+- 實作 Mulberry32 RNG snapshot/restore、30Hz 固定步進、時間轉 tick、flat/increased/more 與標籤篩選、穩定 modifier ID 排序與錯誤檢查。尚缺 entity ID allocator、完整戰鬥 replay、傷害轉換/抗性/爆擊/事件及觸發佇列。
+- 本地 Node 22.16.0 / npm 10.9.2 / 全域 TypeScript 5.8.3：npm run typecheck 成功；npm test（Node strip-types）8 pass、0 fail。strip-types 有實驗功能警告。尚未跑 lint/build/e2e/Vitest/CI/benchmark。
+- 官方確認 Phaser 4.2.1 候選；npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=6000 失敗 EAI_AGAIN，無法安裝、建立 lockfile 或驗證瀏覽器。首次 GitHub 批次提交超過工具呼叫上限，改用既有 blob SHA 保留其他文件並原子提交。
+- 下一步：可連 npm 環境完成 P01-01/02，核對 exports、建立 React/Vite 最小場景與 lockfile、瀏覽器 smoke；P01-03 CI/pre-push/Vitest；完成 P01-05/06 剩餘功能。未部署，無可玩遊戲或實際存檔。

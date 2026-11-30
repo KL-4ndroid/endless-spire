@@ -5,3 +5,7 @@
 - Recorded provisional design choices and V0.1 acceptance gates.
 - Documentation only: no runtime code, tests or deployment.
 - Added mandatory per-push development log and actionable development plan (LOG-0002), with AI session handoff and future CI validation.
+
+## V0.1 — 2026-12-01 (in development)
+- Added pure TypeScript core workspace, seeded RNG, fixed clock, modifier algebra and 8 passing local tests.
+- Confirmed Phaser 4.2.1 candidate; npm registry DNS failure prevents dependency install/lockfile and runtime validation. No playable game or deployment yet.

@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：1（LOG-0002）  
-目前里程碑：V0.0 已提交，待合併 PR #1；V0.1 尚未開始。  
-目前分支：foundation/v0.0；main 仍是初始版本（本次修改前確認）。  
-下一個任務：P00-03，完成後從 P01-01 開始。
+計畫修訂：2（LOG-0003）  
+目前里程碑：V0.0 已合併；V0.1 核心第一批進行中。  
+目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
+下一個任務：解除 npm DNS 阻塞，完成 P01-01/02；可獨立推進 P01-05/06。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -18,13 +18,13 @@
 |---|---|---|---|
 | P00-01 | DONE | GDD、架構、系統規格、AGENTS 已提交（3187057） | — |
 | P00-02 | DONE | 建立日誌/計畫與每次推送規則；對應 LOG-0002 | P00-01 |
-| P00-03 | REVIEW | 審查 PR #1 並合併；確認 main 含完整規格 | P00-02 |
-| P01-01 | TODO | 確認官方 Phaser 4 穩定版本、API、Node/npm；記錄 ADR 與選型理由 | P00-03 |
-| P01-02 | TODO | npm workspaces、strict TS、React/Vite、Phaser 最小場景、鎖定依賴；本地可啟動 | P01-01 |
+| P00-03 | DONE | 審查 PR #1 並合併；確認 main 含完整規格 | P00-02 |
+| P01-01 | BLOCKED | 確認官方 Phaser 4 穩定版本、API、Node/npm；記錄 ADR 與選型理由 | P00-03 |
+| P01-02 | BLOCKED | npm workspaces、strict TS、React/Vite、Phaser 最小場景、鎖定依賴；本地可啟動 | P01-01 |
 | P01-03 | TODO | lint/typecheck/Vitest/build/Playwright；CI 與 pre-push 日誌/計畫雙檔檢查；執行並記錄結果 | P01-02 |
 | P01-04 | TODO | Phaser benchmark：100/300/500 怪物、1000 投射物、p95 frame/sim tick、10 分鐘記憶體；桌面與實機手機證據或明列未驗證 | P01-02 |
-| P01-05 | TODO | 純 TS seeded RNG、固定 tick、穩定 ID 與順序；相同種子/輸入重播一致 | P01-02 |
-| P01-06 | TODO | 屬性、flat/increased/more、轉換、爆擊、抗性與傷害事件；測試邊界 | P01-05 |
+| P01-05 | DOING | 純 TS seeded RNG、固定 tick、穩定 ID 與順序；相同種子/輸入重播一致 | P01-02 |
+| P01-06 | DOING | 屬性、flat/increased/more、轉換、爆擊、抗性與傷害事件；測試邊界 | P01-05 |
 | P01-07 | TODO | 觸發佇列、冷卻與事件上限；防遞迴；完成 V0.1 gates | P01-03～06 |
 | P02-01 | TODO | 天賦圖、可達性、配置/退點驗證 | P01-07 |
 | P02-02 | TODO | 裝備、詞綴、插槽圖、技能石相容性與連線；先 2 主動/3 輔助 | P01-07 |
@@ -43,8 +43,8 @@
 
 ## 3. 下一次工作包（交接）
 1. 讀取 AGENTS.md、本文件、DEVELOPMENT_LOG.md 最新項、docs/DEVELOPMENT_STATE.md、Git status 與實際分支。
-2. 確認 PR #1 合併狀態；未獲授權不得擅自合併；不基於落後的 main 建立新實作。
-3. V0.1 從 P01-01 開始，查官方文件，記錄實際 Node/npm/Phaser 版本。先最小場景及核心測試，不提前開發全部內容。
+2. PR #1 已合併；核對 feature/v0.1-core 最新提交與 PR，不在落後分支開工。
+3. 完成 P01-01/02：可連 npm 的環境安裝 Phaser 4.2.1 候選、React/Vite，生成 lockfile 並 smoke；接著 P01-03/04。獨立核心已有 RNG、clock、modifier，P01-05 尚需 ID/事件排序與完整 replay，P01-06 尚需傷害、爆擊、轉換、抗性及事件。
 4. 驗證後更新日誌與計畫：每個任務實際狀態、測試、風險、下一步。提交並推送同一批變更。
 5. 若出現阻塞，列出原因及替代方案，停止依賴此任務的工作，不將其標為完成。
 
@@ -57,4 +57,5 @@
 
 ## 5. 計畫修訂與阻塞
 - rev 1 / LOG-0002：加入每次推送雙文件更新、細分可追蹤任務 ID、V0.1 CI/pre-push 防漏檢查。
-- 目前阻塞：PR #1 未合併；無可執行程式或效能證據。未發現需要使用者另行建立帳號或資料庫的需求。
+- rev 2 / LOG-0003：PR #1 已合併；純 TS core 第一批實作及 8 項本地測試通過。P01-01/02 部分完成但 npm DNS 受阻；P01-05/06 先開發不依賴 browser 的子項，尚未通過完整 gates。
+- 目前阻塞：npm registry EAI_AGAIN；無 lockfile、Phaser/React/Vite runtime、CI 或效能證據。Node test runner 暫用，Vitest/Playwright 待安裝。
