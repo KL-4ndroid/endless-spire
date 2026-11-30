@@ -1,0 +1,20 @@
+# Architecture v0.1
+## 選型
+Phaser 4 stable（候選，V0.1 前置驗證；失敗採成熟 Phaser 3 或重新評估）；TypeScript strict、React、Vite、Zustand（UI）、Zod、Dexie/IndexedDB、Vitest、Playwright、PWA 後續、Vercel 靜態部署。Tailwind 視需求加入。版本經 npm/官方文件確認後鎖定，不在此假設最新版本。
+## 模組（npm workspaces 提案）
+packages/core: IDs, RNG, stat algebra, tags, event contracts.
+packages/build-engine: passive tree, equipment, socket graph, compile Build.
+packages/combat-engine: simulation, movement, collisions, skill dispatch, targeting, status, triggers.
+packages/loot-engine: weighted pools, rarity, crafting.
+packages/tower-engine: seeded floor composition, run transitions, progression.
+packages/simulator: headless simulation using same rules.
+content/: validated JSON for skills, supports, talents, items, monsters, bosses.
+apps/web/: React shell, Phaser adapter, storage adapter, UI and assets.
+tests/: unit/integration/e2e/balance fixtures.
+Dependency DAG: core <- build-engine, loot-engine; core/build <- combat; combat/loot <- tower; tower <- simulator/web. Avoid cycles.
+## Runtime
+Core exposes init(seed, profile, run), dispatch(command), step(ticks), snapshot(), drainEvents(). Fixed 30 Hz tick initially; renderer interpolates at display refresh. Input commands timestamped by tick; ordered event queue; seeded separate RNG streams for combat/loot/tower. Core owns movement/collision with simple circles/grid broadphase; no second authority in Phaser physics. Rendering events are readonly; React subscribes to throttled snapshots, never every particle. Worker optional after profiling, uses same simulation. Pause stops simulation tick, not wall clock.
+## Performance spike
+Test desktop and real mobile/browser (iOS Safari important); 100/300/500 mobs and 1000 projectiles; frame time p50/p95, sim tick p95, memory growth over 10 min. Initial target p95 frame <=33ms on representative mobile at baseline 100 mobs, 60fps desktop goal; report hardware/browser and actual counts. Object pools/culling/limited floating text; degrade cosmetics not rules. If Phaser 4 stable APIs or mobile compatibility fail, record ADR before fallback.
+## CI
+Install from lockfile, typecheck/lint/test/build, Playwright smoke, seeded regressions. No service secrets or account required.
