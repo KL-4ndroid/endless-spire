@@ -96,6 +96,21 @@ export class TriggerScheduler {
     }).sort((a,b)=>a.priority-b.priority || compare(a.id,b.id));
     for (const r of this.rules) for (const id of r.allowFromRuleIds) if (!unique.has(id)) throw new RangeError('Unknown ancestor rule');
   }
+  /** Isolated in-memory transaction copy; not a serialized save format. */
+  fork(): TriggerScheduler {
+    const copy = new TriggerScheduler(this.rules, this.limits);
+    copy.tick = this.tick; copy.accepted = this.accepted;
+    copy.lastEventId = this.lastEventId; copy.lastRootId = this.lastRootId;
+    for (const [id,count] of this.roots) copy.roots.set(id,count);
+    for (const [id,until] of this.ready) copy.ready.set(id,until);
+    copy.seen = new Set(this.seen);
+    return copy;
+  }
+  snapshot() {
+    return { tick:this.tick, accepted:this.accepted, lastEventId:this.lastEventId,
+      lastRootId:this.lastRootId, roots:[...this.roots].sort((a,b)=>compare(a[0],b[0])),
+      ready:[...this.ready].sort((a,b)=>compare(a[0],b[0])), seen:[...this.seen].sort((a,b)=>a-b) };
+  }
   beginTick(tick: number): void {
     integer(tick,0,Number.MAX_SAFE_INTEGER-1000000);
     if (tick <= this.tick) throw new RangeError('Tick must increase');

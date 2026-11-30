@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：4（LOG-0005）  
-目前里程碑：V0.0 已合併；V0.1 核心第三批（戰鬥事件與技能觸發排程）已實作，整體進行中。  
+計畫修訂：5（LOG-0006）  
+目前里程碑：V0.0 已合併；V0.1 核心第四批（最小無畫面戰鬥世界）已實作，整體進行中。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P01-05/06/07 headless combat world、施法與 iterative trigger intent 整合及 replay；P01-01/02 npm DNS 仍待解除。
+下一個任務：P01-05/06/07 異常狀態/DOT、資源恢復、轉換浮點邊界、checkpoint/restore；P01-03 獨立雙文件檢查；P01-01/02 npm DNS 仍待解除。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -44,7 +44,7 @@
 ## 3. 下一次工作包（交接）
 1. 讀取 AGENTS.md、本文件、DEVELOPMENT_LOG.md 最新項、docs/DEVELOPMENT_STATE.md、Git status 與實際分支。
 2. PR #1 已合併；核對 feature/v0.1-core 最新提交與 PR，不在落後分支開工。
-3. 完成 P01-01/02：可連 npm 的環境安裝 Phaser 4.2.1 候選、React/Vite，生成 lockfile 並 smoke；接著 P01-03/04。獨立核心已有 RNG、clock、modifier、resolveHit、StableIds、contextualizeEvents、TriggerScheduler（29 項測試通過）。P01-05 尚需完整 replay/世界 ID 整合；P01-06 尚需 cast/世界狀態/資源冷卻/浮點轉換邊界；P01-07 尚需 iterative intent consumer、scheduler checkpoint、真實施法/目標及 root 生命週期驗證、全 gates。下一工作包先完成 minimal headless world，不提前製作完整技能內容。
+3. 完成 P01-01/02：可連 npm 的環境安裝 Phaser 4.2.1 候選、React/Vite，生成 lockfile 並 smoke；接著 P01-03/04。獨立核心已有 CombatWorld（40 項測試通過）、單體真實施法/資源冷卻/FIFO intent/死亡去重/同 seed 重播/整 tick 回滾。P01-05 尚需動態 ID、持久 checkpoint/restore；P01-06 尚需異常/DOT、資源恢復、浮點轉換邊界、完整技能條件；P01-07 尚需延遲事件、跨 tick root 與實際多目標政策、全 gates。下一工作包為異常/DOT 與恢復、checkpoint 契約；可獨立推進 P01-03 的雙文件驗證（不依賴 npm）。
 4. 驗證後更新日誌與計畫：每個任務實際狀態、測試、風險、下一步。提交並推送同一批變更。
 5. 若出現阻塞，列出原因及替代方案，停止依賴此任務的工作，不將其標為完成。
 
@@ -60,4 +60,5 @@
 - rev 2 / LOG-0003：PR #1 已合併；純 TS core 第一批實作及 8 項本地測試通過。P01-01/02 部分完成但 npm DNS 受阻；P01-05/06 先開發不依賴 browser 的子項，尚未通過完整 gates。
 - rev 3 / LOG-0004：實作單次命中傷害計算及基礎事件（17 項測試通過）；P01-06 仍 DOING，P01-05 尚缺 ID/完整 replay，P01-07 待實作。flat 傷害以每類 added vector 傳入，防轉換重複加值。
 - rev 4 / LOG-0005：實作穩定 ID、完整事件上下文及有界 trigger intent 排程（累計29項通過）。P01-07 DOING，P01-05/06 仍 DOING；排程不等同實際施法，完整世界整合/replay/checkpoint/異常狀態待完成。暫定限制見 COMBAT_RULES；不變更核心遊戲方向。
+- rev 5 / LOG-0006：整合最小同步單體 CombatWorld，實際扣除資源/冷卻/傷害/觸發、死亡去重、同 seed 重播與整 tick 回滾；40項測試重新執行全通過。暫定每 tick 16 直接施法＋240觸發 intents，無效 intent 不返還觸發預算/冷卻。不等同完整戰鬥或持久存檔。P01-05/06/07 仍 DOING。下一步異常/DOT、恢復及 checkpoint；P01-03 無依賴雙文件檢查可並行。
 - 目前阻塞：本次再次重試 npm registry EAI_AGAIN；無 lockfile、Phaser/React/Vite runtime、CI 或效能證據。Node test runner 暫用，Vitest/Playwright 待安裝。

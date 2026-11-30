@@ -62,3 +62,13 @@
 - npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=3000 再次失敗 EAI_AGAIN。未跑 lint/build/e2e/Vitest/CI/benchmark，沒有 lockfile、Phaser runtime 或可玩版本。
 - 設計界線：排程只產生 TriggerIntent，不直接施法，不遞迴呼叫；冷卻/預算於接受 intent 時消耗，尚未定案失效施法補償政策。規則 ID 必須是全局唯一的來源實例 ID；事件來源/祖先由可信世界模組產生，非外部任意輸入。呼叫端負責實際技能 tags、目標與資源驗證、世界狀態原子提交、root 終止、跨批次事件 ID 單調。未實作 scheduler 完整 snapshot、延遲排程、異常狀態/DOT 傷害、擊殺去重於世界層、完整 replay、轉換浮點邊界修正、content schema；不得將 P01-05/06/07 全部標完成。
 - 下一步：實作最小 headless combat world（實體狀態/技能成本/冷卻/命中原子提交、iterative intent queue、合法 root 生命週期與同 seed replay），補 scheduler checkpoint 及轉換浮點測試；再加入 ailments/DOT、CI/pre-push；P01-01/02 仍需可連 npm 環境。
+
+## 2026-12-01｜V0.1 / LOG-0006｜最小無畫面戰鬥世界
+- 分支 feature/v0.1-core；PR #2 draft；基底 b5cf5137c3f24fabdc4a66a6d6004579f6e6fa30。任務 P01-05/06/07 進行中。
+- 新增 packages/core/src/world.ts、packages/core/tests/world.test.mjs；events.ts 加 fork/snapshot；core package exports 加 ./world；更新 COMBAT_RULES、狀態、README、CHANGELOG 與雙交接文件。
+- CombatWorld 整合 seeded RNG、穩定 ID、實體狀態、技能持有、隊伍、單體命中、魔力、施法冷卻與 FIFO 觸發 intent 消費；玩家和怪物共用規則。每次 step 進一 tick，按輸入順序執行直接施法與其連鎖，結束後關閉 root。死亡目標不可再擊殺；錯誤施法不扣資源。每 tick 複製實體、技能冷卻、RNG、IDs、scheduler，全部結算成功才提交；引擎例外回滾整個 tick，普通拒絕為正常結果。
+- 暫定決策：每 tick 最多16直接施法、240觸發 intents，為最多4個事件/施法的1024事件上限預留空間；觸發技能也支付自身魔力與冷卻；已接受但後來因死亡/魔力/冷卻失效的 intent 不退觸發規則的預算/冷卻，不扣實際技能資源。不自動轉換死亡目標。內容為可信開發資料，尚非完整 schema。現為單體即時結算，無移動/AI/時間延遲/恢復/多目標。
+- 實際驗證：Node 22.16.0 / npm 10.9.2 / 全域 tsc 5.8.3；npm run typecheck PASS；npm test 40 pass、0 fail（原29項重新執行＋11新項）；原始核心3檔與既有3測試檔以 git hash-object 核對 GitHub blob。新增測試涵蓋爆擊→冰霜實際傷害與雙成本、技能/觸發冷卻、無效施法不消耗 RNG/ID、魔力不足觸發、死亡去重、怪物施法、同 seed/命令重播、資料隔離、無效內容、超量命令與中途例外回滾、scheduler fork。雷電30傷害＋冰霜15，敵人10盾消失、100生命降65、玩家100魔力降85。Node strip-types 實驗警告仍存在。
+- 本地重試 npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=2500 失敗 EAI_AGAIN。未跑 lint/build/e2e/Vitest/CI/benchmark；未產生 lockfile/Phaser runtime/可玩網頁，未部署。
+- 限制：snapshot 僅觀察用途與 in-memory fork，不是持久化存檔/restore；世界使用每 tick 完整複製，尚無效能基準。沒有延遲事件、多目標/擊殺後新目標、異常狀態/DOT、生命/魔力恢復、完整技能條件、轉換浮點邊界或通用 content schema。實體 ID 由呼叫端提供且唯一，並非動態生成。P01-05/06/07 仍 DOING，不宣稱完整引擎通過 gates。
+- 下一步：最小異常狀態/DOT 與資源恢復，補轉換浮點邊界及 checkpoint/restore 契約；並行 P01-03 無依賴的 Git pre-push/CI 雙文件檢查；P01-01/02 npm/Phaser 安裝仍受阻，之後依計畫 P01-04 效能驗證。
