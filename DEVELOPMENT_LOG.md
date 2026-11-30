@@ -72,3 +72,12 @@
 - 本地重試 npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=2500 失敗 EAI_AGAIN。未跑 lint/build/e2e/Vitest/CI/benchmark；未產生 lockfile/Phaser runtime/可玩網頁，未部署。
 - 限制：snapshot 僅觀察用途與 in-memory fork，不是持久化存檔/restore；世界使用每 tick 完整複製，尚無效能基準。沒有延遲事件、多目標/擊殺後新目標、異常狀態/DOT、生命/魔力恢復、完整技能條件、轉換浮點邊界或通用 content schema。實體 ID 由呼叫端提供且唯一，並非動態生成。P01-05/06/07 仍 DOING，不宣稱完整引擎通過 gates。
 - 下一步：最小異常狀態/DOT 與資源恢復，補轉換浮點邊界及 checkpoint/restore 契約；並行 P01-03 無依賴的 Git pre-push/CI 雙文件檢查；P01-01/02 npm/Phaser 安裝仍受阻，之後依計畫 P01-04 效能驗證。
+
+## 2026-12-01｜V0.1 / LOG-0007｜異常狀態、DOT、資源恢復
+- 分支 feature/v0.1-core；PR #2；基底 4c2d2927f9de2d39ced6b386e85ee7d8a3a86da9。P01-05/06/07 仍 DOING。
+- 新增 ailments.ts、ailments.test.mjs、./ailments export；更新 world.ts、damage.ts 及雙交接文件、README、CHANGELOG、COMBAT_RULES、DEVELOPMENT_STATE。
+- 六種異常實際作用於同步戰鬥：ignite/bleed 最強單層，poison 每目標20層；chill 延長新施法冷卻，shock 提升後續承傷，freeze 禁止施法（Boss 轉 chill）。凍結時間最多15 tick，之後15 tick免疫窗口，防永久控制。DOT magnitude 是每 tick 基礎傷害，火/混沌抗性、護盾優先；流血不使用 hit armor；不產生 hit/critical。新施加效果從下一 tick 開始 DOT；控制立即生效。生命/魔力每秒恢復按30Hz結算，上限與死亡保護。
+- DOT 脈衝產生新 root，保留來源 rulePath，防止自我/祖先反覆觸發，仍需 allowDot；非最終跨 tick root 契約。全局64異常上限，世界 tickTriggers 下調208，16 direct +208 trigger最多896 hit events，64 DOT最多128 events，總計1024。超額異常不新增（暫無診斷 UI）。固定 seed、tick 回滾包含異常與 freezeReady。轉換排序前置及1e-12容差/正規化修補浮點超額。
+- 實測：Node22.16.0/npm10.9.2/全域tsc5.8.3；首次 typecheck 發現 readonly maxLife/maxMana，改成 MutableEntity 後通過；npm run typecheck PASS；npm test 52 pass / 0 fail（40舊+12新），Node strip-types 實驗警告。測試涵蓋精確DOT脈衝、抗性、護盾、死亡、疊層、冰凍與Boss、感電、恢復、DOT觸發祖先、上限、轉換容差、重播/回滾、防永久冰凍。npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=2500 仍 EAI_AGAIN。
+- 暫定數值及限制：異常基礎傷害由 skill spec 設定，尚未從技能傷害與Build自動推導，無擴散/免疫詞綴、抗性穿透對DOT、移動冰緩、完整控制抗性、狀態套用事件、效能驗證；64全局上限可能限制群怪流派，後續需 profiling/分配策略。snapshot 非可還原存檔；未完成 npm lockfile、Phaser/React/Vite、CI/pre-push、lint/build/e2e/Vitest/benchmark。未部署。
+- 下一步：P01-05/07 checkpoint/restore 與同 seed 跨還原重播，P01-03 先做不依賴 npm 的雙文件驗證；P01-01/02 仍待可連 npm 環境。P01-06 尚需正式技能條件、Build 編譯與完整狀態語義驗證。不得提前宣稱 V0.1 完成。

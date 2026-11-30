@@ -9,7 +9,7 @@ export type HitInput = Readonly<{
   conversions?: readonly Conversion[]; modifiers?: readonly Modifier[]; tags?: readonly string[];
   critChance?: number; critMultiplier?: number; bypassShield?: boolean;
 }>;
-export type Defense = Readonly<{ life: number; shield: number; armor: number; resistance?: DamageVector; penetration?: DamageVector }>;
+export type Defense = Readonly<{ life: number; shield: number; armor: number; resistance?: DamageVector; penetration?: DamageVector; damageTakenMultiplier?: number }>;
 export type HitEvent = Readonly<{ kind: 'hit' | 'critical' | 'damage' | 'kill'; amount?: number }>;
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 function finite(n: number): number { if (!Number.isFinite(n)) throw new RangeError('Non-finite damage input'); return n; }
@@ -21,7 +21,7 @@ function validateConversions(rules: readonly Conversion[]): void {
   for (const { from, to, fraction } of rules) {
     if (!DAMAGE_TYPES.includes(from) || !DAMAGE_TYPES.includes(to) || from === to || nonnegative(fraction) > 1) throw new RangeError('Invalid conversion');
     sums[from] += fraction;
-    if (sums[from] > 1) throw new RangeError('Conversion exceeds 100%');
+    if (sums[from] > 1 + 1e-12) throw new RangeError('Conversion exceeds 100%');
     const targets = edges.get(from) ?? new Set<DamageType>(); targets.add(to); edges.set(from, targets);
   }
   const visiting = new Set<DamageType>(), done = new Set<DamageType>();
@@ -38,8 +38,7 @@ function validateConversions(rules: readonly Conversion[]): void {
 export function resolveHit(input: HitInput, defense: Defense, rng: SeededRng) {
   const life = nonnegative(defense.life), shield = nonnegative(defense.shield), armor = nonnegative(defense.armor);
   if (life === 0) throw new RangeError('Target is already dead');
-  const rules = [...(input.conversions ?? [])]; validateConversions(rules);
-  rules.sort((a,b) => DAMAGE_TYPES.indexOf(a.from)-DAMAGE_TYPES.indexOf(b.from) || DAMAGE_TYPES.indexOf(a.to)-DAMAGE_TYPES.indexOf(b.to) || a.fraction-b.fraction);
+  const rules = [...(input.conversions ?? [])].sort((a,b) => DAMAGE_TYPES.indexOf(a.from)-DAMAGE_TYPES.indexOf(b.from) || DAMAGE_TYPES.indexOf(a.to)-DAMAGE_TYPES.indexOf(b.to) || a.fraction-b.fraction); validateConversions(rules);
   const mods = input.modifiers ?? [];
   if (mods.some(m => m.stat === 'damage' && m.operation === 'flat')) throw new RangeError('Use added vector for flat damage');
   const raw = vector(), mitigated = vector();
@@ -50,24 +49,26 @@ export function resolveHit(input: HitInput, defense: Defense, rng: SeededRng) {
   for (const source of DAMAGE_TYPES) {
     const amount = nonnegative(nonnegative(input.base[source] ?? 0) + nonnegative(input.added?.[source] ?? 0) * effectiveness);
     const outgoing = rules.filter(r => r.from === source);
-    const remaining = Math.max(0, 1 - outgoing.reduce((n,r) => n+r.fraction,0));
+    const sum = outgoing.reduce((n,r) => n+r.fraction,0);
+    const remaining = Math.max(0, 1 - sum);
     const apply = (target: DamageType, portion: number) => {
       if (portion === 0) return;
       const tags = [...new Set([...(input.tags ?? []), source, target])];
       raw[target] = nonnegative(raw[target] + resolveStat(amount * portion, 'damage', mods, tags));
     };
     apply(source, remaining);
-    for (const rule of outgoing) apply(rule.to, rule.fraction);
+    for (const rule of outgoing) apply(rule.to, rule.fraction / Math.max(1,sum));
   }
   // Validate all defense values before consuming RNG; prepare both outcomes.
   const resist = vector();
   for (const type of DAMAGE_TYPES) resist[type] = clamp(clamp(finite(defense.resistance?.[type] ?? 0), -.5, .75) - nonnegative(defense.penetration?.[type] ?? 0), -.5, .75);
+  const taken = nonnegative(defense.damageTakenMultiplier ?? 1);
   function outcome(multiplier: number) {
     const result = vector();
     for (const type of DAMAGE_TYPES) {
       const hit = nonnegative(raw[type] * multiplier);
       const reduction = type === 'physical' ? (hit === 0 || armor === 0 ? 0 : Math.min(.9, 1 / (1 + 5 * (hit / armor)))) : resist[type];
-      result[type] = nonnegative(hit * (1-reduction));
+      result[type] = nonnegative(hit * (1-reduction) * taken);
     }
     return { result, total: nonnegative(DAMAGE_TYPES.reduce((sum,type)=>sum+result[type],0)) };
   }
