@@ -9,3 +9,4 @@
 ## V0.1 — 2026-12-01 (in development)
 - Added pure TypeScript core workspace, seeded RNG, fixed clock, modifier algebra and 8 passing local tests.
 - Confirmed Phaser 4.2.1 candidate; npm registry DNS failure prevents dependency install/lockfile and runtime validation. No playable game or deployment yet.
+- Added single-hit damage resolution with five damage types, one-pass conversion, critical hits, armor/resistance/penetration, shield/life and basic ordered hit events. 17 total local tests pass. Full event context, cast validation, ailments, triggers and world integration pending. npm DNS retry still failed.

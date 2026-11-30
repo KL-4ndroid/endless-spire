@@ -3,8 +3,8 @@
 私人開發中的單機 Web ARPG（名稱暫定）。永久角色養成、自由天賦、技能石連線、隨機裝備、高塔挑戰。死亡保留永久成長，從 1F 重新開始。
 
 ## 開發狀態
-V0.0 已合併；V0.1 獨立核心第一批已實作（RNG、固定 tick、詞綴計算）。尚無可玩遊戲或 Phaser runtime。
-本地驗證：Node 22.16.0、npm 10.9.2、TypeScript 5.8.3。`npm run typecheck`、`npm test`（8 tests pass）使用全域 tsc/Node 內建測試。npm DNS 受阻，尚無 lockfile；正常安裝與瀏覽器驗證待完成。詳見 [ADR-0001](docs/adr/0001-phaser-selection.md) 及開發計畫。
+V0.0 已合併；V0.1 獨立核心第二批已實作（RNG、固定 tick、詞綴、五類傷害、轉換、爆擊、防禦、護盾及基礎事件）。尚無可玩遊戲或 Phaser runtime。
+本地驗證：Node 22.16.0、npm 10.9.2、TypeScript 5.8.3。`npm run typecheck`、`npm test`（17 tests pass）使用全域 tsc/Node 內建測試。npm DNS 受阻，尚無 lockfile；正常安裝與瀏覽器驗證待完成。詳見 [ADR-0001](docs/adr/0001-phaser-selection.md) 及開發計畫。
 
 ## 永久開發交接（每次推送必讀及更新）
 - [開發計畫](DEVELOPMENT_PLAN.md)：任務 ID、目前狀態、驗收與下一步。

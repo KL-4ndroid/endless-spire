@@ -42,3 +42,13 @@
 - 本地 Node 22.16.0 / npm 10.9.2 / 全域 TypeScript 5.8.3：npm run typecheck 成功；npm test（Node strip-types）8 pass、0 fail。strip-types 有實驗功能警告。尚未跑 lint/build/e2e/Vitest/CI/benchmark。
 - 官方確認 Phaser 4.2.1 候選；npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=6000 失敗 EAI_AGAIN，無法安裝、建立 lockfile 或驗證瀏覽器。首次 GitHub 批次提交超過工具呼叫上限，改用既有 blob SHA 保留其他文件並原子提交。
 - 下一步：可連 npm 環境完成 P01-01/02，核對 exports、建立 React/Vite 最小場景與 lockfile、瀏覽器 smoke；P01-03 CI/pre-push/Vitest；完成 P01-05/06 剩餘功能。未部署，無可玩遊戲或實際存檔。
+
+## 2026-12-01｜V0.1 / LOG-0004｜純 TS 單次命中傷害核心
+- 分支：feature/v0.1-core；PR #2 draft；基底 42778b103cad2ae18cff7c327ec7ded7740d20b8。任務 P01-06 進行中、P01-05 部分驗證。
+- 新增 packages/core/src/damage.ts、packages/core/tests/damage.test.mjs；更新 tsconfig、COMBAT_RULES、狀態、README、CHANGELOG、雙交接文件。
+- 五類傷害、附加傷害效用、單次轉換、轉換循環/超過100%拒絕、來源與目標標籤、爆擊、護甲、抗性/穿透、護盾優先或繞過、生命/溢傷、hit/critical/damage/kill 基礎事件。純函式回傳結算結果；不直接變更目標。
+- 決策：flat damage 由每類 added vector 傳入，避免轉換後重複加值；目前命中率固定100%，爆擊預設0、倍率1.5；轉換僅作用原始來源，不鏈式轉換。數值仍待平衡測試。
+- 實際驗證：Node 22.16.0/npm 10.9.2/全域 tsc 5.8.3；npm run typecheck 通過；npm test 17 pass、0 fail（原8+新增9）。新增測試含轉換、爆擊順序、防禦、護盾、死亡/溢傷、非法參數保留 RNG、30次 seeded hits replay。Node strip-types 仍有實驗警告。尚未執行 lint/build/e2e/Vitest/CI/實機 benchmark。
+- npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=3000 重試仍 EAI_AGAIN。無 lockfile/browser runtime。
+- 限制：尚無 cast 資源/冷卻、entity ID、完整事件上下文及佇列、世界狀態原子提交、異常/DOT、完整戰鬥 replay；轉換總和浮點邊界待加強；防禦與 modifiers 仍需 content schema 驗證。不得標記 P01-05/06/07 完成。無可玩遊戲。
+- 下一步：P01-05 穩定 ID/事件排序，P01-06 完整命中事件上下文與整合，P01-07 有界觸發佇列/冷卻/根事件與每 tick 上限；P01-01/02 npm 安裝仍需可連線環境。保留原規格，CI/pre-push 未啟用。

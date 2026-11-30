@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：2（LOG-0003）  
-目前里程碑：V0.0 已合併；V0.1 核心第一批進行中。  
+計畫修訂：3（LOG-0004）  
+目前里程碑：V0.0 已合併；V0.1 核心第二批（單次命中傷害）已實作，整體進行中。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：解除 npm DNS 阻塞，完成 P01-01/02；可獨立推進 P01-05/06。
+下一個任務：解除 npm DNS 阻塞（P01-01/02）；獨立子項 P01-05/06 事件上下文、ID、整合，準備 P01-07 觸發。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -44,7 +44,7 @@
 ## 3. 下一次工作包（交接）
 1. 讀取 AGENTS.md、本文件、DEVELOPMENT_LOG.md 最新項、docs/DEVELOPMENT_STATE.md、Git status 與實際分支。
 2. PR #1 已合併；核對 feature/v0.1-core 最新提交與 PR，不在落後分支開工。
-3. 完成 P01-01/02：可連 npm 的環境安裝 Phaser 4.2.1 候選、React/Vite，生成 lockfile 並 smoke；接著 P01-03/04。獨立核心已有 RNG、clock、modifier，P01-05 尚需 ID/事件排序與完整 replay，P01-06 尚需傷害、爆擊、轉換、抗性及事件。
+3. 完成 P01-01/02：可連 npm 的環境安裝 Phaser 4.2.1 候選、React/Vite，生成 lockfile 並 smoke；接著 P01-03/04。獨立核心已有 RNG、clock、modifier、resolveHit（五類傷害、轉換、爆擊、抗性、護盾與基本事件）。P01-05 尚需 ID/事件排序與完整 replay；P01-06 尚需 cast/事件上下文與世界整合；P01-07 待有界觸發佇列。17 項測試已通過。
 4. 驗證後更新日誌與計畫：每個任務實際狀態、測試、風險、下一步。提交並推送同一批變更。
 5. 若出現阻塞，列出原因及替代方案，停止依賴此任務的工作，不將其標為完成。
 
@@ -58,4 +58,5 @@
 ## 5. 計畫修訂與阻塞
 - rev 1 / LOG-0002：加入每次推送雙文件更新、細分可追蹤任務 ID、V0.1 CI/pre-push 防漏檢查。
 - rev 2 / LOG-0003：PR #1 已合併；純 TS core 第一批實作及 8 項本地測試通過。P01-01/02 部分完成但 npm DNS 受阻；P01-05/06 先開發不依賴 browser 的子項，尚未通過完整 gates。
-- 目前阻塞：npm registry EAI_AGAIN；無 lockfile、Phaser/React/Vite runtime、CI 或效能證據。Node test runner 暫用，Vitest/Playwright 待安裝。
+- rev 3 / LOG-0004：實作單次命中傷害計算及基礎事件（17 項測試通過）；P01-06 仍 DOING，P01-05 尚缺 ID/完整 replay，P01-07 待實作。flat 傷害以每類 added vector 傳入，防轉換重複加值。
+- 目前阻塞：本次重試 npm registry EAI_AGAIN；無 lockfile、Phaser/React/Vite runtime、CI 或效能證據。Node test runner 暫用，Vitest/Playwright 待安裝。
