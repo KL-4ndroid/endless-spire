@@ -17,3 +17,6 @@ Headless batch simulator, build comparison, balance fixtures, three viable arche
 Mobile, controls, accessibility, original art/sound, offline PWA after save verification. Deploy preview to Vercel after runnable build.
 ## V1.0
 50F and content targets from GDD, performance and playtest gates. V2 100F+ endless. Milestones are scope proposals, not dates or completion promises.
+
+## Execution tracking
+Root DEVELOPMENT_PLAN.md contains task IDs, dependencies, status, and next action; DEVELOPMENT_LOG.md records every push. V0.1 includes CI and local pre-push validation of both files. Keep roadmap and plan synchronized when milestones change.

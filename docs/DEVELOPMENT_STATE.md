@@ -8,3 +8,6 @@ Phaser 4 pending compatibility spike; exact combat math/caps; no classes, safe-p
 Read AGENTS and docs. Create feature branch for V0.1; verify official stable Phaser version and APIs; scaffold TypeScript workspace and minimal React/Phaser smoke; implement deterministic core RNG/modifier tests; commit lockfile and actual verification results. Do not build all content before core contracts.
 ## Known limitations
 No real-device or gameplay evidence; performance limits unknown; local data can be lost without export. No production deploy.
+
+## Handoff protocol
+Root DEVELOPMENT_PLAN.md is the actionable task register; DEVELOPMENT_LOG.md is append-only push history. Both updated every push. Current LOG-0002, PR #1 awaiting merge; next P00-03 then P01-01. CI enforcement is planned, not installed.

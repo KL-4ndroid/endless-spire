@@ -1,6 +1,6 @@
 # Endless Spire — AI development contract
 
-Read this file, docs/DEVELOPMENT_STATE.md, docs/ROADMAP.md and relevant design specs before editing. Respond to the project owner in Traditional Chinese; code identifiers in English.
+Read this file, DEVELOPMENT_PLAN.md, latest entries in DEVELOPMENT_LOG.md, docs/DEVELOPMENT_STATE.md, docs/ROADMAP.md and relevant design specs before editing. Respond to the project owner in Traditional Chinese; code identifiers in English.
 
 ## Non-negotiable
 - Single-player Web ARPG. No mandatory quests, exploration, online account, repeated farming gate, or paid progression.
@@ -17,9 +17,17 @@ Read this file, docs/DEVELOPMENT_STATE.md, docs/ROADMAP.md and relevant design s
 2. Keep changes small and on a feature branch. Add tests for rules, seeded regression and save compatibility.
 3. Check official Phaser docs for exact installed version; pin dependencies and commit lockfile. Do not mix Phaser 3/4 APIs. Validate browser/mobile smoke before finalizing engine.
 4. Run applicable lint/typecheck/unit/build/e2e checks; report commands and actual results, including failures. Never claim unrun tests pass.
-5. Update docs/DEVELOPMENT_STATE.md, CHANGELOG.md and affected specs. Record design changes with rationale; unresolved decisions remain explicitly provisional.
+5. Follow the mandatory push documentation protocol below; update docs/DEVELOPMENT_STATE.md, CHANGELOG.md and affected specs. Record design changes with rationale; unresolved decisions remain explicitly provisional.
 6. Open PR with scope, testing evidence, risks and follow-up. No force push or destructive migration. Do not merge unreviewed major changes unless explicitly authorized.
 
 ## Test gates after tooling is established
 npm run lint; npm run typecheck; npm run test; npm run build; npm run test:e2e.
 These are target script names, not commands that currently exist. Do not invent test output.
+
+## Mandatory push documentation protocol (owner requirement)
+- Before every push, including documentation-only, fixes, incomplete work, or failed experiments, append a substantive new entry to root DEVELOPMENT_LOG.md and update root DEVELOPMENT_PLAN.md (revision, date, task IDs/status, actual progress, next task, risks). Both must be in the same pushed range. Never push a code batch and plan to document it later.
+- Read the latest plan/log and Git branch/head at every new session; reconcile stale plans with the real repo. Resume the next actionable task; do not reconstruct the roadmap from chat memory or silently restart.
+- Log actual changes, decisions, tests/commands/results (including failures and unrun checks), blockers, and reproducible handoff. Preserve historical entries. Use log ID and base SHA; do not try to write the current commit's own SHA into its content.
+- Verify both files have substantive changes in the outgoing diff before updating remote refs; with GitHub API use an atomic tree/commit where possible. No bypass without explicit owner approval. No claiming automated enforcement exists until configured and verified.
+- V0.1 must implement CI push-range validation and local pre-push check for these two files, documenting installation, limitations and test evidence. CI detects after a remote push; local hooks only enforce where installed. Never promise absolute prevention across all clients.
+- If a push cannot include both files, stop and report the blocker. After push, verify remote head and both documents; report links/actual SHA to owner.

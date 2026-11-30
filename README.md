@@ -6,6 +6,10 @@
 V0.0：設計規格與 AI 開發規範。尚無可執行遊戲，尚未安裝或驗證引擎。
 下一階段：依 [ROADMAP](docs/ROADMAP.md) 執行 V0.1，先驗證 Phaser 4 再建立純 TypeScript 核心。
 
+## 永久開發交接（每次推送必讀及更新）
+- [開發計畫](DEVELOPMENT_PLAN.md)：任務 ID、目前狀態、驗收與下一步。
+- [開發日誌](DEVELOPMENT_LOG.md)：逐次推送紀錄與驗證結果。
+
 ## 規格入口
 - [AGENTS.md](AGENTS.md)：每次 Codex 任務必讀。
 - [GDD](docs/GDD.md)、[架構](docs/ARCHITECTURE.md)、[戰鬥規則](docs/COMBAT_RULES.md)
