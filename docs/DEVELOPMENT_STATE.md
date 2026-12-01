@@ -178,3 +178,6 @@ Actions46682085447 exact4601e4b6, baseline418/418 and corrected candidate428/428
 
 ## LOG-0073 — Rotbreath poison spread candidate
 Official d.1 CI46684258679 exact997939b1 428/428. Staged trusted rotbreath equipped-only nonstacking capability, original direct player poison DOT kill copies resolved poison to nearest6 within35, derived skill ID provenance, no recursive spread/instant damage, normal owned kill events. Existing checkpoint shape, validates derived specs. 10 new tests pending isolated438 CI. No actual payout, other two definitions disabled; P05-01b DOING, all original gates retained.
+
+## LOG-0074 — Rotbreath candidate type correction
+Actions46686493155 exact86fb3baf baseline428/428; six isolated blobs matched, candidate typecheck TS2353 at arena.ts:335:48, candidate core/guard not run. Use typed ArenaDot local value before existing addAilment, retaining castId and all original fields. No runtime rule, test, schema or active core change. Full438 candidate revalidation pending; P05-01b DOING, no payout or d.3 until gates pass.

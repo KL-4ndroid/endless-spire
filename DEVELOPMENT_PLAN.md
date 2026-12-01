@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
-更新日期：2026-12-01  
-計畫修訂：72（LOG-0073）  
-目前里程碑：V0.5 P05-01b.2d.1 正式428/428；b.2d.2腐息之環隔離候選（不發放）。  
+更新日期：2026-12-02  
+計畫修訂：73（LOG-0074）  
+目前里程碑：V0.5 P05-01b.2d.1 正式428/428；b.2d.2候選型別修正待重驗（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：b.2d.2隔離CI（預期438）與exact blob整合，再d.3魂燼、d.4–5、b.2e、b.3–b.5及原gate保留。
+下一個任務：b.2d.2修正候選隔離CI（預期438）及exact blob整合、正式CI後再d.3魂燼、d.4–5、b.2e、b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -187,3 +187,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 71 / LOG-0072：Actions46682085447/job142765913813 exact4601e4b6，基準418/418、修正候選418 core+10 guard=428/428、strict typecheck、zero fail/cancelled/skipped/todo；三exact tested blobs整合，移除隔離步驟。裂羽之弓具實戰效果，原scatter完整Build parity及pierce/venom相容性通過。尚無傳奇發放。P05-01b DOING；正式CI後進d.2。
 
 - rev72 / LOG-0073：正式997939b1 Actions46684258679 428/428。b.2d.2隔離候選可信rotbreath、裝備限定全域一次、原玩家direct poison DOT kill後35半徑最近6目標、同已計算magnitude/完整duration、下一tick開始、derived skill ID非遞迴與checkpoint驗證、普通擊殺結算保留。10新測試預期438，待CI；其餘兩傳奇及掉落停用。P05-01b DOING。
+
+- rev73 / LOG-0074：Actions46686493155/job142781771128 exact86fb3baf，基準418 core+10 guard=428/428、strict typecheck；六候選blob一致，隔離typecheck TS2353 arena.ts:335:48 excess property castId；候選core/guard未執行。依既有ArenaDot pattern先建立具名const spread:ArenaDot再交addAilment，保留castId、全部10新測試及原規則、不用any/type assertion、不改正式核心。待438重驗；P05-01b DOING。

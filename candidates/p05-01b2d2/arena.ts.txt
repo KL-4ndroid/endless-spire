@@ -332,7 +332,8 @@ export class PackArena {
         const targets=candidates(e.x-radius,e.y-radius,e.x+radius,e.y+radius).filter(q=>q.life>0).map(q=>({q,d:(q.x-e.x)**2+(q.y-e.y)**2})).filter(v=>v.d<=radius**2).sort((x,y)=>x.d-y.d||cmp(x.q.id,y.q.id)).slice(0,6);
         const spec=this.dots.get(spreadId)![0]!;
         for(const {q} of targets){const key='enemy:'+q.id,active=s.dots[key]??(s.dots[key]=[]);
-          addAilment(active,{id:ids.allocate(),castId:a.castId,sourceId:'player',targetId:key,skillId:spreadId,kind:'poison',magnitude:spec.magnitude,startTick:s.tick,endTick:s.tick+spec.durationTicks,rulePath:[]});
+          const spread:ArenaDot={id:ids.allocate(),castId:a.castId,sourceId:'player',targetId:key,skillId:spreadId,kind:'poison',magnitude:spec.magnitude,startTick:s.tick,endTick:s.tick+spec.durationTicks,rulePath:[]};
+          addAilment(active,spread);
         }
       }
     }

@@ -53,3 +53,6 @@ Corrected candidate428/428 full regression and strict typecheck; exact tested It
 
 ## LOG-0073 — Rotbreath candidate
 Trusted rotbreath ring equipped once regardless of duplicate rings; other two unsupported definitions remain rejected. Original direct owned player poison DOT kill only, radius35 nearest6 stable ID tie, copy already-resolved magnitude and full duration to derived skill IDs, next tick, no RNG or instant damage, no recursive/area poison spread. Existing linked trigger runs first, derived poison does not fire original skill-specific rules, still owned kill event. Checkpoint validates derived skill specs/empty ancestry; no new fields. Provisional full-duration tuning; no actual drop/payout. Pending438 candidate CI.
+
+## LOG-0074 — Rotbreath candidate type correction
+Initial candidate typecheck rejected direct literal castId in Ailment parameter. Use existing ArenaDot typed local pattern; no changes to source/targets, duration, nonrecursive rule, ownership, drop or item validation. Baseline428/428, candidate tests not yet executed; revalidation438 pending.

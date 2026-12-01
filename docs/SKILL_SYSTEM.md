@@ -43,3 +43,6 @@ Corrected full428/428 candidate regression verifies canonical per-skill capabili
 
 ## LOG-0073 — poison spread candidate
 Optional trusted poison-spread capability from equipped rotbreath; derived poison skill IDs avoid collisions and preserve source/cast ID, copied magnitude/duration, ordinary mitigation and stack cap. Direct original poison kills only, nearest6 within35 after existing linked triggers, no recursion; derived kill event tagged poison-spread and owned by player. Existing normal Build/arena shape preserved, restore validates derived spec, no new save fields. Pending candidate438; no payout.
+
+## LOG-0074 — preserve poison cast provenance
+TS2353 in isolated spread application corrected by assigning existing ArenaDot type before invoking addAilment, matching direct poison application. All fields, including castId, retained; no type assertion or weakened checks. No schema or combat rule change. Candidate core/guard not executed in failed run; full438 revalidation pending.
