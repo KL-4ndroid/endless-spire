@@ -145,3 +145,6 @@ PR #2 merged with full history; main fac952ec8479c768c36eab97be931fadff7d4619, t
 
 ## LOG-0062 — deterministic loot policy candidate
 New branch baseline CI 46654162922 exact 2efbc1c, 374/374, strict typecheck. P05-01b DOING; isolated b.1 candidate only, 12 new tests (386 expected), not verified or integrated. Provisional quantity, relative rarity weights, ilvl and special eligibility separate, receipt-based identity/domain seeds and existing affix count feasibility. No items, ownership, legendary behavior, gems/resources or first-clear rewards. DNS checkout unavailable; read-only isolated CI recovery. Next verify candidate and integrate exact blobs, then b.2–b.5. All original gates remain.
+
+## LOG-0063 — deterministic loot policy verified and integrated
+Actions 46655823445 exact base 0216c345, 374 baseline and 386 candidate tests passed, strict typecheck; two exact tested blobs moved into core. P05-01b.1 pure planning verified, P05-01b DOING. No item instantiation, actual payout, persistence or final economy. Next confirm official integration CI, then b.2 equipment instances and genuine legendary Build behavior. All gates remain.

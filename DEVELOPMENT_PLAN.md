@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：61（LOG-0062）  
-目前里程碑：V0.5 第二階段 P05-01b.1 隔離候選，正式基準374/374。  
+計畫修訂：62（LOG-0063）  
+目前里程碑：V0.5 第二階段 P05-01b.1 確定性掉落政策已驗證386/386，整合exact tested blobs。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：P05-01b.1 候選完整回歸（預期386），通過且核對blob才整合；後續 b.2 裝備實例、b.3 技能石/資源/首次突破、b.4 原子掉落狀態、b.5 生命週期驗收。
+下一個任務：核對b.1正式整合CI 386/386，再進入P05-01b.2裝備實例（先普通/魔法/稀有及插槽，再傳奇真實Build效果）；b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -165,3 +165,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 60 / LOG-0061：PR #2 merge commit fac952ec8479c768c36eab97be931fadff7d4619 已驗證tree與已測feature完全相同；main Actions 46653456696 374/374、strict typecheck、tag v0.5-core-checkpoint.1 指向同SHA。新feature/v0.5-loot由main直接子commit建立，交接文件同步；移除已完成的一次性tag job，新分支CI保留只讀三gate。P05-01b TODO，不改runtime；新分支CI待核對，原gate保留。
 
 - rev 61 / LOG-0062：新分支正式 CI 46654162922 exact checkout 2efbc1c，364 core+10 guard=374/374、strict typecheck。容器 DNS 仍無法 checkout，沿用只讀隔離候選 CI。b.1 暫定 loot-prototype-v1、獨立數量/權重/ilvl/特殊資格、receipt domain RNG、affix count，12 新測試，預期386；候選尚未測/整合。b.2–b.5 依交接原驗收，父項與耐久/經濟/實機 gate 保留。
+
+- rev 62 / LOG-0063：Actions 46655823445/job 142671864537 exact checkout 0216c345，baseline374/374、candidate376 core+10 guard=386/386，strict typecheck、zero fail/cancelled/skipped/todo。整合兩個exact tested blobs，移除隔離候選和專屬CI步驟。P05-01b DOING；下一步正式整合CI核對及b.2裝備實例/傳奇質變，原gate不移除。

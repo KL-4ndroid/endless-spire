@@ -57,3 +57,6 @@ Verify independent XP arithmetic against real 5F threshold and replay/6F, final 
 
 ## LOG-0059 — XP pure-core accepted
 P05-01a pure core DONE, full374/374, including independent XP arithmetic at 5F threshold, replay/6F, extraction final-tick kill/ack, cap, v1 journal, summon and overlevel. P05-01b next, not started; handoff in HANDOFF_P05_01B.md. Existing illustrative tuning remains provisional, all original gates retained.
+
+## LOG-0063 — loot policy verified
+P05-01b.1 seed/rank/quantity/rarity/ilvl/eligibility planning passed full386/386 and exact tested blobs integrated. P05-01b DOING; next official integration CI and b.2 equipment instances/legendary behavior. No reward payout, ownership or final economic tuning; all original gates remain.
