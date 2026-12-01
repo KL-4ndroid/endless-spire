@@ -21,3 +21,5 @@ V0.0 已合併；V0.1 獨立核心第六批已實作戰鬥檢查點 JSON 保存/
 GitHub 為規格及程式唯一版本來源。ChatGPT 規劃與審查，Codex 實作與測試，使用者決定方向並試玩。透過 feature branch / PR 整合，保持 main 穩定。原始碼與素材未授權公開。
 
 依使用者確認採核心程式優先：先天賦、技能石、裝備、Build、高塔與養成等純 TypeScript；Phaser/React/Vite 環境及瀏覽器驗收延後，原始驗收標準不取消。詳見 DEVELOPMENT_PLAN Rev.7 / LOG-0008。
+
+LOG-0009：V0.2 天賦核心第一批（19節點含免費起點、配置/退點、版本化 JSON、詞綴輸出）。12項新增測試及局部 strict typecheck 通過；上批64項未在本批重跑。完整回歸、關鍵天賦、Build編譯及瀏覽器仍待完成。詳見計畫 Rev.8。

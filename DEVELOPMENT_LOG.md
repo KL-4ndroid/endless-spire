@@ -92,3 +92,13 @@
 - 未做 npm registry 重試、依賴安裝、lockfile、Phaser/React/Vite、CI/pre-push、lint/build/e2e/Vitest、瀏覽器 benchmark；依使用者要求延後環境工作，不宣稱驗收完成。純 TS 仍測試。
 - 限制：只支援完整 tick 邊界（無未完成 root）；動態 entity lifecycle、延遲施法/多目標、正式 Build 編譯、永久角色/高塔/掉落 ledger、IndexedDB、匯入備份與 migration 待完成。checkpoint 內容比對非防篡改保證；有效範圍內的玩家數值修改仍可能通過。
 - 下一步：P02-01 天賦圖核心，與 P01-03a 無依賴雙文件推送檢查並行；接 P02-02/03 技能石、插槽、裝備與 Build 編譯，再 P03/04/05/06 無畫面核心。尚欠 P01-05/06/07 的動態實體、延遲/多目標與正式技能條件在整合階段補齊。環境搭建與瀏覽器驗收獨立留在 P01-01～04，最遲於視覺整合前完成，不以 core 測試代替正式 release gate。
+
+## 2026-12-01｜V0.2 / LOG-0009｜天賦圖核心第一批
+- 分支 feature/v0.1-core；PR #2；基底 8e16497cf2e7be324fea425ea7116eb66ebbf2f0。P02-01 由 TODO 改 DOING；P01-03a 仍 TODO。本次專注天賦，其他工作不標為完成。
+- 新增 packages/core/src/talents.ts、talent-content.ts、tests/talents.test.mjs；core exports 新增 ./talents 與 ./talent-content；同步雙交接文件、README、CHANGELOG、TALENT_SYSTEM、DEVELOPMENT_STATE。
+- TalentTree 驗證節點 ID、座標、層級、對稱連線、全圖可達性、等級與前置節點、詞綴合法性；單點或批次配置/退點以最終配置可達性為準，原始狀態不變，點數守恆，禁止孤立節點。起點免費且不可配置；其餘每節點1點；預算由可信角色層傳入，不從天賦存檔讀取。允許安全階段免費重置，安全階段限制仍由未來遊戲層執行。
+- starter-v1 19節點（1起點+6方向各3節點，共18可配置；minor/notable/core 各6），原創六方向力量/爆擊/敏捷/元素/召喚/防禦；核心節點暫需Lv3。技能標籤、加算乘算及資源詞綴使用既有 Modifier 格式，具命名空間 ID；尚未 Build 編譯至實際戰鬥，非所有 stat 已由世界消費。keystone 為層級型別，沒有實際規則改寫效果，不能宣稱已實作6關鍵天賦。
+- schemaVersion 1、treeVersion、allocated JSON；以可信 level/earned 驗證還原，不會覆寫原配置；無跨版本遷移，內容修改必須提升 treeVersion。無完整角色存檔/升級授點/安全階段 UI。
+- 實測：Node22.16.0 / 全域 tsc5.8.3。以 Git blob SHA 確認本地重建 index.ts 與遠端完全一致（c478bd7）；使用遠端相同 strict tsconfig，在本地只包含 index.ts 與新增2個 TS 檔的最小 workspace，tsc -p packages/core/tsconfig.json PASS；node --experimental-strip-types --test packages/core/tests/talents.test.mjs 12 pass / 0 fail。測試含六方向、連通、點數/等級、批次退點/換分支、詞綴代數、存檔、圖錯誤、前置循環、資料隔離。上批64項測試最後紀錄通過，本次因本地無完整 checkout 未重跑，不得宣稱76項全套已通過。Node strip-types 實驗警告。遠端檔案需比對本次已測 blob SHA 後才更新 ref。
+- 依核心優先順序不重試 npm 或 Phaser；無完整 typecheck/regression、lint/build/e2e、browser/device/CI、pre-push guard。暫定數值/圖形/點數規則待整合與平衡，尚無60節點/6關鍵、正式 Build、天賦 UI；大圖效能尚未驗證。
+- 下一步：P01-03a Git雙文件推送檢查與完整 checkout 回歸（64既有+12新增），再補天賦 keystone 設計/60節點內容與 P02-02 技能石/插槽/連線，P02-03 Build 編譯；保留原始驗收目標，環境延後未取消。
