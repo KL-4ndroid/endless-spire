@@ -44,3 +44,6 @@ legendary-preview-v1 exact tested definition and preview blobs integrated after 
 
 ## LOG-0070 — splitfeather candidate
 Separate ItemRarity from ordinary Rarity; legendary item exactly id/baseId/itemLevel/rarity/legendaryId/affixes/graph, zero random affixes, itemLevel19 or39 subject to minFloor, trusted base/kind/minLevel and two-handed wind-bow, graph ownership, existing inventory checks. Only splitfeather currently enabled in pure candidate fixtures; other three definitions remain rejected. Equipped local socketed attack projectile only, replace count with3; scatter cost/damage and all other skill contracts retained. No actual drop, arbitrary effects, migration or ownership grant. Pending 428 candidate regression; d.2–5 and b.2e required.
+
+## LOG-0071 — splitfeather candidate correction
+Initial isolated CI passed417/418 core, one exact Build parity failure from required-array ordering; candidate push guard not run. Preserve original skill if already three projectiles with multi-projectile, otherwise insert capability in existing gem compiler order. No other effect, rarity or payout change. Candidate revalidation428 pending.

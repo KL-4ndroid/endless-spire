@@ -34,3 +34,6 @@ Full408/408 candidate regression verifies generated linked sockets through exist
 
 ## LOG-0070 — legendary local volley candidate
 EquipmentInventory.compile applies fixed splitfeather effect only to local attack projectile (not spell, summon or other item), replaces projectiles with3 and adds existing multi-projectile capability, preserving linked scatter costs/damage and support identity. Existing arena cast angles, dedupe, pierce/chain bounds and checkpoint format unchanged. New actual pack/restore tests pending. No active legendary payout.
+
+## LOG-0071 — capability order compatibility
+Per-skill required follows compileGemLinks order (projectile, multi-projectile, pierce, chain, linked effects), not alphabetical. Existing scatter build must remain exactly identical with splitfeather. Preserve original object when effect already satisfied; insert capability otherwise. Existing scatter exact comparison retained and extended to pierce/venom. Candidate417/418 core before correction; full428 pending.

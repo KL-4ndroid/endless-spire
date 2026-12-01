@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：69（LOG-0070）  
-目前里程碑：V0.5 P05-01b.2c 正式418/418；b.2d.1 裂羽之弓及可信傳奇Item隔離候選（不發放）。  
+計畫修訂：70（LOG-0071）  
+目前里程碑：V0.5 P05-01b.2c 正式418/418；b.2d.1候選417/418 core，修正能力順序後重驗（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：b.2d.1隔離CI（預期428）與exact blob整合；再b.2d.2腐息之環、d.3–5、b.2e、b.3–b.5及原gate保留。
+下一個任務：b.2d.1修正候選隔離CI（預期428）及exact blob整合，正式CI通過後再b.2d.2腐息之環、d.3–5、b.2e、b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -181,3 +181,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 68 / LOG-0069：Actions46674413056/job142738147855 exact d022d2b，基準408/408、candidate408 core+10 guard=418/418，strict typecheck、zero fail/cancelled/skipped/todo；兩exact tested blobs整合，移除隔離步驟。P05-01b DOING。先正式整合CI，再分批：b.2d.1 可信傳奇Item/definition與裝備限定、裂羽之弓local volley及實戰；b.2d.2 腐息之環毒素擊殺擴散及防遞迴；b.2d.3 魂燼自然到期爆發與死亡互斥；b.2d.4 雷殛連鎖末端爆發；b.2d.5 四效果合併/合法生成啟用門檻及相容性，然後b.2e完整驗收。未驗收效果不進有效裝備池；完整實際發放仍待b.4/P05-01c。
 
 - rev 69 / LOG-0070：正式4acbadef Actions46677534305 418/418、strict typecheck、兩b.2c blobs一致。b.2d.1隔離候選：ItemRarity獨立legendary、可信legendaryId、splitfeather限定、合法base/ilvl/零隨機詞綴、既有裝備圖及inventory驗證；local socketed attack projectile替換成3且不疊scatter。10新測試含實際arena/restore，預期428，待CI。不啟用實際掉落；其他三件仍拒絕。P05-01b DOING。
+
+- rev 70 / LOG-0071：Actions46679591186/job142756929562 exact a51efc47，基準408 core+10 guard=418/418，候選strict typecheck通過、417/418 core，fail1/cancelled0/skipped0/todo0；候選guard未執行。scatter完整Build deepEqual僅per-skill required順序不一致，修正遵守compileGemLinks順序且已有multi-projectile原樣返回，擴充既有測試不減斷言/不增test數。兩隔離txt修正，正式core不變；待428完整回歸。不進d.2，P05-01b DOING。

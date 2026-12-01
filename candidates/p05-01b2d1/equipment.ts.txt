@@ -129,7 +129,10 @@ export class EquipmentInventory {
       const effect=enabledLegendaryDefinition(item.legendaryId!).effect;
       if(effect.kind!=='attack-volley')return g;
       // Replacement, not addition: preserves scatter's existing cost/damage and shared cast dedupe.
-      return {...g,projectiles:effect.projectiles,required:[...new Set<Behavior>([...g.required,'multi-projectile'])].sort(cmp)};
+      if(g.projectiles===effect.projectiles&&g.required.includes('multi-projectile'))return g;
+      // Match compileGemLinks' canonical per-skill order: projectile, multi-projectile, then other effects.
+      const required:Behavior[]=g.required.includes('multi-projectile')?[...g.required]:[g.required[0]!,'multi-projectile',...g.required.slice(1)];
+      return {...g,projectiles:effect.projectiles,required};
     });
     return {modifiers:items.flatMap(i=>this.catalog.modifiers(i)).sort((a,b)=>cmp(a.id,b.id)),skills};
   }

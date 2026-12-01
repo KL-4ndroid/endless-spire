@@ -144,3 +144,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2c: integrated exact tested legendary definitions and boss eligibility preview after full418/418 candidate regression and strict typecheck (LOG-0069). No enabled legendary item, effect or payout.
 
 - P05-01b.2d.1: staged trusted legendary item validation and local attack volley via existing combat path, ten new tests; official b.2c 418/418 verified. Candidate only, no actual legendary drop (LOG-0070).
+
+- P05-01b.2d.1 candidate correction: preserve canonical skill capability ordering and strengthen scatter/pierce/venom assertions after one failed isolated regression; official 418/418 baseline unchanged (LOG-0071).

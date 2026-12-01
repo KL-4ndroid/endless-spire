@@ -58,6 +58,13 @@ test('local bow effect excludes attacks on other equipment, spells and summon',(
 test('scatter replacement never stacks count or alters existing support damage and cost',()=>{
   const a=compileBuild(input(['piercing-shot','scatter'],false)),b=compileBuild(input(['piercing-shot','scatter']));
   assert.deepEqual(b,a);assert.equal(b.skills[0].projectiles,3);assert.equal(b.skills[0].manaCost,7);assert.deepEqual(b.skills[0].supports,['g1']);
+  assert.deepEqual(b.skills[0].required,['projectile','multi-projectile']);
+  const normal=compileBuild(input(['piercing-shot','scatter','pierce','venom'],false)),legend=compileBuild(input(['piercing-shot','scatter','pierce','venom']));
+  assert.deepEqual(legend,normal);
+  const freed=compileBuild(input(['piercing-shot','pierce','venom']));
+  assert.deepEqual(freed.skills[0].required,normal.skills[0].required);
+  assert.equal(freed.skills[0].projectiles,3);assert.equal(freed.skills[0].pierces,2);
+  assert.deepEqual(freed.skills[0].supports,['g1','g2']);
 });
 test('actual arena pack clear improves across fixed seeds, costs paid once',()=>{
   const a=compileBuild(input(['piercing-shot'],false)),b=compileBuild(input());

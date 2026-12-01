@@ -169,3 +169,6 @@ Actions46674413056 exact d022d2b, 408 baseline and 418 candidate tests passed, s
 
 ## LOG-0070 — splitfeather item and local volley candidate
 Official b.2c CI46677534305 exact4acbadef 418/418. Staged trusted legendary item model, only splitfeather enabled for pure core fixtures, exact fixed definition/level/base/no random affix validation, equipped local attack projectile replacement to3 using existing inventory/Build/arena path. No payout, other three definitions disabled. 10 tests incl real pack clear and checkpoint parity pending isolated428 CI. P05-01b DOING, d.2–5 and original gates retained.
+
+## LOG-0071 — splitfeather candidate regression correction
+Actions46679591186 exact a51efc47: baseline418/418, isolated typecheck passed, candidate417/418 core; one scatter exact Build mismatch due only to reordered per-skill required array. Candidate guard not executed. Preserve existing compiled skill when volley already present; otherwise insert multi-projectile after projectile in canonical order. Keep deep equality, extend existing case for pierce/venom. Two candidate files changed, official core unchanged; full428 revalidation pending. P05-01b DOING, no payout, no d.2 until gates pass.
