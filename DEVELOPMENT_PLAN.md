@@ -1,41 +1,57 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：1（LOG-0002）  
-目前里程碑：V0.0 已提交，待合併 PR #1；V0.1 尚未開始。  
-目前分支：foundation/v0.0；main 仍是初始版本（本次修改前確認）。  
-下一個任務：P00-03，完成後從 P01-01 開始。
+計畫修訂：59（LOG-0060）  
+目前里程碑：第一階段正式整合CI 374/374；使用者授權合併main與建立下一階段分支，結案流程待驗證。  
+目前分支：feature/v0.1-core（PR #2 合併準備）；main 原 V0.0；預計下一分支 feature/v0.5-loot。  
+下一個任務：先完成授權的PR #2 merge、main全回歸、checkpoint tag及feature/v0.5-loot交接；P05-01b仍TODO。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
 技術基準：純 TypeScript 核心＋React UI＋Phaser 4 候選（相容性/效能驗證後才鎖定）、Vite、IndexedDB、Vitest、Playwright。實際版本待驗證。
+已確認最高設計原則（LOG-0012）：殺怪是目的，Build 是手段，掉落是回饋，高塔是挑戰。高密度快速清怪、技能質變、低層成長有感、精英/Boss 機制；保留合法強力組合，避免普通怪物成為血量沙包。每主要流派至少2種可觀察行為特色，模擬與實際試玩共同驗收，不因追求數值齊平而壓制單機爽感。
+已確認密集戰鬥必須流暢（LOG-0017）；以實機 p95/p99、長幀、輸入延遲及記憶體驗收，不以無畫面耗時推論FPS；先降非權威特效，不得默默刪減權威戰鬥結果。暫定100/300/500怪、1000投射物及10分鐘壓力目標見 ARCHITECTURE。
 任何已確認核心目標變更需使用者同意；暫定數值可在測試後調整並記錄原因。
 
 ## 2. 任務清單與驗收
-狀態：DONE=完成且已提交；REVIEW=待審查/合併；TODO=未開始；DOING=實作中；BLOCKED=受阻。不得僅以文件存在判定程式完成。
+執行順序（使用者已確認）：checkpoint → 天賦 → 技能石/裝備/Build → 無畫面戰鬥/高塔 → 永久養成 → 模擬 → 環境搭建/瀏覽器整合 → 視覺、效能與實機驗收。跨版本先行只代表獨立核心程式可開發，不代表 V0.1 或 V0.2 正式完成；不得跳過原始內容規格、測試或 release gate。P01-03a 不依賴瀏覽器/npm，應先行。
+狀態：DONE=完成且已提交；REVIEW=待審查/合併；TODO=未開始；DOING=實作中；BLOCKED=受阻；DEFERRED=依使用者確認延後但驗收仍保留。不得僅以文件存在判定程式完成。
+LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測試，後續核心批次須核對全部測試檔及預期數量，完整執行 typecheck/core/guard；缺檔或失敗先處理，不再累積未執行的舊測試。此為工作流程，非自動CI。
 
 | ID | 狀態 | 工作及完成標準 | 依賴 |
 |---|---|---|---|
 | P00-01 | DONE | GDD、架構、系統規格、AGENTS 已提交（3187057） | — |
 | P00-02 | DONE | 建立日誌/計畫與每次推送規則；對應 LOG-0002 | P00-01 |
-| P00-03 | REVIEW | 審查 PR #1 並合併；確認 main 含完整規格 | P00-02 |
-| P01-01 | TODO | 確認官方 Phaser 4 穩定版本、API、Node/npm；記錄 ADR 與選型理由 | P00-03 |
-| P01-02 | TODO | npm workspaces、strict TS、React/Vite、Phaser 最小場景、鎖定依賴；本地可啟動 | P01-01 |
-| P01-03 | TODO | lint/typecheck/Vitest/build/Playwright；CI 與 pre-push 日誌/計畫雙檔檢查；執行並記錄結果 | P01-02 |
-| P01-04 | TODO | Phaser benchmark：100/300/500 怪物、1000 投射物、p95 frame/sim tick、10 分鐘記憶體；桌面與實機手機證據或明列未驗證 | P01-02 |
-| P01-05 | TODO | 純 TS seeded RNG、固定 tick、穩定 ID 與順序；相同種子/輸入重播一致 | P01-02 |
-| P01-06 | TODO | 屬性、flat/increased/more、轉換、爆擊、抗性與傷害事件；測試邊界 | P01-05 |
-| P01-07 | TODO | 觸發佇列、冷卻與事件上限；防遞迴；完成 V0.1 gates | P01-03～06 |
-| P02-01 | TODO | 天賦圖、可達性、配置/退點驗證 | P01-07 |
-| P02-02 | TODO | 裝備、詞綴、插槽圖、技能石相容性與連線；先 2 主動/3 輔助 | P01-07 |
-| P02-03 | TODO | 編譯 Build、裝備切換原子操作；擴至 V0 初始內容 | P02-01/02 |
-| P03-01 | TODO | 即時競技場、移動、瞄準、怪物 AI、碰撞、至少兩種技能；同核心可無畫面模擬 | P02-03 |
-| P04-01 | TODO | 高塔生成、精英、2 Boss、20F；低層快速清理但不跳層 | P03-01 |
-| P04-02 | TODO | 死亡回 1F，最小永久存檔；重載保留已提交獎勵 | P04-01 |
-| P05-01 | TODO | XP/升級、掉落、技能石成長、工坊；經濟與改造保底 | P04-02 |
-| P05-02 | TODO | IndexedDB 原子交易、版本遷移、匯入/匯出、多分頁保護與獎勵去重 | P05-01 |
-| P06-01 | TODO | Build 分析器、木樁、批量模擬、至少 3 可行流派 | P05-02 |
-| P07-01 | TODO | 手機操作、UI、可及性、原創美術/音效；PWA、Vercel 預覽；實機遊玩 | P06-01 |
+| P00-03 | DONE | 審查 PR #1 並合併；確認 main 含完整規格 | P00-02 |
+| P01-01 | DEFERRED | 確認官方 Phaser 4 穩定版本、API、Node/npm；記錄 ADR 與選型理由 | P00-03 |
+| P01-02 | DEFERRED | npm workspaces、strict TS、React/Vite、Phaser 最小場景、鎖定依賴；本地可啟動 | P01-01 |
+| P01-03 | TODO | 開發與驗收自動化（拆為 P01-03a/b，兩者均完成才算 DONE） | P01-03a/b |
+| P01-03a | DONE | 不依賴 npm 的 Git 推送範圍雙文件檢查、local pre-push；測試新增/更新/缺失/歷史保護；10項本地測試通過，需每 clone 安裝 | P00-02 |
+| P01-03b | DEFERRED | lint/typecheck/Vitest/build/Playwright、CI 安裝/執行及 GitHub Actions 雙文件檢查 | P01-02、P01-03a |
+| P01-04 | DEFERRED | Phaser benchmark：100/300/500 怪物、1000 投射物、p95/p99 frame/sim tick、長幀/輸入延遲、10 分鐘記憶體；桌面與實機手機證據，無畫面初測不替代 gate | P01-02 |
+| P01-05 | DOING | 純 TS seeded RNG、固定 tick、穩定 ID 與順序；相同種子/輸入重播一致；checkpoint/restore 已實作，動態實體待完成 | 純 TS workspace（已可用） |
+| P01-06 | DOING | 屬性、flat/increased/more、轉換、爆擊、抗性與傷害事件；測試邊界 | P01-05 |
+| P01-07 | DOING | 觸發佇列、冷卻與事件上限；防遞迴；完整延遲/多目標整合及 V0.1 gates | P01-05/06 核心；最終 P01-03/04 驗收 |
+| P02-01 | DOING | 天賦圖與60可配置節點/6關鍵政策已建立；5種純函式轉換、召喚死亡爆炸已接入原型；完整戰鬥整合/回歸與平衡待完成 | 純 TS 屬性/詞綴契約（已可用） |
+| P02-02 | DOING | 擴充版3主動/6行為輔助（正式召喚、中毒與兩種nova已實戰）、插槽群組、9欄位、原子換裝/鑲嵌及12詞綴模板已實作；傳奇/基底屬性/更多技能及詞綴、完整回歸待完成 | 純 TS 傷害/事件/技能契約（已可用） |
+| P02-03 | DOING | 統一 Build 編譯/候選換裝/HitInput/能力契約已建立；已接入空間戰鬥、正式中毒/nova效果；正式召喚與混合構築已接入；完整內容及驗收待完成 | P02-01/02 |
+| P03-01 | DOING | PackArena 跨tick投射物/散射/穿透/連鎖、角色移動瞄準、近戰追擊與可閃避攻擊已實作；格網索引與掃描等價、共用 CombatEvent/跨tick root 與生命成本已驗證，實際有界範圍觸發與 root lifecycle 已實作，DOT三種傷害異常與再次施毒已實作，冰緩/冰凍/感電已實作，動態召喚物及死亡爆炸已實作，動態敵人波次/清場終止已實作，arena checkpoint v2與遠程/衝刺預警已實作，更多 AI、身體碰撞、至少兩種技能；先無畫面；動態實體/延遲/多目標同步補齊 P01-05/06/07；優先散射/穿透/連鎖、實際範圍/擊殺觸發、密集怪群與命中/擊殺去重；瀏覽器呈現延後 | P02-03 |
+| P04-01 | DOING | 種子20F生成、全怪清場與連續挑戰原型已建立，遠程及衝刺、兩種Boss專屬輪替/半血/區域攻擊已實作，兩種精英能力、安全生成與預警原型已接入，實際平衡/低層節奏/渲染驗收待補；真實精英、2種完整Boss、密集分波普通怪、精英/Boss威脅、低層快速清理但不跳層 | P03-01 |
+| P04-02 | DOING | 父任務：高塔 checkpoint 與永久 Profile/交易；a+b 均完成且符合原 gate 才 DONE | P04-02a/b |
+| P04-02a | DONE | V0.4 第五批：塔級 checkpoint schema1，五 phase、可信 Build/seed/arena/樓層/最高/擊殺還原；9 新測試，274/274；回溯/撤離及永久儲存仍後續。 | P04-01 core |
+| P04-02b | DONE | V0.4 第六批純核心基礎：四區塊、可信 Build、真實 receipts、CAS/ack/retry、重爬去重、安全配置與守恆、同tick結算事實；306/306；正式XP/loot、耐久儲存、即時效能仍P05及原gate。 | P04-02a |
+| P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
+| P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
+| P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
+| P05-01b | TODO | V0.5 第二批：種子掉落、稀有度/詞綴/物品等級/特殊資格分離、技能石/資源/首次突破獎勵；生存增益與樓層上限。 | P05-01a |
+| P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
+| P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
+| P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
+| P05-01f | TODO | V0.5 第六批：永久生存精通、一次性里程碑/獎勵 ID、被動/天賦預算及 Build 整合；歷史死亡不限制。 | P05-01e |
+| P05-02 | TODO | V0.5 第七批：IndexedDB 原子儲存、交易重試/版本遷移/備份匯入匯出/多分頁/故障與重載；全部原 gate 保留。 | P05-01a–f；瀏覽器 gate |
+| P05-03 | TODO | V0.5 第八批：整合養成循環及多種策略同種子經濟模擬；每分鐘資源/XP、卡關恢復、突破意願、死亡/撤退/回溯比較；供 P06-01 使用。 | P05-01a–f；P05-02 持久化驗收 |
+| P06-01 | TODO | Build 分析器、木樁、批量模擬、至少 3 可行流派；每流派至少2種質變，pack clear/kill/TTK/成長對照 | P05-03 |
+| P07-01 | TODO | 手機操作、UI、可及性、打擊/擊殺/掉落回饋、原創美術/音效與危險可讀性；PWA、Vercel 預覽；實機遊玩爽感驗收 | P06-01、P01-01/02/03/04、P01-05/06/07 完整驗收 |
 | P10-01 | TODO | V1.0：50F、180 天賦、24 主動/40 輔助、6連；完整驗收 | P07-01 |
 | P20-01 | TODO | V2：100F＋無盡，擴充天賦/怪物/裝備 | P10-01 |
 
@@ -43,8 +59,8 @@
 
 ## 3. 下一次工作包（交接）
 1. 讀取 AGENTS.md、本文件、DEVELOPMENT_LOG.md 最新項、docs/DEVELOPMENT_STATE.md、Git status 與實際分支。
-2. 確認 PR #1 合併狀態；未獲授權不得擅自合併；不基於落後的 main 建立新實作。
-3. V0.1 從 P01-01 開始，查官方文件，記錄實際 Node/npm/Phaser 版本。先最小場景及核心測試，不提前開發全部內容。
+2. PR #1 已合併；核對 feature/v0.1-core 最新提交與 PR，不在落後分支開工。
+3. 核心優先：LOG-0031 兩種精英技能組及安全波次預警、到期重新定位、出場tick無AI、塔v4及arena schema4已實作；8新+247舊核心+10工具=265/265完整回歸、15 TS typecheck；全20層清場測試仍通過。靜態混合500 grid p95 1.095ms非FPS，三組grid p95較慢、100 scan峰值14.680ms待查。下一步tower checkpoint/永久profile與擊殺獎勵去重；每批265基準加新增完整回歸，全部原gate保留。
 4. 驗證後更新日誌與計畫：每個任務實際狀態、測試、風險、下一步。提交並推送同一批變更。
 5. 若出現阻塞，列出原因及替代方案，停止依賴此任務的工作，不將其標為完成。
 
@@ -57,4 +73,91 @@
 
 ## 5. 計畫修訂與阻塞
 - rev 1 / LOG-0002：加入每次推送雙文件更新、細分可追蹤任務 ID、V0.1 CI/pre-push 防漏檢查。
-- 目前阻塞：PR #1 未合併；無可執行程式或效能證據。未發現需要使用者另行建立帳號或資料庫的需求。
+- rev 2 / LOG-0003：PR #1 已合併；純 TS core 第一批實作及 8 項本地測試通過。P01-01/02 部分完成但 npm DNS 受阻；P01-05/06 先開發不依賴 browser 的子項，尚未通過完整 gates。
+- rev 3 / LOG-0004：實作單次命中傷害計算及基礎事件（17 項測試通過）；P01-06 仍 DOING，P01-05 尚缺 ID/完整 replay，P01-07 待實作。flat 傷害以每類 added vector 傳入，防轉換重複加值。
+- rev 4 / LOG-0005：實作穩定 ID、完整事件上下文及有界 trigger intent 排程（累計29項通過）。P01-07 DOING，P01-05/06 仍 DOING；排程不等同實際施法，完整世界整合/replay/checkpoint/異常狀態待完成。暫定限制見 COMBAT_RULES；不變更核心遊戲方向。
+- rev 5 / LOG-0006：整合最小同步單體 CombatWorld，實際扣除資源/冷卻/傷害/觸發、死亡去重、同 seed 重播與整 tick 回滾；40項測試重新執行全通過。暫定每 tick 16 直接施法＋240觸發 intents，無效 intent 不返還觸發預算/冷卻。不等同完整戰鬥或持久存檔。P01-05/06/07 仍 DOING。下一步異常/DOT、恢復及 checkpoint；P01-03 無依賴雙文件檢查可並行。
+- rev 6 / LOG-0007：六種異常與 DOT/恢復、轉換浮點容差已實作；52項測試通過。64全局異常/208 trigger 暫定上限，冰凍有恢復窗口；尚無群怪效能、正式內容或持久還原，P01-05/06/07 仍 DOING。
+- rev 7 / LOG-0008：checkpoint schema v1 及 completed-tick 還原完成；64項測試通過（52+12）。使用者確認核心優先，環境 P01-01/02/03b/04 延後，P01-03a 拆分為不依賴 npm 的推送檢查。P02-01/02 不再依賴完整瀏覽器 gate；正式驗收未取消。下一個工作包 P02-01，並行 P01-03a。
+- rev 8 / LOG-0009：天賦圖核心第一批 19節點含免費起點，12項新測試通過；P02-01 DOING，關鍵天賦/正式內容與完整回歸待完成。P01-03a 未實作。下一步先補 push guard 與完整回歸，再技能石/插槽。
+- rev 9 / LOG-0010：P01-03a 本地 Git 推送檢查程式/Hook/安裝文件與10項測試完成；已實際測試拒絕/成功 push 到本地 bare remote。天賦12項重跑及局部 typecheck 通過，舊64項未重跑。每 clone 需安裝，API/CI 不自動執行。P01-03b仍延後。下一步關鍵天賦與技能石/插槽。
+- rev 10 / LOG-0011：prototype-v1 60可配置＋免費起點、6關鍵節點、菱形路徑與跨區連線；6政策、5種純函式轉換/成本/資源規則，召喚死亡待實作。24天賦＋10工具測試重跑通過，舊64未重跑。P02-01仍 DOING；下一步 P02-02 技能石/插槽，P02-03/03-01 整合。
+- rev 11 / LOG-0012：使用者確認戰鬥爽感優先；GDD/規格/驗收與 AGENTS 同步。2主動3行為輔助、插槽連線與能力契約實作，12新測試通過（局部）；原98未重跑。P02-02 DOING，實際多目標/投射物/爆炸待 P03-01。下一步裝備與 Build，保持核心優先與全部原始 gates。
+- rev 12 / LOG-0013：9欄位、原子換裝/鑲嵌、資產守恆、加權詞綴及可行性過濾；9基底12模板，27項通過（15新+12既有）。其他98未重跑，P02-02仍 DOING，先統一 Build 再實際群怪；傳奇與更多正式內容後補。
+- rev 13 / LOG-0014：統一 Build Compiler、候選換裝、一次性傷害編譯與 capability gate；11新＋51既有核心＋10工具測試實測通過（72），原64尚未重跑。P02-03 DOING；P03-01 先實作真實空間群怪戰鬥與固定種子比較，保留正式驗收。
+- rev 14 / LOG-0015：確認中斷前 LOG-0014 遠端完整，PackArena 第一批靜態空間戰鬥/跨 tick 碰撞/實際傷害/散射穿透連鎖與每cast去重，84測試通過（12+62+10），64未重跑；P03-01 DOING，下一步移動/AI/事件統一/效能，未宣稱完整戰鬥或平衡。
+- rev 15 / LOG-0016：PackArena 支援角色移動/瞄準、怪物追擊及前搖、走位閃避、實際護甲/護盾、死亡終止。94項本輪通過，64項未重跑；P03-01 DOING，空間索引、密集怪群量測、統一事件/存檔待完成。
+- rev 16 / LOG-0017：格網索引與4項等價測試、100/300/500怪初步無畫面量測；98項通過，64未重跑。密集戰鬥效能列正式驗收，1,000投射物、實機FPS、10分鐘記憶體與完整事件仍待完成。
+- rev 17 / LOG-0018：共用事件、跨tick root、血之契約實際生命扣費；7新測試與12找回事件測試，117本輪通過；52既有未重跑。觸發僅外部 harness 意圖，下一步實際有界觸發與範圍；500怪格網p95 0.761ms為無畫面單次量測。
+- rev 18 / LOG-0019：實際範圍觸發、共用排程跨tick root與有界FIFO，7新測試；124本輪通過，52未重跑。500怪32規則1027事件等價；單規則效能回歸，非FPS。下一步DOT、動態實體/checkpoint、正式Build觸發。
+- rev 19 / LOG-0020：DOT三種傷害異常、每目標上限、死亡 opt-in 觸發再次施毒，8新測試；132本輪通過，52未重跑。500怪174811 DOT pulses，grid p95 2.081ms非FPS。動態實體/控制異常/正式Build/checkpoint待完成。
+- rev 20 / LOG-0021：冰緩/冰凍/感電與AI及傷害整合，6新測試，138本輪通過，52舊測試未重跑；500怪混合異常格網p95 2.383ms非FPS。下一步召喚/動態實體/正式Build與checkpoint。
+- rev 21 / LOG-0022：原型召喚物、敵方鎖定、實際亡魂餘燼死亡爆炸，145本輪通過、52未重跑；500怪16召喚混合異常p95 3.297ms非FPS。正式Build/動態怪物/arena checkpoint與峰值效能待完成。
+- rev 22 / LOG-0023：擴充2主動6輔助、正式Build產生中毒/nova並限制來源技能；155本輪通過、52未重跑。500怪grid p95 1.195ms非FPS，300怪max14.908ms需複測。正式召喚/動態怪物/checkpoint待完成。
+- rev 23 / LOG-0024：正式召喚主動與混合配置（3主動6輔助）、死亡爆炸詞綴已整合，162本輪通過、52未重跑；500怪混合p95 1.129ms非FPS。動態怪物/波次/checkpoint優先。
+- rev 24 / LOG-0025：完整回歸214/214，早期52項全部通過，14 TS嚴格型別檢查，33個blob一致。文件提交，沒有新功能或修改測試；今後完整回歸再推送。動態怪物/波次/checkpoint為下一步，原實機/環境gate保留。
+- rev 25 / LOG-0026：動態怪物及有界有序波次/清場終止，222/222完整回歸，14 TS typecheck。500動態怪等價，靜態混合效能回歸；版本化arena checkpoint與高塔循環下一步，所有原gate保留。
+- rev 26 / LOG-0027：PackArena直接檢查點與跨tick roots/scheduler還原，231/231完整回歸，14 TS typecheck。500移動怪中途還原等價；尚無持久化自動存檔/獎勵原子交易/最大存檔量測。高塔種子生成與樓層循環下一步。
+- rev 27 / LOG-0028：種子20F生成、連續挑戰與死亡重開、最高紀錄同實例保留；240/240完整回歸、15 TS typecheck。P04-01/02 DOING，真實Boss/AI、永久profile/獎勵及實機驗收未完成。
+- rev 28 / LOG-0029：遠程/衝刺實際攻擊及預警、塔v2配置、arena schema v2及v1狹義相容，248/248完整回歸、15 TS typecheck。Boss專屬多招/血量階段、精英與安全生成、tower checkpoint/永久profile/獎勵未完成；500怪靜態混合峰值21.327ms待查。
+- rev 29 / LOG-0030：兩種Boss專屬輪替、半血階段、區域傷害及schema3，257/257完整回歸、15 TS typecheck。精英能力/安全生成、tower checkpoint/profile/獎勵及實機gate未完成。
+- rev 30 / LOG-0031：精英能力及安全生成警告、schema4，265/265完整回歸；反覆追預警可能延後，正式平衡/渲染/實機待驗收；tower checkpoint/profile/獎勵去重下一步。
+- 目前環境限制：上一批 npm registry EAI_AGAIN，本批依使用者確認未重試。無 lockfile、Phaser/React/Vite runtime、CI 或效能證據；Node test runner 暫用。
+
+- rev 31 / LOG-0032：使用者確認生存意志、主動撤退、高塔回溯刷怪、永久生存精通正式納入；P04-03 TODO，P05-01/02、P06-01、P07-01 擴充相關驗收；規格見 docs/SURVIVAL_SYSTEM.md。P04-02仍為下一步，原有265項基準與所有gate保留。此次僅設計文件，未實作或重跑測試。
+
+- rev 32 / LOG-0033：使用者確認 V0.5 規劃 2.0，十一工作包及四邏輯資料區塊正式納入；詳 docs/PROGRESSION_PLAN_V2.md。P04-02a 為下一步（父項原 DOING），其餘新增子項 TODO；P05-03 經濟驗收獨立，P06-01 完整 Build lab 保留。所有原 gate 不取消；本次規格更新，未新增程式或重跑測試。
+
+- rev 33 / LOG-0034：遠端固定基底與 LOG-0031 間兩提交均為文件，程式/測試無改動。盤點 15 TS、14 core test files；本次容器無 checkout、GitHub DNS 失敗，無法完整重跑。P04-02a 暫 BLOCKED（執行環境），非架構問題。補塔 checkpoint API/phase validation/驗收矩陣於 TOWER_SYSTEM；恢復完整 checkout、核對 blob 並跑三套指令後立即解除阻塞；不先行依賴功能。
+
+- rev 34 / LOG-0035：P04-02a 已準備本地候選 tower checkpoint 程式與9項新測試，語法及補丁套用檢查通過，未取得完整 checkout，未跑真實測試/typecheck；保持 BLOCKED，不將候選程式推至分支。下一步完整基底回歸、套用候選、跑全套預期274項（以實際測試清單為準）、修正後提交；P04-02b/03及P05仍未開始。
+
+- rev 35 / LOG-0036：新增限本 repo / feature PR 的核心回歸 workflow，僅驗證不部署；Node22.16.0/TS5.8.3、typecheck/core/push guard。此為環境復原嘗試，未實測 CI；P04-02a 仍 BLOCKED，P01-03b 全部原 gate 保留。
+
+- rev 36 / LOG-0037：GitHub Actions run 46615071303 實測255核心+10 guard全通過、strict typecheck、37/37 tracked blobs；解除無完整測試執行環境的主要阻塞，本地DNS/checkout未修復。加入短期私有 source artifact 與隔離候選 patch gate，候選尚未跑；P04-02a DOING，P01-03b 原 gates 保留。
+
+- rev 37 / LOG-0038：run 46615592732 實測原265＋候選9＝274全過，typecheck PASS，候選兩 blob 與正式提交前核對一致；P04-02a DONE，P04-02 父任務仍 DOING，下一步 P04-02b。移除已驗證暫存 patch 和專屬套用步驟，保留 PR core regression/私有7日 source archive。未宣稱瀏覽器持久化、平衡、實機或完整 CI gate。
+
+- rev 38 / LOG-0039：P04-02b 第一批候選 profile/四區塊、可信 Build、純 revision 候選交易與真實擊殺/首次清場/death receipt；10 新測試待 CI。既有正式351a40a已重新274/274 PASS。未提前發放XP/掉寶、未持久化；P04-02b仍 DOING，P04-03保持 TODO。
+
+- rev 39 / LOG-0040：profile.ts/10 tests 候選 CI run 46621725983 全過，284/284，16 TS typecheck；整合精確已測 blobs，移除暫存候選。P04-02b DOING，下一步 atomic compare/store/ack 及重爬與死亡驗收，不跳到 P04-03。
+
+- rev 40 / LOG-0041：上一正式 7615e07 的 CI 284/284 再確認；候選 ProfileAtomicStore/MemoryProfileStore、journal、revision/command 確認及 defeated death invariant，10新測試待隔離 CI，runtime未改。P04-02b仍 DOING；實際 IndexedDB 與效能驗收未提前。
+
+- rev 41 / LOG-0042：候選 run 46627582507 完整成功，284 core＋10 guard＝294/294，17 TS strict typecheck；三個已測 blobs 精確整合，原子 journal/CAS、最新交易確認重試、首次通關及死亡重爬去重已驗證；P04-02b仍DOING，下一步安全配置及結算契約，原持久化/效能/其他 gates 不移除。
+
+- rev 42 / LOG-0043：正式 d8ec99c 回歸294/294確認；安全準備期配置及保守雙手武器確認、資產守恆、同tick經濟結算事實、12項候選測試（含120tick無畫面診斷）待CI；P04-02b仍DOING，不提前發放XP/掉寶，不宣稱FPS。
+
+- rev 43 / LOG-0044：run 46629240792 成功，296 core+10 guard=306/306，18 TS strict typecheck；四檔 exact tested blobs 整合。P04-02b 純核心子任務 DONE，父P04-02 保持 DOING（原整合與持久化gate），下一步P04-03。效能診斷120個1F idle tick：direct p95 0.122ms、reference transaction p95 3.944ms，checkpoint 13105 chars/profile 18755 chars，snapshot完全相同；約32倍開銷僅此fixture，非CAS全路徑/實機/FPS。P05-02/P01-04/P07-01 必須驗證即時戰鬥與可靠交易的分離：可信活躍run/凍結Build、只於必要結算/存檔邊界形成原子候選，無跳過權威tick或獎勵、無失敗後繼續前推，重播等價及故障重試、100/300/500怪/1000投射物/10min/實機gate保留；正式經濟規則P05-01在同一候選內支付，不將歷史receipt當新grant。
+
+- rev 44 / LOG-0045：正式94cdfc2 CI 306/306確認；生存frontier/tier、死亡重置、安全撤退、profile/journal v2與v1相容遷移候選，12新測試；2舊測試未知版本由2改99（保留拒絕驗收），候選待CI，P04-03 DOING。
+
+- rev 45 / LOG-0046：Actions 46630484891 完整成功，308 core+10 guard=318/318，19 TS strict typecheck；七個 exact tested blobs 整合。生存意志與安全撤退、v1遷移已通過；P04-03 DOING，下一步戰鬥撤離（死亡優先、傷害中斷、存檔/重試）、之後回溯。經濟增益、mastery、實機/持久化/效能等gate保留。
+
+- rev 46 / LOG-0047：正式dd22b78 CI 318/318確認；戰鬥撤離90 fixed ticks暫定、傷害/輸入取消、死亡/清場優先、tower checkpoint v2相容v1、原子撤退與final tick擊殺退休候選，12新測試待CI；P04-03 DOING。
+
+- rev 47 / LOG-0048：首次候選CI 46633343264：原318全過，候選typecheck PASS、319/320 core（1 fail，死亡同tick fixture等待500ticks超時）、候選guard未跑。延長搜尋並改真實90tick channel，新增最後tick真實擊殺退休/ack測試；候選runtime未改，13新測試待完整331回歸，不跳過失敗。
+
+- rev 48 / LOG-0049：修正後 Actions 46633890230 完整成功，321 core+10 guard=331/331，19 TS strict typecheck；13新增測試、五個exact tested blobs整合。保留首次失敗記錄LOG-0048；真正90tick死亡優先與final tick擊殺退休/ack已驗證。P04-03 DOING，下一步回溯，經濟/實機/持久化gate保留。
+
+- rev 49 / LOG-0050：正式793e5e1 CI 331/331確認；回溯候選ascentCleared/replay/replaySerial、獨立seed與kill IDs、逐層返回、tower v3相容v1/v2；12新測試待CI，候選runtime未整合，P04-03 DOING。
+
+- rev 50 / LOG-0051：Actions 46635459518 完整成功，333 core+10 guard=343/343，19 TS strict typecheck；五個 exact tested blobs 整合。回溯、逐層返回、獨立encounter、死亡/撤離及v1/v2相容已驗證。P04-03 DOING，下一步整體生命週期與final-tick replay kill ack交叉驗收；未提前進入V0.5。
+
+- rev 51 / LOG-0052：已測五檔正式整合ba82c9a；跨生命週期5項候選測試（tier、跨run/replay/death、final replay tick receipt、v2 active channel ack、20F terminal replay）待CI，runtime不改。P04-03 DOING，P05-01a仍TODO。
+
+- rev 52 / LOG-0053：Actions 46645203498 完整成功，338 core+10 guard=348/348，19 TS strict typecheck；整合已測五案例的單一test blob。P04-03 DONE（純核心），下一步P05-01a；父P04-02仍DOING，原實機、耐久、經濟gate未移除。
+
+- rev 53 / LOG-0054：P05-01a 第一階段隔離XP政策 xp-prototype-v1 與凍結成長輸入 helper、10新測試（含真實combat facts），預期358；既有runtime不改、未實際發放。第二階段同一原子候選支付、凍結Build及舊存檔相容、死亡/撤離/重爬/回溯/重試實際XP驗收。數值暫定，原經濟/效能/耐久/實機gate保留。
+
+- rev 54 / LOG-0055：Actions 46646695396 完整成功，348 core+10 guard=358/358，20 TS strict typecheck；兩個exact tested blobs整合。XP政策已驗證，P05-01a仍DOING，下一步實際支付及凍結Build；原平衡/耐久/效能/實機gate保留。
+
+- rev 55 / LOG-0056：XP政策已測兩檔整合0cbea3c；第二階段候選實際XP原子支付、可信experienceRules啟用、profile/journal v3及戰鬥凍結level/earned/baseMode、舊v1/v2相容路徑；10新增測試，預期368；候選未整合。P05-01a DOING，原平衡/耐久/效能/實機gate保留。
+
+- rev 56 / LOG-0057：Actions 46648469786 完整成功，358 core+10 guard=368/368，strict typecheck；三個exact tested blobs整合。可信內容啟用實際XP原子支付與凍結戰鬥Build、v3相容已驗證；P05-01a DOING，交叉驗收待完成；原gate保留。
+
+- rev 57 / LOG-0058：實際XP交易已整合ea0ba72；新增6項cross-lifecycle驗收候選，獨立XP oracle、5F/6F生存tier、replay末tick支付/CAS、cap、v1 journal ack、summon、overlevel；不改runtime，預期374，待CI。P05-01a DOING、P05-01b TODO。
+
+- rev 58 / LOG-0059：Actions 46649859352 完整成功（364 core+10 guard=374/374），20 TS strict typecheck，6新增測試；精確整合 lifecycle test blob，無runtime變更。P05-01a純核心DONE，P05-01b仍TODO；建立第一階段交接點 docs/HANDOFF_P05_01B.md，下一對話先核對正式CI再開始掉落。父項及原gate維持，不合併main。
+
+- rev 59 / LOG-0060：正式ea4c839 Actions 46651029245 374/374已確認；使用者明確授權六步結案。CI擴充為main push與兩個同repo feature PR，保留原三gate/源碼archive；一次性checkpoint tag job僅在指定舊main的合併push且core gate成功時建立，不覆寫tag。先驗證此文件/CI提交再merge，保留歷史分支，未改runtime、未開發P05-01b；原gate維持。

@@ -5,3 +5,121 @@
 - Recorded provisional design choices and V0.1 acceptance gates.
 - Documentation only: no runtime code, tests or deployment.
 - Added mandatory per-push development log and actionable development plan (LOG-0002), with AI session handoff and future CI validation.
+
+## V0.1 — 2026-12-01 (in development)
+- Added pure TypeScript core workspace, seeded RNG, fixed clock, modifier algebra and 8 passing local tests.
+- Confirmed Phaser 4.2.1 candidate; npm registry DNS failure prevents dependency install/lockfile and runtime validation. No playable game or deployment yet.
+- Added single-hit damage resolution with five damage types, one-pass conversion, critical hits, armor/resistance/penetration, shield/life and basic ordered hit events. 17 total local tests pass. Full event context, cast validation, ailments, triggers and world integration pending. npm DNS retry still failed.
+- Added StableIds, contextualized combat events and bounded deterministic trigger-intent scheduler, with 12 additional tests (29 total pass). Cooldown, ancestry allowlist, cycle/depth/root/tick safeguards. Actual casts, world integration, checkpoints and ailments remain pending. npm DNS retry still failed.
+- Added minimal synchronous CombatWorld, actual single-target cast/trigger execution with mana and cooldowns, duplicate-kill protection, transactional tick rollback and deterministic replay. All 40 local tests pass (29 regression + 11 new). Added scheduler fork and observational snapshot; persistent restore, DOT, movement/AI, performance tests and browser runtime remain pending. npm DNS retry failed again.
+- Integrated six ailments, DOT, capped life/mana regeneration, freeze recovery and conversion rounding guard. 52 local tests passed (40 regression + 12 new). Provisional global ailment cap and damage tuning; no persistent checkpoint or browser runtime yet.
+- Added committed-tick JSON checkpoint schema v1 and fresh-world restore with content/version, bounds, cooldown, reference, ancestry and ID checks. Verified 40-tick deterministic replay and 64 total local tests (52 regression +12 new). Owner approved core-first execution order; browser/tooling gates deferred, not waived. Permanent profile storage and migration pending.
+
+## V0.2 (in development)
+- Added TalentTree graph validation, atomic allocation/refund/reset, trusted point budgets, versioned JSON and Modifier integration, plus 19-node starter graph (18 allocatable). 12 targeted tests pass; isolated strict typecheck passes. Prior 64 tests not rerun this batch. Keystone rules, content expansion, full regression and Build compilation pending.
+- Added dependency-free documentation range guard and optional local pre-push hook with 10 passing tests, including real local Git push rejection and success. Reran 12 talent tests and isolated typecheck; prior 64 core tests not rerun. Per-clone installation required; server CI remains deferred.
+- Expanded prototype tree to 60 allocatable nodes plus origin, six keystone nodes, alternate paths and cross-region bridges. Preserved starter-v1. Added declarative keystone policies, five pure transformations and explicit capability requirement for summon death (not implemented). CombatWorld integration pending. 24 talent/policy +10 tooling tests passed; prior 64 combat tests not rerun.
+- Owner-approved combat-first design and pack-clearing acceptance criteria. Added 2 active/3 behavior support gem definitions, socket link compilation, color/level validation, duplicate selection and required spatial capabilities. 12 targeted tests and isolated typecheck passed; 98 prior cases not rerun. No spatial arena execution yet.
+- Added nine-slot equipment catalog/inventory, nine prototype bases, 12 weighted affix templates, deterministic feasible affix rolls, atomic equipment and socket changes with gem ownership conservation. 15 equipment and 12 gem regression tests passed; partial typecheck passed. Other 98 cases not rerun. Legendary effects, base stats, durable storage and unified compiler pending.
+- Added unified Build compiler, typed precompiled HitInput, candidate equipment swap/compile and explicit runtime capability requirements/deferred modifiers. Verified actual damage resolver mitigation without duplicate damage application. 11 new +51 existing core tests and 10 tooling tests passed; partial typecheck passed. Earlier 64 combat tests not rerun. Spatial runtime remains pending.
+
+## V0.3 (in development)
+- Added static PackArena consuming compiled builds, fixed-tick projectile travel, swept collisions, scatter/pierce/chain, once-per-cast cost and hit dedupe with existing damage resolution. 12 new +62 existing core +10 tooling tests passed, partial typecheck passed; older 64 not rerun. Prior interrupted commit and source/test hashes verified. Movement, AI, unified combat state/events, persistence and performance pending.
+- Added analog/diagonal player movement, optional melee enemy pursuit/windup, range-based dodge, shared incoming mitigation, and terminal defeat to PackArena. 10 new +74 existing core +10 tooling tests passed; partial typecheck passed; older 64 not rerun. No body collision/navigation, unified events/restore, performance or browser validation yet.
+- Default grid broad phase for projectile/chain queries with exact geometry retained; cast Map and hit Set; four scan-equivalence tests and reproducible headless benchmark. 98 local tests passed (partial typecheck), earlier 64 not rerun. Dense-pack smoothness is release requirement; renderer, full runtime, device FPS and memory soak remain pending.
+- Integrated shared CombatEvent and stable root/event IDs in PackArena, including incoming damage, and live nonlethal life costs. External scheduler intent compatibility tested; actual triggered effects pending. Seven new and 12 recovered tests, 117 total local passes; 52 old cases not rerun. Headless performance rerun, no real-device FPS claim.
+- Added optional trusted area-trigger catalog and transactional shared scheduler execution to PackArena, including actual on-kill/on-critical area hits, bounded descendants, root lifecycle and suppression summaries. Seven new tests, 124 local passes, 52 older not rerun. Dense event equivalence and headless trigger benchmark; no formal Build-trigger content, DOT/restore or device FPS claim.
+- Added shared damage ailment rules to PackArena, per-target poison stacks and strongest ignite/bleed, actual DOT pulses with resistance/shield/life, optional lethal DOT-triggered area poison reapplication and ancestry protection. Eight new tests; 132 local passes, 52 earlier unrun. Headless DOT benchmark, no full stack/device FPS or durable restore claim.
+- Added chill, freeze and shock to arena ailment execution, with pursuit/cooldown changes, freeze interruption/recovery and boss conversion, subsequent hit/DOT amplification. Six new tests, 138 local passes, 52 older unrun. Mixed-ailment headless benchmark; no durable restore, summons or device FPS claim.
+- Added optional prototype summons, minion stats and autonomous pursuit/attacks, enemy windup target locks, and actual summon-death keystone fire burst. Seven new tests, 145 local passes, 52 older unrun. Mixed headless benchmark; no formal gem, general enemy spawning, restore or device FPS claim.
+- Added expanded linked venom/kill nova/critical nova support content, automatic Build-to-arena effect compilation, exact source skill trigger matching and poison reapplication. Ten new tests, 155 local passes, 52 earlier unrun. Linked headless benchmark; no formal summon combination, durable restore or device FPS claim.
+- Added equipped summon-wisp and unified mixed-build arena configuration, with once-compiled minion stats and death-burst damage. Seven new tests, 162 local passes, 52 earlier unrun; mixed headless benchmark, no device FPS or persistence claim.
+- Completed owner-requested full dependency-free regression: restored and verified the 52 earlier unrun cases unchanged, all 204 core and 10 tooling tests passed, strict typecheck of all14 core TS files passed. Documentation-only baseline; no gameplay change or browser/device/CI acceptance claim.
+- Added optional dynamic enemy waves with timed or clear-accelerated ordered admission, bounded capacity and no skipped required enemies, transactional spawn and terminal clear/defeat. Eight new tests; full 222/222 passes and all14 TS typecheck. Static mixed benchmark rerun, no dynamic timing or device FPS claim. Arena restore and tower progression pending.
+- Added direct versioned PackArena checkpoint and restore against trusted content, including wave cursor, in-flight casts/roots, summons, statuses and scheduler state. Nine new tests, full231/231 and all14 TS typecheck. Static mixed benchmark rerun; no browser autosave, durable profile/reward transaction, anti-tamper, save latency or device FPS claim.
+- Added seeded 20-floor tower prototype and in-memory TowerRun lifecycle with sequential clear, defeat/restart and highest-clear tracking, bounded waves and provisional elite/boss profiles. Nine new tests; full240/240 and all15 TS typecheck. No distinct boss mechanics, permanent profile, reward transaction or device FPS claim.
+- Added ranged and dash enemy behaviors with fixed telegraphs, actual dash movement, locked-target dodge/cooldown and interruption, tower-v2 behavior composition, arena checkpoint v2 with narrow compatible melee-only v1 migration. Eight new tests, full248/248 and all15 TS typecheck. Static mixed benchmark rerun, no special-AI timing/device FPS claim or complete boss phases.
+- Added guardian and abyss boss rotations, half-life variants, breakable guardian shield, multi-target telegraphed attacks and boss checkpoint schema3. Nine new tests, full257/257 and all15 TS typecheck. Tower-v3; no complete balance, elite abilities, durable tower/profile or device FPS claim.
+- Added ward and raider elite kits, safe wave warning/reposition/admission, tower-v4 and conditional arena schema4. Eight new tests; full265/265 and all15 TS typecheck. Static mixed benchmark rerun; no dynamic timing, device FPS, complete balance or durable profile claim.
+
+## 2026-12-01 — LOG-0032 (design only)
+Owner approved survival streak rewards, voluntary retreat, optional backtracking and permanent mastery. Added implementation and acceptance requirements; no runtime changes or new test results.
+
+## 2026-12-01 — LOG-0033 (design only)
+Approved permanent progression plan 2.0, eleven work packages, four logical save components and economy/playstyle acceptance. No runtime or test changes.
+
+## 2026-12-01 — LOG-0036 (tooling only)
+Attempt private-repo core regression workflow to recover testing environment; not a release or tested core change.
+
+## 2026-12-01 — LOG-0037 (tooling only)
+Full 265-test baseline recovered on GitHub Actions; stage checkpoint candidate for isolated regression and short-lived private source recovery archive. No runtime changes.
+
+## 2026-12-01 — LOG-0038
+- Core: versioned TowerRun checkpoint export/restore for preparation, fighting, floor-cleared, defeated and completed states, using trusted Build and regenerated content; 9 new regression tests.
+- Full 274-test candidate gate passed on GitHub Actions; verified blobs integrated. Keep private source recovery archive and core PR verification. Browser storage and reward ledger not implemented.
+
+## 2026-12-01 — LOG-0039 (candidate only)
+Stage pure profile/receipt foundation for isolated verification; runtime unchanged pending full gate. Official tower checkpoint 274/274 post-integration regression confirmed.
+
+## 2026-12-01 — LOG-0040
+Core: permanent ProfileSave schema1, trusted profile-derived Build, pure revision transactions with combat-derived owner kill, first-clear and death receipts; 10 new tests, full284/284. Transaction acknowledgement, payouts and persistence not yet implemented.
+
+## 2026-12-01 — LOG-0041 (candidate only)
+Stage atomic journal and idempotent acknowledgement reference adapter, tighten defeated state; 10 new tests pending. Existing official 284/284 confirmed; runtime unchanged.
+
+## 2026-12-01 — LOG-0042
+Core: atomic profile journal, exact-record CAS memory reference, idempotent latest transaction acknowledgement after simulated storage faults, defeated-state validation and second-ascent receipt deduplication; 10 new tests, full294/294. Not durable browser storage or actual loot/XP payouts.
+
+## 2026-12-01 — LOG-0043 (candidate only)
+Stage safe character configuration, asset conservation and combat-derived settlement facts plus 12 tests. Official294/294 baseline confirmed; candidate not yet verified or integrated.
+
+## 2026-12-01 — LOG-0044
+Core: preparation-only talent/equipment/socket actions, explicit offhand displacement confirmation, asset conservation, combat-derived settlement facts and 12 new tests. Full306/306 regression. Reference transaction performance diagnostic exposes serialization overhead; actual payouts, durable storage, optimized realtime path and device gates remain.
+
+## 2026-12-01 — LOG-0045 (candidate only)
+Stage survival frontier/tier, safe retreat and v1-to-v2 profile/journal migration, 12 tests; official 306/306 confirmed. Runtime unchanged pending CI.
+
+## 2026-12-01 — LOG-0046
+Core: sequential survival frontier and derived tier, death reset, safe retreat to 1F with fresh run identity and idempotent receipt, profile/journal v2 migration from v1. Twelve new tests, full318/318. Combat extraction, replay, economic effects and durable storage pending.
+
+## 2026-12-01 — LOG-0047 (candidate only)
+Stage interruptible combat extraction and tower checkpoint v2 compatibility, 12 tests pending. Official318/318 confirmed; runtime unchanged.
+
+## 2026-12-01 — LOG-0048 (candidate tests only)
+Record failed extraction candidate regression (319/320 core, guard not run); correct fixture and add final-tick kill acknowledgement coverage. Runtime unchanged.
+
+## 2026-12-01 — LOG-0049
+Core: interruptible combat extraction, provisional 90 ticks, damage/input cancellation, death/clear priority, atomic retreat with final-tick kill retirement and tower v2 compatibility; 13 new tests, full331/331. Replay, economy and durable storage pending.
+
+## 2026-12-01 — LOG-0050 (candidate only)
+Stage tower replay lifecycle, encounter identity and v3 migration with 12 tests; official331/331 confirmed. Runtime unchanged pending CI.
+
+## 2026-12-01 — LOG-0051
+Core: tower replay, current-ascent frontier, deterministic encounter identities, sequential return, replay-aware receipts and tower v3 compatibility. Twelve new tests, full343/343. Integrated lifecycle acceptance, actual economic payout and durable storage pending.
+
+## 2026-12-01 — LOG-0052 (candidate tests only)
+Stage five integrated survival lifecycle acceptance tests. No runtime changes; candidate pending full CI.
+
+## 2026-12-01 — LOG-0053
+Tests: five integrated survival lifecycle cases accepted, full348/348. P04-03 pure core complete. No runtime changes; V0.5 progression next.
+
+## 2026-12-01 — LOG-0054 (candidate only)
+Stage provisional XP/level/talent rules, same-tick kill-fact evaluation and frozen growth helpers, 10 tests. No runtime payout or schema change.
+
+## 2026-12-01 — LOG-0055
+Core: verified provisional experience policy and frozen growth helper, 10 tests, full358/358. Actual profile payout remains pending.
+
+## 2026-12-01 — LOG-0056 (candidate only)
+Stage actual kill XP atomic settlement under explicit trusted content, frozen encounter growth, v3 profile/journal compatibility and 10 tests; runtime unchanged pending CI.
+
+## 2026-12-01 — LOG-0057
+Core: actual kill XP and atomic permanent growth under trusted rules, frozen encounter Build and compatible v3 profile/journal; ten new tests, full368/368.
+
+## 2026-12-01 — LOG-0058 (candidate tests only)
+Stage six cross-lifecycle XP acceptance tests, no runtime changes; full374 verification pending.
+
+## 2026-12-01 — LOG-0059
+Tests: six cross-lifecycle XP cases accepted, full374/374. P05-01a pure core complete; first phase handoff to P05-01b. No runtime changes.
+
+## 2026-12-01 — LOG-0060
+Infrastructure: prepare authorized checkpoint merge, main/new-feature core CI and narrowly scoped one-time checkpoint tag after successful main tests. Gameplay unchanged; 374/374 prior official baseline confirmed.
