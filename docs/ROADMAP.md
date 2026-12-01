@@ -37,3 +37,5 @@ LOG-0017: dense-pack smoothness owner-confirmed release requirement. Grid broad 
 LOG-0018: shared CombatEvent/StableIds, cross-tick roots, live life costs and external scheduler intent compatibility implemented. Next actual bounded scheduler/area trigger execution and dense-event safety, then DOT/dynamic entities/checkpoint. 117 local cases pass, 52 older cases not rerun. No complete V0.3 gate; retain performance and device requirements.
 
 LOG-0019: actual player kill/critical area triggers, bounded FIFO execution and cross-tick scheduler roots implemented. Seven new tests including multi-stage area chain and 1027-event dense fixture; 124 locally available tests passed. Next DOT/dynamic entities and arena checkpoint, Build-generated trigger content. Continue pressure regression; no completed V0.3 or real-device gate.
+
+LOG-0020: arena ignite/bleed/poison, shared per-target stack rules, opt-in lethal DOT triggers and area reapplication, preserving ancestry. 8 new tests; 132 local passes. Next dynamic entities/control ailments and formal Build config, arena restore and worst-case performance; no complete version or device gate.

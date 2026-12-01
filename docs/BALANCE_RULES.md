@@ -45,3 +45,15 @@ Run node --experimental-strip-types scripts/benchmark-arena.mjs --triggers (sing
 |500|scan|0.966|1.434|1.824|4.981|5989|100|
 |500|grid|0.608|0.841|1.082|1.357|5989|100|
 Without --triggers, scan/grid p95 ms 100:0.912/0.378, 300:1.779/0.614, 500:1.444/0.809; impacts 231/3921/4689 equal. Separate 500 enemy/32 rule fixture validates 513 hits/1027 events and exact scan/grid state, not a timed stress benchmark. Workloads differ by crit/trigger config; no controlled cross-version comparison, no FPS/device/soak evidence. Full state copy and concentrated area sorting still require profiling. 
+
+## LOG-0020 — damage ailments headless benchmark
+Run node --experimental-strip-types scripts/benchmark-arena.mjs --dots; enables guaranteed crit, single crit-nova and 30-tick poison on active/ignite on area, same high-frequency static workload, 100 warmup +600 measured ticks. withTriggers field is explicit flag only, --dots also enables triggers. One sequential container run per mode, ms:
+| enemies | mode | p50 | p95 | p99 | max | total impacts | DOT pulses | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.573|0.882|1.209|2.066|14427|13683|54|
+|100|grid|0.346|0.535|0.640|0.874|14427|13683|54|
+|300|scan|1.429|2.284|3.926|6.406|152087|146937|99|
+|300|grid|1.089|1.888|2.171|4.710|152087|146937|99|
+|500|scan|1.970|2.879|4.262|15.625|180800|174811|100|
+|500|grid|1.336|2.081|2.491|3.491|180800|174811|100|
+Counts equal; independent moving pack test exact state/output equal. Not a full maximum-stack stress, controlled cross-version comparison, render/FPS, or soak. Profile maximum active DOT, allocation and event transport before release.

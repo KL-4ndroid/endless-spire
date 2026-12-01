@@ -1,8 +1,9 @@
-import { SeededRng, TICKS_PER_SECOND } from './index.ts';
-import { resolveHit, type Defense, type HitInput } from './damage.ts';
+import { SeededRng, TICKS_PER_SECOND, resolveStat } from './index.ts';
+import { resolveHit, type Defense, type HitInput, type HitEvent } from './damage.ts';
 import { requireBuildCapabilities, type CompiledBuild } from './build.ts';
 import { StableIds, contextualizeEvents, type CombatEvent, TriggerScheduler, type TriggerRule, type TriggerIntent, type TriggerResult } from './events.ts';
 import { canPayKeystoneCost } from './keystones.ts';
+import { addAilment, dotDamage, isDot, validateAilment, type Ailment, type AilmentSpec } from './ailments.ts';
 
 type Vec=Readonly<{x:number;y:number}>;
 export type EnemyAI=Readonly<{moveSpeed:number;attackRange:number;damage:number;windupTicks:number;cooldownTicks:number}>;
@@ -11,12 +12,13 @@ type Enemy=Omit<ArenaEnemy,'life'|'shield'|'x'|'y'>&{life:number;shield:number;x
 type Skill=CompiledBuild['skills'][number];
 type Shot={castId:number;skillId:string;x:number;y:number;dx:number;dy:number;remaining:number;pierces:number;chained:boolean};
 type Cast={id:number;rootId:number;hitIds:string[]};
-type State={tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
+type ArenaDot=Ailment&{castId:number};
+type State={dots:Record<string,ArenaDot[]>;tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
 export type ArenaCommand=Readonly<{skillId:string;aim:Vec}>;
-export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area';damage:number;critical:boolean;defeated:boolean}>;
+export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area'|'dot';damage:number;critical:boolean;defeated:boolean}>;
 export type EnemyAction=Readonly<{enemyId:string;kind:'windup'|'hit'|'miss';damage:number;shieldLost:number;lifeLost:number}>;
 export type AreaSkill=Readonly<{id:string;radius:number;maxTargets:number;hit:HitInput}>;
-export type ArenaTriggers=Readonly<{rules:readonly TriggerRule[];skills:readonly AreaSkill[]}>;
+export type ArenaTriggers=Readonly<{rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
 export type ArenaBurst=Readonly<{ruleId:string;rootCastId:string;skillId:string;center:Vec;targets:number}>;
 export type ArenaSearchMode='grid'|'scan';
 const CELL_SIZE=64;
@@ -53,10 +55,10 @@ class EnemyGrid {
 const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 /** Spatial prototype with optional enemy pursuit and windup attacks. */
 export class PackArena {
-  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();
+  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers){
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
-    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost']);
+    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(triggers?.ailments?.length?['dot-damage' as const]:[])]);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
     for(const k of ['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const)check(valid(this.stats[k],k==='maxLife'?1:0,1e9),'resource stat');
@@ -65,11 +67,18 @@ export class PackArena {
       check(triggers.rules.length<=32&&triggers.skills.length<=32,'trigger catalog size');
       for(const a of triggers.skills){check(/^[A-Za-z0-9_-]{1,80}$/.test(a.id)&&!this.areas.has(a.id)&&!this.skills.has(a.id)&&valid(a.radius,1,240)&&integer(a.maxTargets,1,16),'area skill');const skill=copy(a);if(build.keystones.noCrit)Object.assign(skill.hit,{critChance:0});resolveHit(skill.hit,{life:1,shield:0,armor:0},new SeededRng(0));contextualizeEvents([],{tick:0,rootCastId:'1',sourceId:'player',targetId:'enemy:test',skillId:a.id,cause:'direct',rulePath:[],tags:skill.hit.tags??[]},new StableIds());this.areas.set(a.id,skill);}
       for(const rule of triggers.rules)check(rule.sourceId==='player'&&['kill','critical'].includes(rule.on)&&this.areas.has(rule.skillId),'area trigger rule');
-      this.scheduler=new TriggerScheduler(triggers.rules,{tickTriggers:64,tickEvents:16384});
+      if(triggers.rules.length)this.scheduler=new TriggerScheduler(triggers.rules,{tickTriggers:64,tickEvents:16384});
+      check((triggers.ailments?.length??0)<=64,'ailment catalog size');
+      for(const entry of triggers.ailments??[]){
+        const skill=this.skills.get(entry.skillId)??this.areas.get(entry.skillId);
+        check(skill&&!this.dots.has(entry.skillId)&&entry.specs.length>=1&&entry.specs.length<=3&&new Set(entry.specs.map(a=>a.kind)).size===entry.specs.length,'ailment skill');
+        const specs=entry.specs.map(a=>{validateAilment(a);check(isDot(a.kind),'only damage ailments supported');const tags=[...new Set([...(skill.hit.tags??[]),'dot',a.kind])];const magnitude=resolveStat(a.magnitude,'dotDamage',build.modifiers,tags)*(build.keystones.dotFocus?1.5:1);const spec={...a,magnitude,...(build.keystones.noCrit&&a.chance!==0?{chance:1}:{})};validateAilment(spec);return spec;});
+        this.dots.set(entry.skillId,specs);
+      }
     }
     const ids=new Set<string>();
     for(const e of enemies){check(/^[A-Za-z0-9_-]{1,80}$/.test(e.id)&&!ids.has(e.id)&&point(e)&&valid(e.radius,.1,100)&&valid(e.life,1,1e9)&&valid(e.shield,0,1e9)&&valid(e.armor,0,1e9),'enemy definition');resolveHit({base:{}},e,new SeededRng(0));if(e.ai){const a=e.ai;check(valid(a.moveSpeed,0,3000)&&valid(a.attackRange,.1,1000)&&valid(a.damage,0,1e9)&&integer(a.windupTicks,1,10000)&&integer(a.cooldownTicks,1,1000000),'enemy AI');}ids.add(e.id);}
-    this.state={tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
+    this.state={dots:{},tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
   }
   snapshot(){return {...copy(this.state),scheduler:this.scheduler?.snapshot()??null};}
   step(command?:ArenaCommand,movement?:Vec):{tick:number;castId:number|null;rejected:string|null;impacts:ArenaImpact[];enemyActions:EnemyAction[];events:CombatEvent[];bursts:ArenaBurst[];suppressed:TriggerResult['suppressed'];playerDefeated:boolean;remainingEnemies:number}{
@@ -97,16 +106,48 @@ export class PackArena {
         const angle=Math.atan2(y,x);for(const offset of skill.projectiles===3?[0,-Math.PI/9,Math.PI/9]:[0])s.shots.push({castId,skillId:skill.id,x:s.player.x,y:s.player.y,dx:Math.cos(angle+offset),dy:Math.sin(angle+offset),remaining:RANGE,pierces:skill.pierces,chained:false});
       }
     }
+    const applyDots=(skillId:string,castId:number,e:Enemy,rulePath:readonly string[])=>{
+      if(e.life===0)return;
+      const specs=this.dots.get(skillId);if(!specs)return;
+      const key='enemy:'+e.id;
+      for(const spec of specs){if(!rng.chance(spec.chance??1))continue;const active=s.dots[key]??(s.dots[key]=[]);
+        const dot:ArenaDot={id:ids.allocate(),castId,sourceId:'player',targetId:key,skillId,kind:spec.kind,magnitude:spec.magnitude,startTick:s.tick,endTick:s.tick+spec.durationTicks,rulePath:[...rulePath]};addAilment(active,dot);}
+    };
     const apply=(shot:Shot,cast:Cast,e:Enemy,via:ArenaImpact['via'])=>{
       cast.hitIds.push(e.id);const skill=this.skills.get(shot.skillId)!;const hit=resolveHit(skill.hit,e,rng);e.life=hit.nextLife;e.shield=hit.nextShield;
       events.push(...contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(cast.rootId),sourceId:'player',targetId:'enemy:'+e.id,skillId:shot.skillId,cause:'direct',rulePath:[],tags:skill.hit.tags??[]},ids));
-      impacts.push({castId:cast.id,skillId:shot.skillId,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});
+      impacts.push({castId:cast.id,skillId:shot.skillId,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});applyDots(shot.skillId,cast.id,e,[]);
     };
     const survivors:Shot[]=[];
-    const grid=this.searchMode==='grid'&&s.shots.length?new EnemyGrid(s.enemies):null;
+    const grid=this.searchMode==='grid'&&(s.shots.length||Object.keys(s.dots).length)?new EnemyGrid(s.enemies):null;
     const candidates=(x1:number,y1:number,x2:number,y2:number)=>grid?grid.query(x1,y1,x2,y2):s.enemies;
     const casts=new Map(s.casts.map(c=>[c.id,c]));
     const hitSets=new Map(s.casts.map(c=>[c.id,new Set(c.hitIds)]));
+    const enemies=new Map(s.enemies.map(e=>['enemy:'+e.id,e]));
+    const runTriggers=(batch:readonly CombatEvent[],roots:ReadonlyMap<string,number>)=>{
+      if(!scheduler||!batch.length)return;
+      const queue:TriggerIntent[]=[];
+      const schedule=(batch:readonly CombatEvent[])=>{const result=scheduler.process(batch);queue.push(...result.intents);for(const key of Object.keys(suppressed) as (keyof typeof suppressed)[])suppressed[key]+=result.suppressed[key];};
+      schedule(batch);
+      for(let i=0;i<queue.length;i++){
+        const intent=queue[i]!,context=intent.context,area=this.areas.get(context.skillId)!,center=enemies.get(context.targetId)!,originCastId=roots.get(context.rootCastId)!;
+        const start=events.length;
+        const targets=candidates(center.x-area.radius,center.y-area.radius,center.x+area.radius,center.y+area.radius).filter(e=>e.life>0).map(e=>({e,d:(e.x-center.x)**2+(e.y-center.y)**2})).filter(v=>v.d<=area.radius**2).sort((a,b)=>a.d-b.d||cmp(a.e.id,b.e.id)).slice(0,area.maxTargets);
+        for(const {e} of targets){const hit=resolveHit(area.hit,e,rng);e.life=hit.nextLife;e.shield=hit.nextShield;events.push(...contextualizeEvents(hit.events,{...context,targetId:'enemy:'+e.id,tags:area.hit.tags??[]},ids));impacts.push({castId:originCastId,skillId:area.id,targetId:e.id,via:'area',damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});applyDots(area.id,originCastId,e,context.rulePath);}
+        bursts.push({ruleId:intent.ruleId,rootCastId:context.rootCastId,skillId:area.id,center:{x:center.x,y:center.y},targets:targets.length});schedule(events.slice(start));
+      }
+    };
+    // Pulse existing damage ailments before direct hits; newly applied effects wait until next tick.
+    const due=Object.keys(s.dots).sort(cmp).flatMap(key=>s.dots[key]!.filter(a=>a.startTick<s.tick&&a.endTick>=s.tick).sort((a,b)=>a.id-b.id));
+    for(const a of due){const e=enemies.get(a.targetId)!;if(e.life===0)continue;
+      const damage=dotDamage(a,e,0),shieldLost=Math.min(e.shield,damage),lifeLost=Math.min(e.life,damage-shieldLost);e.shield-=shieldLost;e.life-=lifeLost;
+      const root=ids.allocate(),payload:HitEvent[]=[{kind:'damage',amount:shieldLost+lifeLost}];if(e.life===0)payload.push({kind:'kill'});
+      const batch=contextualizeEvents(payload,{tick:s.tick,rootCastId:String(root),sourceId:a.sourceId,targetId:a.targetId,skillId:a.skillId,cause:'dot',rulePath:a.rulePath,tags:['dot',a.kind]},ids);
+      events.push(...batch);impacts.push({castId:a.castId,skillId:a.skillId,targetId:e.id,via:'dot',damage:shieldLost+lifeLost,critical:false,defeated:e.life===0});
+      // Only kill/critical rules are allowed in this arena; nonlethal DOT damage is still returned, not scheduled.
+      if(scheduler&&e.life===0){scheduler.openRoot(root);runTriggers(batch,new Map([[String(root),a.castId]]));scheduler.closeRoot(String(root));}
+    }
+    const directStart=events.length;
     for(const shot of s.shots){
       const cast=casts.get(shot.castId)!,hitSet=hitSets.get(shot.castId)!;const distance=Math.min(SPEED,shot.remaining);
       const endX=shot.x+shot.dx*distance,endY=shot.y+shot.dy*distance;
@@ -125,21 +166,7 @@ export class PackArena {
       }
       if(!stopped){shot.x+=shot.dx*distance;shot.y+=shot.dy*distance;shot.remaining-=distance;if(shot.remaining>0)survivors.push(shot);}
     }
-    // All direct hits resolve first, then FIFO area intents. Separate activation may hit a survivor again.
-    if(scheduler){
-      const queue:TriggerIntent[]=[];
-      const schedule=(batch:readonly CombatEvent[])=>{const result=scheduler.process(batch);queue.push(...result.intents);for(const key of Object.keys(suppressed) as (keyof typeof suppressed)[])suppressed[key]+=result.suppressed[key];};
-      schedule(events);
-      const enemies=new Map(s.enemies.map(e=>['enemy:'+e.id,e]));
-      const roots=new Map(s.casts.map(c=>[String(c.rootId),c]));
-      for(let i=0;i<queue.length;i++){
-        const intent=queue[i]!,context=intent.context,area=this.areas.get(context.skillId)!,center=enemies.get(context.targetId)!,cast=roots.get(context.rootCastId)!;
-        const start=events.length;
-        const targets=candidates(center.x-area.radius,center.y-area.radius,center.x+area.radius,center.y+area.radius).filter(e=>e.life>0).map(e=>({e,d:(e.x-center.x)**2+(e.y-center.y)**2})).filter(v=>v.d<=area.radius**2).sort((a,b)=>a.d-b.d||cmp(a.e.id,b.e.id)).slice(0,area.maxTargets);
-        for(const {e} of targets){const hit=resolveHit(area.hit,e,rng);e.life=hit.nextLife;e.shield=hit.nextShield;events.push(...contextualizeEvents(hit.events,{...context,targetId:'enemy:'+e.id,tags:area.hit.tags??[]},ids));impacts.push({castId:cast.id,skillId:area.id,targetId:e.id,via:'area',damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});}
-        bursts.push({ruleId:intent.ruleId,rootCastId:context.rootCastId,skillId:area.id,center:{x:center.x,y:center.y},targets:targets.length});schedule(events.slice(start));
-      }
-    }
+    runTriggers(events.slice(directStart),new Map(s.casts.map(c=>[String(c.rootId),c.id])));
     // Only surviving enemies act; a completed windup rechecks distance and consumes its cooldown even on a miss.
     for(const e of s.enemies){const a=e.ai,key='enemy:'+e.id;if(!a||e.life===0){delete s.windups[key];delete s.enemyReady[key];continue;}
       if(s.life===0)break;
@@ -152,7 +179,8 @@ export class PackArena {
         enemyActions.push({enemyId:e.id,kind:'hit',damage:hit.lifeLost+hit.shieldLost,shieldLost:hit.shieldLost,lifeLost:hit.lifeLost});
       }else if(inRange&&(s.enemyReady[key]??0)<=s.tick){s.windups[key]=s.tick+a.windupTicks;enemyActions.push({enemyId:e.id,kind:'windup',damage:0,shieldLost:0,lifeLost:0});}
     }
-    if(s.life===0){survivors.length=0;s.windups={};s.enemyReady={};}
+    for(const key of Object.keys(s.dots)){const active=s.dots[key]!.filter(a=>a.endTick>s.tick);if(enemies.get(key)!.life===0||!active.length)delete s.dots[key];else s.dots[key]=active;}
+    if(s.life===0){s.dots={};survivors.length=0;s.windups={};s.enemyReady={};}
     s.shots=survivors;const pending=new Set(survivors.map(p=>p.castId));s.casts=s.casts.filter(c=>{if(pending.has(c.id))return true;scheduler?.closeRoot(String(c.rootId));return false;});s.rng=rng.snapshot();s.nextEventId=ids.snapshot();this.state=s;this.scheduler=scheduler??null;
     return {tick:s.tick,castId,rejected,impacts,enemyActions,events,bursts,suppressed,playerDefeated:s.life===0,remainingEnemies:s.enemies.filter(e=>e.life>0).length};
   }
