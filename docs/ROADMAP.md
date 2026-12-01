@@ -69,3 +69,5 @@ LOG-0033: owner approved PROGRESSION_PLAN_V2.md (11 work packages): V0.4 batches
 LOG-0038: tower wrapper checkpoint schema1 complete (P04-02a), nine new tests, full274/274 verified on exact candidate blobs. Next P04-02b pure core profile/transaction foundation; original tower balance, persistence, content and device gates remain.
 
 LOG-0040: P04-02b first profile/receipt reference core implemented, 10 new tests, full284/284. Next atomic commit/ack/retry and repeat-ascent validation before survival lifecycle; no XP/loot payouts, storage or balance/device gate.
+
+LOG-0042: P04-02b second stage atomic journal/CAS/ack reference and repeat-ascent validation integrated, 10 new tests, full294/294. Safe configuration, trusted settlement and performance boundary next; browser durable storage, economic payouts, survival lifecycle and original gates remain.

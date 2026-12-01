@@ -66,3 +66,6 @@ Core: permanent ProfileSave schema1, trusted profile-derived Build, pure revisio
 
 ## 2026-12-01 — LOG-0041 (candidate only)
 Stage atomic journal and idempotent acknowledgement reference adapter, tighten defeated state; 10 new tests pending. Existing official 284/284 confirmed; runtime unchanged.
+
+## 2026-12-01 — LOG-0042
+Core: atomic profile journal, exact-record CAS memory reference, idempotent latest transaction acknowledgement after simulated storage faults, defeated-state validation and second-ascent receipt deduplication; 10 new tests, full294/294. Not durable browser storage or actual loot/XP payouts.

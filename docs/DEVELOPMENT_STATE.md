@@ -82,3 +82,6 @@ P04-02b DOING. Tested candidate exact blobs now integrated as internal profile.t
 
 ## LOG-0041 — atomic acknowledgement candidate pending
 Official 7615e07 CI 284/284 confirmed. Staged journal/CAS reference, last-commit exact command replay and defeated death invariant; 10 new tests pending isolated CI (expected 294). Memory adapter only; no durable storage or asset payout. P04-02b remains DOING; safe configuration and settlement follow.
+
+## LOG-0042 — atomic transaction acknowledgement integrated
+P04-02b DOING. Journal schema1 and trusted CAS reference adapter, latest-command idempotent acknowledgement and defeated import invariant integrated as exact tested blobs. Actions 46627582507: strict typecheck 17 TS, 284 core +10 guard=294/294, no failures/skips. Actual first-floor clear, second-floor death and same-seed second ascent verify distinct kill IDs and one first-clear receipt. Memory-only, latest acknowledgement only, no durable storage or payout; caller pauses/retries exact command on fault. Next safe configuration, asset conservation and trusted reward settlement contract; real-time performance not yet measured.

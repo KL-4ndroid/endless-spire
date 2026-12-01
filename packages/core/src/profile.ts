@@ -65,7 +65,7 @@ function validated(raw:unknown,c:ProfileContent,mode:ArenaSearchMode){
   const towerRaw=parseCheckpoint(raw.run,32_001_024);check(object(towerRaw.state),'run state');
   const run=TowerRun.restoreCheckpoint(raw.run,towerRaw.state.phase==='preparation'?undefined:buildFor(p,c),mode);
   const s=run.snapshot();
-  check(s.highestCleared===p.highestCleared&&p.deathCount<=s.runNumber-(s.phase==='defeated'?0:1),'profile/run record mismatch');
+  check(s.highestCleared===p.highestCleared&&p.deathCount<=s.runNumber-(s.phase==='defeated'?0:1)&&(s.phase!=='defeated'||p.deathCount>=1),'profile/run record mismatch');
   exact(raw.ledger,'activeKillIds,firstClearIds,retiredKills');
   const led=raw.ledger;
   check(Array.isArray(led.activeKillIds)&&led.activeKillIds.length===s.ownedKills&&new Set(led.activeKillIds).size===led.activeKillIds.length,'active kill count');

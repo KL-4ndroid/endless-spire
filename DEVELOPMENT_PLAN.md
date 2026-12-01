@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：40（LOG-0041）  
-目前里程碑：V0.4 第六批第一階段 Profile/receipt 純核心完成；284/284 完整回歸；交易提交介面及持久化待完成。  
+計畫修訂：41（LOG-0042）  
+目前里程碑：V0.4 第六批第二階段原子提交及確認參考核心完成；294/294 完整回歸；安全配置、結算契約與持久化待完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-02b 第二階段 CAS/ack/retry 候選隔離驗證，預期294項；通過才整合，接續安全配置與 reward settlement。
+下一個任務：P04-02b 第三階段安全準備期角色配置與資產守恆、可信獎勵結算契約及效能邊界；294基準＋新增完整回歸。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -39,7 +39,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-01 | DOING | 種子20F生成、全怪清場與連續挑戰原型已建立，遠程及衝刺、兩種Boss專屬輪替/半血/區域攻擊已實作，兩種精英能力、安全生成與預警原型已接入，實際平衡/低層節奏/渲染驗收待補；真實精英、2種完整Boss、密集分波普通怪、精英/Boss威脅、低層快速清理但不跳層 | P03-01 |
 | P04-02 | DOING | 父任務：高塔 checkpoint 與永久 Profile/交易；a+b 均完成且符合原 gate 才 DONE | P04-02a/b |
 | P04-02a | DONE | V0.4 第五批：塔級 checkpoint schema1，五 phase、可信 Build/seed/arena/樓層/最高/擊殺還原；9 新測試，274/274；回溯/撤離及永久儲存仍後續。 | P04-01 core |
-| P04-02b | DOING | V0.4 第六批：四區塊 schema1、可信 Build、revision 純候選交易、真實擊殺/first-clear/death receipts 已實作；284/284；原子提交確認、重爬驗證、安全編輯及效能邊界待補；尚無 XP/loot payout 或 IndexedDB。 | P04-02a |
+| P04-02b | DOING | V0.4 第六批：四區塊 schema1、可信 Build、純交易、真實擊殺/first-clear/death receipts、CAS/ack/retry reference、死亡後重爬去重已實作；294/294；安全編輯、結算契約與效能邊界待補；尚無正式 XP/loot payout 或 IndexedDB。 | P04-02a |
 | P04-03 | TODO | V0.4 第七批：生存週期/階級、撤退/可中斷安全撤離、回溯與逐層返回；死亡1F、去重、重載與非法轉移驗收。 | P04-02b |
 | P05-01 | TODO | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | TODO | V0.5 第一批：擊殺經驗、角色升級、一級一天賦點、適度基礎屬性、等級差及生存收益；安全重配。 | P04-03 |
@@ -123,3 +123,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 39 / LOG-0040：profile.ts/10 tests 候選 CI run 46621725983 全過，284/284，16 TS typecheck；整合精確已測 blobs，移除暫存候選。P04-02b DOING，下一步 atomic compare/store/ack 及重爬與死亡驗收，不跳到 P04-03。
 
 - rev 40 / LOG-0041：上一正式 7615e07 的 CI 284/284 再確認；候選 ProfileAtomicStore/MemoryProfileStore、journal、revision/command 確認及 defeated death invariant，10新測試待隔離 CI，runtime未改。P04-02b仍 DOING；實際 IndexedDB 與效能驗收未提前。
+
+- rev 41 / LOG-0042：候選 run 46627582507 完整成功，284 core＋10 guard＝294/294，17 TS strict typecheck；三個已測 blobs 精確整合，原子 journal/CAS、最新交易確認重試、首次通關及死亡重爬去重已驗證；P04-02b仍DOING，下一步安全配置及結算契約，原持久化/效能/其他 gates 不移除。
