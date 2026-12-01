@@ -136,3 +136,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2a: integrated exact tested equipment instance generation, profile-scoped reversible IDs, feasible catalog rolls and 12 tests; candidate full398/398 and strict typecheck (LOG-0065). No actual reward payout or ownership.
 
 - P05-01b.2b: staged deterministic socket count, color and link generation and ten new tests; official b.2a full398/398 verified. Candidate only, no active runtime changes (LOG-0066).
+
+- P05-01b.2b: integrated exact tested deterministic socket count/color/link generation with ten new tests; full408/408 candidate regression and strict typecheck. Existing ID/base/affix parity, linked skill compilation and legacy graph acceptance verified (LOG-0067). No actual reward payout.

@@ -157,3 +157,6 @@ Actions46661457651 exact fc65830f, 386 baseline and 398 candidate tests passed, 
 
 ## LOG-0066 — generated socket graph candidate
 Official b.2a 398/398 Actions46662890184 exact 83a1e940. Staged socket-drop-v1 independent count/color/link streams and generation-only kind/ilvl caps; equipment-instance-v2 preserves v1 ID/base/affix, adds empty generated graphs. 10 new tests, existing12 retained with graph expectation updated; candidate408 expected, pending CI. No actual payout or ownership; no legacy graph migration. P05-01b DOING, all original gates retained.
+
+## LOG-0067 — generated sockets verified and integrated
+Actions46671847362 exact3094bdc5, 398 baseline and 408 candidate tests passed, strict typecheck; four exact tested blobs integrated, isolation removed. Real generated socket/equip/Build changes and v1 identity/base/affix parity verified. No actual payout or ownership. P05-01b DOING; confirm official integration CI then b.2c trusted legendary definitions/eligibility, with payout disabled until actual b.2d behavior validated. All original gates retained.

@@ -28,3 +28,6 @@ Equipped eligible gems share XP without requiring individual casts; removed gems
 
 ## LOG-0066 — generated graphs candidate
 Generated empty sockets use the existing five colors and adjacent undirected links, validated by compileGemLinks. New tests verify actual socket/equip/Build projectile count and mana cost, disconnected groups and legacy four-socket six-edge graphs. No change to existing skill compatibility, gem ownership, gem XP or crafting. Pending candidate CI; probabilities in ITEM_SYSTEM.md.
+
+## LOG-0067 — generated graph verified
+Full408/408 candidate regression verifies generated linked sockets through existing inventory/socket/equip/Build compilation: projectile count3 with scatter and1 after removal, mana7/5, disconnected groups and legacy four-node six-edge graph accepted. Exact tested code integrated, official CI pending. No gem ownership/XP or crafting changes.

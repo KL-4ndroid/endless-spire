@@ -4,7 +4,8 @@ import {EQUIPMENT_INSTANCE_VERSION,equipmentItemId,instantiateEquipmentDrops} fr
 import {EquipmentCatalog,EquipmentInventory,starterEquipmentCatalog} from '../src/equipment.ts';
 import {planEquipmentDrops} from '../src/loot.ts';
 import {generateTowerFloor,encounterSeed} from '../src/tower.ts';
-import {starterGems} from '../src/gems.ts';
+import {starterGems,compileGemLinks} from '../src/gems.ts';
+import {generateDropSocketGraph} from '../src/socket-drop.ts';
 import {compileBuild} from '../src/build.ts';
 import {createStarterTalentTree} from '../src/talent-content.ts';
 const s={cycle:1,frontier:0};
@@ -19,10 +20,10 @@ const boss=()=>plans().find(p=>p.legendaryEligible);
 const make=(rarity,affixCount,itemSeed=42)=>({...boss(),rarity,affixCount,itemSeed});
 const affix=(id,side,extra={})=>({id,side,group:id,kinds:['weapon'],minItemLevel:1,weight:1,stat:'damage',operation:'increased',min:.1,max:.2,...extra});
 test('instance version and deterministic detached plans preserve exact drop identity',()=>{
-  assert.equal(EQUIPMENT_INSTANCE_VERSION,'equipment-instance-v1');const p=plans(),old=JSON.stringify(p),a=inst(p);
+  assert.equal(EQUIPMENT_INSTANCE_VERSION,'equipment-instance-v2');const p=plans(),old=JSON.stringify(p),a=inst(p);
   assert.ok(a.length>=2);assert.deepEqual(a,inst(p));assert.equal(JSON.stringify(p),old);
-  for(const g of a){const plan=p.find(x=>x.id===g.dropId);assert.equal(g.profileId,'p1');assert.equal(g.item.id,equipmentItemId('p1',plan));assert.equal(g.item.rarity,plan.rarity);assert.equal(g.item.itemLevel,plan.itemLevel);assert.equal(g.item.affixes.length,plan.affixCount);assert.deepEqual(g.item.graph,{itemId:g.item.id,sockets:[],links:[]});}
-  a[0].item.graph.sockets.push({id:'x',color:'red'});assert.equal(inst(p)[0].item.graph.sockets.length,0);
+  for(const g of a){const plan=p.find(x=>x.id===g.dropId);assert.equal(g.profileId,'p1');assert.equal(g.item.id,equipmentItemId('p1',plan));assert.equal(g.item.rarity,plan.rarity);assert.equal(g.item.itemLevel,plan.itemLevel);assert.equal(g.item.affixes.length,plan.affixCount);assert.deepEqual(g.item.graph,generateDropSocketGraph(g.item.id,catalog.base(g.item.baseId).kind,plan.itemLevel,plan.itemSeed));assert.deepEqual(compileGemLinks([],[],[g.item.graph],1),[]);}
+  const snapshot=structuredClone(a);a[0].item.graph.sockets.push({id:'x',color:'red'});assert.deepEqual(inst(p),snapshot);
 });
 test('max scope is reversible and fits existing ID grammar without hashing',()=>{
   const profile='Z_-'.repeat(21)+'x',p=plans(20,0xffffffff,Number.MAX_SAFE_INTEGER,profile).find(x=>x.legendaryEligible),id=equipmentItemId(profile,p);

@@ -3,9 +3,9 @@ import { safeInt } from './checkpoint.ts';
 import { generateTowerFloor, MAX_REPLAY_SERIAL, TOWER_FLOORS } from './tower.ts';
 import { equipmentItemLevel, legendaryEligibility, type EquipmentDropPlan } from './loot.ts';
 import { type EquipmentCatalog, type Item } from './equipment.ts';
-import { compileGemLinks } from './gems.ts';
+import { generateDropSocketGraph } from './socket-drop.ts';
 
-export const EQUIPMENT_INSTANCE_VERSION='equipment-instance-v1';
+export const EQUIPMENT_INSTANCE_VERSION='equipment-instance-v2';
 export type GeneratedEquipment=Readonly<{profileId:string;dropId:string;item:Item}>;
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 function check(ok:unknown,msg:string):asserts ok{if(!ok)throw new RangeError('Equipment drop: '+msg);}
@@ -58,8 +58,8 @@ export function instantiateEquipmentDrops(profileId:string,plans:readonly Equipm
     const bases=catalog.dropBases(p.itemLevel,p.rarity,p.affixCount);
     const base=bases[Math.floor(new SeededRng(subSeed(p.itemSeed,0x243f6a88)).next()*bases.length)]!;
     const {affixes}=catalog.roll(base.id,p.itemLevel,p.rarity,p.affixCount,subSeed(p.itemSeed,0x85a308d3));
-    const item:Item={id,baseId:base.id,itemLevel:p.itemLevel,rarity:p.rarity,affixes,graph:{itemId:id,sockets:[],links:[]}};
-    catalog.validateItem(item);compileGemLinks([],[],[item.graph],1);
+    const item:Item={id,baseId:base.id,itemLevel:p.itemLevel,rarity:p.rarity,affixes,graph:generateDropSocketGraph(id,base.kind,p.itemLevel,p.itemSeed)};
+    catalog.validateItem(item);
     return {profileId,dropId:p.id,item};
   });
 }
