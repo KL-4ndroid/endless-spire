@@ -153,3 +153,15 @@ Unchanged node --experimental-strip-types scripts/benchmark-arena.mjs --mixed, s
 |500|scan|0.691|1.110|1.427|3.523|16330|14647|706|92|
 |500|grid|0.646|1.183|1.521|21.327|16330|14647|706|92|
 Counts identical; 500-grid p95 slightly slower and max21.327ms spike unresolved. Separate 100 moving special-enemy/16-summon configuration 90-tick exact scan/grid replay, not timed special-attack stress. Full floor clear test synthetic overpowered build. Not device FPS, dash-heavy timing, worst stacks, save timing or soak evidence.
+
+## LOG-0030 — static mixed-build regression
+Unchanged --mixed synthetic benchmark, 100 warmup +600 measured ticks per mode, no enemy AI/boss attack timing. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | minion hits | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.305|0.653|1.249|3.486|2396|1770|506|23|
+|100|grid|0.256|0.485|0.670|2.508|2396|1770|506|23|
+|300|scan|0.472|0.787|0.933|2.381|14858|13267|706|91|
+|300|grid|0.429|1.352|2.558|3.577|14858|13267|706|91|
+|500|scan|0.722|1.237|1.728|3.306|16330|14647|706|92|
+|500|grid|0.634|1.186|1.590|2.391|16330|14647|706|92|
+Counts identical. 300 grid slower this run; previous long spikes not reproduced, cause unresolved. Boss phase/dodge/area/restore tests and full tower clear are correctness tests, not timed realistic boss encounters. No FPS, maximum-stack, 1000-projectile, save latency or soak claim.
