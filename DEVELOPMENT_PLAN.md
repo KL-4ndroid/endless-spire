@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：34（LOG-0035）  
+計畫修訂：35（LOG-0036）  
 目前里程碑：V0.4 第四批精英技能組及安全生成預警；265/265完整回歸，完整 gate 未完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-02a 恢復完整 checkout，先重跑 265 基準，再套用 LOG-0035 本地候選補丁，驗證 9 新測試及全部回歸；通過後提交，再 P04-02b。
+下一個任務：P04-02a 環境恢復，優先 GitHub Actions 核心回歸驗證（若授權可用），並保留本地完整工作區恢復；驗證 265 基準後整合候選補丁。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -111,3 +111,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 33 / LOG-0034：遠端固定基底與 LOG-0031 間兩提交均為文件，程式/測試無改動。盤點 15 TS、14 core test files；本次容器無 checkout、GitHub DNS 失敗，無法完整重跑。P04-02a 暫 BLOCKED（執行環境），非架構問題。補塔 checkpoint API/phase validation/驗收矩陣於 TOWER_SYSTEM；恢復完整 checkout、核對 blob 並跑三套指令後立即解除阻塞；不先行依賴功能。
 
 - rev 34 / LOG-0035：P04-02a 已準備本地候選 tower checkpoint 程式與9項新測試，語法及補丁套用檢查通過，未取得完整 checkout，未跑真實測試/typecheck；保持 BLOCKED，不將候選程式推至分支。下一步完整基底回歸、套用候選、跑全套預期274項（以實際測試清單為準）、修正後提交；P04-02b/03及P05仍未開始。
+
+- rev 35 / LOG-0036：新增限本 repo / feature PR 的核心回歸 workflow，僅驗證不部署；Node22.16.0/TS5.8.3、typecheck/core/push guard。此為環境復原嘗試，未實測 CI；P04-02a 仍 BLOCKED，P01-03b 全部原 gate 保留。

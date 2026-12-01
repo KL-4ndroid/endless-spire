@@ -321,3 +321,8 @@
 - 本地候選 patch 13113 bytes（P04-02a-tower-checkpoint.patch；提供對話下載，不在正式 repo 中）。實際 node --experimental-strip-types --check packages/core/src/tower.ts PASS；node --check packages/core/tests/tower-checkpoint.test.mjs PASS；git diff --check PASS；以僅含已核對原始 tower.ts 的獨立 worktree git apply --check PASS 並實際套用；候選兩個blob 5b937300931882ca37e6bd1008576eb98737388a、a88cbeb8d9c8773f5cb614bb80de447c3a5745b9。以上是語法/差異/補丁檢查，不是全專案型別檢查或執行測試。
 - 依 AGENTS 全回歸 gate，不將未測核心推至遠端。此次正式提交只更新計畫/日誌/規格狀態，P04-02a 仍 BLOCKED；未執行 npm run typecheck/test/test:push-docs，265/265仍是 LOG-0031 結果。P04-02b/03、P05保留，未合併main。
 - 接手：完整 checkout 對照本次文件提交與 LOG-0031 程式 blob，先三套基準指令全部過（255 core +10 guard），git apply --check 後套用候選，重跑 strict typecheck、核心測試預期264（255+9）、guard10，實際計數核對，修復任何失敗及檢查最大儲存大小。通過後才同一提交更新正式程式及雙文件，再開發永久 Profile/Ledger。
+
+## 2026-12-01｜V0.4 / LOG-0036｜私有 repo 核心回歸環境恢復嘗試
+- 基底 97d13d1baa8a898c0b897dc588dc9a58d6d4901a；feature/v0.1-core，PR #2。確認遠端 head 未變、本地恢復資料及候選補丁仍存在，20/37 byte-identical、17 缺、0 不符；前次局部51/51通過非本批重跑。DNS getent hosts github.com 無結果。
+- 增加 .github/workflows/core-recovery.yml：僅同 repo feature/v0.1-core PR 對 main，checkout 精確 head SHA、contents:read、persist-credentials:false、Node22.16.0 與既有 package.json pin TypeScript5.8.3，執行 typecheck/core/push guard。無部署、無 secrets 或寫入 repository、無其他服務轉存；使用 GitHub Actions 額度。僅工具環境變更，不改 runtime、測試或存檔。不預先宣稱 workflow 已跑或保護已建立；以實際 run/log 驗證。
+- P04-02a 仍 BLOCKED，完整265項及候選9項待執行；保留 P01-03b 原瀏覽器/CI/推送範圍及 lockfile 驗收，暫不合併 main。若 workflow 無權建立或無法執行，恢復完整私有工作區後再推進。

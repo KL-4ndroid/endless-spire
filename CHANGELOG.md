@@ -47,3 +47,6 @@ Owner approved survival streak rewards, voluntary retreat, optional backtracking
 
 ## 2026-12-01 — LOG-0033 (design only)
 Approved permanent progression plan 2.0, eleven work packages, four logical save components and economy/playstyle acceptance. No runtime or test changes.
+
+## 2026-12-01 — LOG-0036 (tooling only)
+Attempt private-repo core regression workflow to recover testing environment; not a release or tested core change.

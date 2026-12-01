@@ -64,3 +64,6 @@ P04-02a blocked in current execution environment: previous checkout absent; GitH
 
 ## LOG-0035 — local checkpoint candidate, not merged
 P04-02a candidate patch (tower.ts +9 new tests) prepared locally against byte-identical verified tower.ts, with syntax and git apply/diff checks passing. Full checkout and real test execution remain blocked by GitHub DNS in the execution container; no runtime changes on branch, no new regression results. See log for candidate hashes and handoff. Do not mark DONE before complete baseline and new tests pass.
+
+## LOG-0036 — core recovery workflow attempt
+A limited read-only PR workflow attempts exact checkout and all three core regression commands on GitHub Actions. No runtime change or verified CI result at commit time; P04-02a remains blocked until actual baseline passes and candidate regression is verified. Local partial recovery remains 20/37. All browser and full CI gates retained.

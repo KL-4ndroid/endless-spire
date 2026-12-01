@@ -1,0 +1,30 @@
+name: Core recovery verification
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  core-baseline:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.1-core'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Record exact checkout and verify tracked files
+        run: |
+          git rev-parse HEAD
+          git diff --exit-code
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore
+      - name: Install pinned TypeScript
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run test:push-docs
