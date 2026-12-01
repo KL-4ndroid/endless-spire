@@ -68,3 +68,6 @@ Initial candidate passed437/438 core with one death scenario failure; first lock
 
 ## LOG-0078 — death fixture second correction
 Second candidate run failed first-hit assertion, not a demonstrated runtime expiry duplication. Use established melee retreat/miss and guardian area tick31 fixtures to prove actual minion death on or before endTick, with and without death policy. No runtime/item changes; full448 pending.
+
+## LOG-0079 — Soul Ember validation correction
+Third isolated run failed ordinary miss assertion because ordinary melee EnemyAction summaries omit optional targetId. Verify prior player lock, enemy ID, zero damage, unchanged owner life and event attribution; keep guardian target IDs and all death/expiry requirements. Add trace diagnostics without runtime or item changes; pending448.

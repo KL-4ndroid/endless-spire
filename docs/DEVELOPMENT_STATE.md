@@ -193,3 +193,6 @@ Actions46695519302 exact8c76c035 baseline438/438; isolated strict typecheck pass
 
 ## LOG-0078 — Soul Ember death fixture second correction
 Actions46696844891 exact6c48b8c9 baseline438/438, candidate437/438 core and strict typecheck passed; first hit assertion failed, prior root cause unconfirmed. Replace fixture with already-regressed melee range6 retreat/miss and guardian mark tick31 scenarios, genuine compiled equipped soul-ember, verify owned minion kill, owner survival, last living tick, both keystone states and no repeated expiry/death. Only isolated test changed, full448 revalidation pending.
+
+## LOG-0079 — Soul Ember action contract and tick diagnostics
+Actions46698512656 exact64e3db8b baseline438/438, candidate437/438 core and strict typecheck passed. Case246 miss assertion expected optional targetId absent from ordinary melee action summaries. Use prior lock, enemy ID, zero-damage miss and unchanged life/no player damage; preserve all actual death, expiry, and guardian checks. Add bounded per-tick diagnostic with before/after lifecycle, locks, actions/events/impacts; failure prints current full scenario then rethrows. Candidate test only, full448 pending.

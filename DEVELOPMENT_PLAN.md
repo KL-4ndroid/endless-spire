@@ -1,8 +1,8 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：77（LOG-0078）  
-目前里程碑：V0.5 P05-01b.2d.2 正式438/438；b.2d.3第二輪437/438 core，改用已驗證的近戰及Boss死亡fixture重驗（不發放）。  
+計畫修訂：78（LOG-0079）  
+目前里程碑：V0.5 P05-01b.2d.2 正式438/438；b.2d.3第三輪437/438 core，修正普通EnemyAction契約並加入逐tick證據（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
 下一個任務：b.2d.3修正隔離CI（預期448）與exact blob整合，正式CI後再d.4雷殛之杖、d.5、b.2e、b.3–b.5及原gate保留。
 
@@ -197,3 +197,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev76 / LOG-0077：Actions46695519302/job142814297179 exact8c76c035，基準438/438、候選strict typecheck、437/438 core，fail1；候選guard未執行。case246期待minion死亡實際0，fixture玩家初始生命100、敵攻100且首windup同距離鎖player；靜態根因為玩家先死清理。提高該fixture owner生命至10000、保留原死亡/爆發/零expiry斷言並增加首鎖、實際來源、死亡tick4及最後存活tick邊界（duration3/12、keystone on/off），10測試數不變。只改隔離test；正式core未變，待448重驗。P05-01b DOING。
 
 - rev77 / LOG-0078：Actions46696844891/job142819101063 exact6c48b8c9，基準438/438、候選strict typecheck、437/438 core，fail1，候選guard未執行。case246新增first hit斷言失敗，前輪玩家先死根因未能證實。改用正式arena.test.mjs已通過的近戰range6撤退miss、guardian 30-tick mark場景，分別驗證真實minion kill及最後存活tick31（duration30/120）、keystone on/off、不重發，保留原1 death及0 expiry；只改隔離test，不改戰鬥規則。待448重驗；P05-01b DOING。
+
+- rev78 / LOG-0079：Actions46698512656/job142825153813 exact64e3db8b，基準438/438、候選strict typecheck、437/438 core、fail1；候選guard未執行。case246 line63 miss.targetId==='player'失敗；確認普通melee hit/miss摘要均無targetId，應以先前windupTargets及CombatEvent判定對象。修正單一錯欄位斷言，要求enemyId、miss、零傷害、owner生命不變、無敵人對player damage；保留既有全部死亡/時間/爆發斷言與Boss目標驗證。測試加每tick before/after locks、minion、actions/events/impacts，失敗輸出完整當前scenario，成功輸出關鍵轉折。只改隔離test，待448重驗。P05-01b DOING。

@@ -58,3 +58,6 @@ Initial isolated case246 expected a minion death but received none. Static analy
 
 ## LOG-0078 — death and expiry proven fixture geometry
 Second isolated run 437/438 core; first hit assertion failed. Use existing tested melee range6 and guardian mark tick31 geometry with real compiled Soul Ember, test both policy states and duration30/120 boundary, require exact owned death and no expiry/repeat. Candidate-only test change; full448 pending.
+
+## LOG-0079 — ordinary melee action contract
+Ordinary melee hit/miss summaries omit targetId; actual lock is in windupTargets and damage/kill attribution in CombatEvent. Candidate assertion corrected without changing engine output. Bounded tick diagnostics preserve actual lifecycle/locks/actions/events/impacts for failure investigation; existing death versus expiry checks retained. Candidate437/438 core before correction, full448 pending.
