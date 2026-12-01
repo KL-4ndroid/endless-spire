@@ -12,6 +12,7 @@ export type TriggerRule = Readonly<{
   id: string; sourceId: string; on: EventKind; skillId: string; priority?: number;
   cooldownTicks?: number; requiresTags?: readonly string[]; allowFromRuleIds?: readonly string[];
   allowDot?: boolean;
+  requiresSkillId?: string;
 }>;
 export type TriggerIntent = Readonly<{
   ruleId: string; parentEventId: number; context: EventContext;
@@ -89,6 +90,7 @@ export class TriggerScheduler {
     const unique = new Set<string>();
     this.rules = rules.map(r=>{
       for (const id of [r.id,r.sourceId,r.skillId]) identifier(id);
+      if (r.requiresSkillId !== undefined) identifier(r.requiresSkillId);
       if (unique.has(r.id) || !KINDS.includes(r.on)) throw new RangeError('Invalid or duplicate rule');
       unique.add(r.id);
       const requiresTags = [...(r.requiresTags ?? [])], allowFromRuleIds = [...(r.allowFromRuleIds ?? [])];
@@ -167,7 +169,7 @@ export class TriggerScheduler {
     for (const e of ordered) {
       this.lastEventId=e.id; this.seen.add(e.id);
       for (const r of this.rules) {
-        if (r.sourceId!==e.sourceId || r.on!==e.kind || !r.requiresTags.every(t=>e.tags.includes(t))) continue;
+        if (r.sourceId!==e.sourceId || r.on!==e.kind || (r.requiresSkillId!==undefined && r.requiresSkillId!==e.skillId) || !r.requiresTags.every(t=>e.tags.includes(t))) continue;
         if (e.rulePath.includes(r.id)) { suppressed.cycle++; continue; }
         if (e.depth>=4) { suppressed.depth++; continue; }
         const ancestor=e.rulePath.at(-1);

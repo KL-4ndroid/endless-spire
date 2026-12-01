@@ -59,8 +59,9 @@ const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 export class PackArena {
   private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers){
+    if(build.arenaEffects){check(triggers===undefined,'compiled effects cannot be overridden');triggers=build.arenaEffects;}
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
-    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(triggers?.summon?['minion-stats' as const]:[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
+    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?['minion-stats' as const]:[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
     for(const k of ['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const)check(valid(this.stats[k],k==='maxLife'?1:0,1e9),'resource stat');

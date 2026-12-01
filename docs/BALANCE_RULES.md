@@ -81,3 +81,15 @@ Run node --experimental-strip-types scripts/benchmark-arena.mjs --controls --sum
 |500|scan|2.845|3.830|5.030|6.973|181486|172426|3152|100|
 |500|grid|2.085|3.297|3.932|4.954|181486|172426|3152|100|
 Counts match; independent 500-enemy 16-minion replay exact. Grid slightly slower at 300 p95; profile nearest candidate sorting. No enemy attack/death-burst timing, worst-case stacks, controlled cross-version comparison, rendering, mobile FPS or soak evidence.
+
+## LOG-0023 — linked-gem headless benchmark
+Run node --experimental-strip-types scripts/benchmark-arena.mjs --linked. Four linked sockets: storm-bolt/chain/venom/crit-nova, guaranteed crit and synthetic cooldown1; no explicit prototype config, no summons. Static high-life enemies, 100 warmup +600 measured ticks, one sequential container run per mode. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.273|0.505|0.919|1.407|2678|2508|23|
+|100|grid|0.191|0.374|0.449|0.501|2678|2508|23|
+|300|scan|0.631|1.602|2.474|4.223|29040|27220|92|
+|300|grid|0.535|1.005|1.569|14.908|29040|27220|92|
+|500|scan|0.819|1.395|1.742|3.614|32980|30912|92|
+|500|grid|0.722|1.195|1.402|1.985|32980|30912|92|
+Counts match; separate 500-enemy 90-tick test verifies exact outputs and final snapshot. 300 grid max spike needs repeat profiling, no causal attribution. Different workload from LOG-0022, not cross-version speedup, balanced gameplay, maximum-stack/1000-projectile stress, device FPS or memory soak.

@@ -1,5 +1,8 @@
 import { resolveStat, type Modifier } from './index.ts';
 import type { HitInput } from './damage.ts';
+import type { AreaSkill, ArenaTriggers } from './arena.ts';
+import type { TriggerRule } from './events.ts';
+import type { AilmentSpec } from './ailments.ts';
 import { EquipmentInventory, type EquipmentCatalog, type EquipmentState } from './equipment.ts';
 import type { Gem, GemDefinition, Behavior } from './gems.ts';
 import type { TalentTree, TalentState, TalentBudget } from './talents.ts';
@@ -48,7 +51,27 @@ export function compileBuild(input:BuildInput){
     const hit:HitInput={base:{[g.damageType]:damage},tags,critChance:adjusted.critChance,critMultiplier};
     return {id:g.gemId,definitionId:g.definitionId,itemId:g.itemId,socketId:g.socketId,hit,manaCost:adjusted.manaCost,lifeCost:adjusted.lifeCost,cooldownTicks:adjusted.cooldownTicks,projectiles:g.projectiles,pierces:g.pierces,chains:g.chains,supports:[...g.supports],inactive:g.inactive.map(x=>({...x})),required:[...g.required]};
   });
-  return {schemaVersion:1 as const,treeVersion:allocation.treeVersion,points:tree.points(allocation,budget),stats,skills,keystones:policy,modifiers,deferredModifierIds:deferred.map(m=>m.id),required:[...required].sort(cmp)};
+  // Linked effects are scoped to the originating active instance, never the whole character.
+  const rules:TriggerRule[]=[],areas:AreaSkill[]=[],ailments:{skillId:string;specs:readonly AilmentSpec[]}[]=[];
+  const usedIds=new Set(skills.map(s=>s.id));let nextArea=0;
+  const poison:AilmentSpec={kind:'poison',magnitude:4,durationTicks:15,chance:1};
+  for(const skill of skills){
+    const venom=skill.required.includes('poison-on-hit');
+    if(venom){required.add('dot-damage');ailments.push({skillId:skill.id,specs:[{...poison}]});}
+    for(const effect of ['on-kill-burst','on-crit-burst'] as const){
+      if(!skill.required.includes(effect))continue;
+      check(rules.length<32,'linked trigger catalog capacity');
+      let id:string;do{id='linked-area-'+nextArea++;}while(usedIds.has(id));usedIds.add(id);
+      const tags=['area','fire','spell'];
+      const damage=bounded(resolveStat(20,'damage',modifiers,tags)*(policy.dotFocus?.65:1));
+      areas.push({id,radius:45,maxTargets:16,hit:{base:{fire:damage},tags,critChance:0}});
+      rules.push({id:'rule-'+id,sourceId:'player',on:effect==='on-kill-burst'?'kill':'critical',skillId:id,requiresSkillId:skill.id,cooldownTicks:6,allowDot:effect==='on-kill-burst'});
+      if(venom)ailments.push({skillId:id,specs:[{...poison}]});
+    }
+  }
+  check(ailments.length<=64,'linked ailment catalog capacity');
+  const arenaEffects:ArenaTriggers|null=rules.length||ailments.length?{rules,skills:areas,ailments}:null;
+  return {arenaEffects,schemaVersion:1 as const,treeVersion:allocation.treeVersion,points:tree.points(allocation,budget),stats,skills,keystones:policy,modifiers,deferredModifierIds:deferred.map(m=>m.id),required:[...required].sort(cmp)};
 }
 export type CompiledBuild=ReturnType<typeof compileBuild>;
 /** Required at the runtime boundary; caller must advertise only implemented capabilities. */

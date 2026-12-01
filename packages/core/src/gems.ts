@@ -1,6 +1,6 @@
 /** Pure socket/skill compilation. Spatial effects are contracts for the arena, not damage events. */
 export type Color='red'|'green'|'blue'|'purple'|'white';
-export type Behavior='projectile'|'multi-projectile'|'pierce'|'chain';
+export type Behavior='projectile'|'multi-projectile'|'pierce'|'chain'|'poison-on-hit'|'on-kill-burst'|'on-crit-burst';
 export type ActiveGem=Readonly<{id:string;kind:'active';color:Color;tags:readonly string[];minLevel:number;damageType:'physical'|'lightning';baseDamage:number;manaCost:number;cooldownTicks:number}>;
 export type SupportGem=Readonly<{id:string;kind:'support';color:Color;minLevel:number;requiresTags:readonly string[];effect:Exclude<Behavior,'projectile'>;costMultiplier:number;damageMultiplier:number}>;
 export type GemDefinition=ActiveGem|SupportGem;
@@ -8,7 +8,7 @@ export type Gem=Readonly<{id:string;definitionId:string;level:number;xp:number;q
 export type Socket=Readonly<{id:string;color:Color;gemId?:string}>;
 export type SocketGraph=Readonly<{itemId:string;sockets:readonly Socket[];links:readonly (readonly [string,string])[]}>;
 const colors:readonly Color[]=['red','green','blue','purple','white'];
-const effects=['multi-projectile','pierce','chain'] as const;
+const effects=['multi-projectile','pierce','chain','poison-on-hit','on-kill-burst','on-crit-burst'] as const;
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 function check(ok:unknown,message:string):asserts ok{if(!ok)throw new RangeError('Gems: '+message);}
 function id(v:unknown):v is string{return typeof v==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(v);}
@@ -54,7 +54,7 @@ export function compileGemLinks(definitions:readonly GemDefinition[],gems:readon
           applied.add(s.d.id);usedEffects.add(s.d.effect);selected.push(s.g.id);mana*=s.d.costMultiplier;damage*=s.d.damageMultiplier;
           if(s.d.effect==='multi-projectile')projectiles+=2;if(s.d.effect==='pierce')pierces+=2;if(s.d.effect==='chain')chains+=2;
         }
-        const required:Behavior[]=['projectile'];if(projectiles>1)required.push('multi-projectile');if(pierces)required.push('pierce');if(chains)required.push('chain');
+        const required:Behavior[]=['projectile'];if(projectiles>1)required.push('multi-projectile');if(pierces)required.push('pierce');if(chains)required.push('chain');for(const effect of ['poison-on-hit','on-kill-burst','on-crit-burst'] as const)if(usedEffects.has(effect))required.push(effect);
         out.push({itemId:graph.itemId,socketId:a.sid,gemId:a.g.id,definitionId:d.id,tags:[...d.tags],damageType:d.damageType,baseDamage:damage,manaCost:Math.ceil(mana),cooldownTicks:d.cooldownTicks,projectiles,pierces,chains,supports:selected,required,inactive});
       }
     }
@@ -72,4 +72,10 @@ export function starterGems():GemDefinition[]{return [
   {id:'scatter',kind:'support',color:'green',requiresTags:['projectile'],minLevel:2,effect:'multi-projectile',costMultiplier:1.3,damageMultiplier:.8},
   {id:'pierce',kind:'support',color:'green',requiresTags:['projectile','attack'],minLevel:2,effect:'pierce',costMultiplier:1.15,damageMultiplier:.95},
   {id:'chain',kind:'support',color:'blue',requiresTags:['projectile','spell'],minLevel:2,effect:'chain',costMultiplier:1.25,damageMultiplier:.8}
+];}
+/** Expanded content catalog; starterGems remains the original fixture. */
+export function expandedGems():GemDefinition[]{return [...starterGems(),
+  {id:'venom',kind:'support',color:'green',requiresTags:['projectile'],minLevel:2,effect:'poison-on-hit',costMultiplier:1.2,damageMultiplier:.9},
+  {id:'death-nova',kind:'support',color:'red',requiresTags:['projectile'],minLevel:3,effect:'on-kill-burst',costMultiplier:1.25,damageMultiplier:.9},
+  {id:'crit-nova',kind:'support',color:'blue',requiresTags:['projectile'],minLevel:3,effect:'on-crit-burst',costMultiplier:1.25,damageMultiplier:.9}
 ];}
