@@ -30,6 +30,22 @@ export class EquipmentCatalog {
   }
   base(baseId:string):Base {const b=this.bases.get(baseId);check(b,'unknown base');return clone(b);}
   private eligible(a:Affix,b:Base,ilvl:number):boolean{return a.kinds.includes(b.kind)&&a.minItemLevel<=ilvl;}
+  /** Prototype drop pool: sorted eligible bases, all must support the requested count.
+   * The existing minLevel also gates base drop availability in this rule version.
+   * Reject incomplete content rather than silently changing rarity, count or pool. */
+  dropBases(ilvl:number,rarity:Rarity,count:number):Base[]{
+    const range=bounds[rarity];
+    check(int(ilvl,1,1000)&&Object.hasOwn(bounds,rarity)&&range&&int(count,range[0],range[1]),'drop request');
+    const bases=[...this.bases.values()].filter(b=>b.minLevel<=ilvl).sort((a,b)=>cmp(a.id,b.id));
+    check(bases.length>0,'no eligible drop bases');
+    const cap=rarity==='magic'?1:3;
+    for(const b of bases){
+      const pool=[...this.affixes.values()].filter(a=>this.eligible(a,b,ilvl));
+      const pg=new Set(pool.filter(a=>a.side==='prefix').map(a=>a.group)),sg=new Set(pool.filter(a=>a.side==='suffix').map(a=>a.group));
+      check(Math.min(cap*2,pg.size+cap,sg.size+cap,new Set([...pg,...sg]).size)>=count,'infeasible drop base '+b.id);
+    }
+    return clone(bases);
+  }
   validateItem(item:Item):void {
     const b=this.base(item.baseId),range=bounds[item.rarity];
     check(id(item.id)&&int(item.itemLevel,1,1000)&&Object.hasOwn(bounds,item.rarity)&&range&&item.affixes.length>=range[0]&&item.affixes.length<=range[1],'item rarity/level');

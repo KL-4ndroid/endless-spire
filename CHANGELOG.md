@@ -132,3 +132,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.1: integrated the exact tested deterministic loot planning policy and twelve tests, 386/386 candidate regression, strict typecheck (LOG-0063). No active reward payout or final economy.
 
 - P05-01b.2a: staged isolated equipment instance generation, scoped reversible IDs, catalog feasibility and 12 new tests; official b.1 386/386 verified. No active runtime change; pending candidate CI (LOG-0064).
+
+- P05-01b.2a: integrated exact tested equipment instance generation, profile-scoped reversible IDs, feasible catalog rolls and 12 tests; candidate full398/398 and strict typecheck (LOG-0065). No actual reward payout or ownership.

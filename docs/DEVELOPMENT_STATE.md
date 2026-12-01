@@ -151,3 +151,6 @@ Actions 46655823445 exact base 0216c345, 374 baseline and 386 candidate tests pa
 
 ## LOG-0064 — equipment instance candidate
 Official b.1 CI46659633327 386/386, exact 7b80286. b.2a staged profile-scoped reversible IDs, complete receipt mapping, collision rejection, sorted level-eligible base pool and affix feasibility, independent base/affix RNG, non-legendary detached instances with empty graphs. 12 tests pending isolated CI (398 expected). No payout, ownership or runtime changes; b.2b sockets, b.2c/d legendary definition/actual behavior, b.2e acceptance and all original gates remain.
+
+## LOG-0065 — equipment instances verified and integrated
+Actions46661457651 exact fc65830f, 386 baseline and 398 candidate tests passed, strict typecheck; three exact tested blobs integrated, isolation removed. b.2a pure detached normal/magic/rare instances validated; no sockets, legendary, ownership or actual payout. P05-01b DOING. Next official 398 regression then b.2b independent socket generation; all original gates retained.
