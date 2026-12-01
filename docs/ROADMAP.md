@@ -49,3 +49,5 @@ LOG-0023: first three additional behavior supports compile from equipped gem lin
 LOG-0024: equipped summon active and unified generated mixed-build config implemented, with actual death-burst modifier integration. Seven new tests, 162 local passes. Next dynamic enemy generation/wave lifecycle and arena checkpoint. Retain 8 active/16 support target and performance gates.
 
 LOG-0025: owner-requested complete core regression baseline passed (52 previously unrun tests recovered unchanged; 204 core +10 tooling, strict typecheck all14 sources). No feature changes. Next dynamic enemy lifecycle/waves and versioned arena checkpoint, with full per-batch regression. All existing milestone and real-device gates remain.
+
+LOG-0026: optional dynamic waves, bounded ordered admission, early clear acceleration, transactional spawn and terminal encounter outcomes implemented. Eight new tests; full222/222 passes, full strict typecheck. Next versioned arena checkpoint including wave state and seeded tower/floor loop. No complete V0.3 or tower/device gate yet.

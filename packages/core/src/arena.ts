@@ -8,6 +8,10 @@ import { addAilment, dotDamage, isDot, validateAilment, type Ailment, type Ailme
 type Vec=Readonly<{x:number;y:number}>;
 export type EnemyAI=Readonly<{moveSpeed:number;attackRange:number;damage:number;windupTicks:number;cooldownTicks:number}>;
 export type ArenaEnemy=Readonly<Defense&Vec&{id:string;radius:number;ai?:EnemyAI;boss?:boolean}>;
+export type ArenaWave=Readonly<{delayTicks:number;enemies:readonly ArenaEnemy[]}>;
+export type ArenaWavePlan=Readonly<{maxAlive:number;waves:readonly ArenaWave[]}>;
+export type WaveProgress=Readonly<{phase:'fighting'|'cleared'|'defeated';total:number;spawned:number;defeated:number;alive:number;pending:number;nextWave:number;totalWaves:number;nextDueTick:number|null}>;
+type WaveCursor={nextWave:number;dueTick:number};
 type Enemy=Omit<ArenaEnemy,'life'|'shield'|'x'|'y'>&{life:number;shield:number;x:number;y:number};
 type Skill=CompiledBuild['skills'][number];
 type Shot={castId:number;skillId:string;x:number;y:number;dx:number;dy:number;remaining:number;pierces:number;chained:boolean};
@@ -15,7 +19,7 @@ type Cast={id:number;rootId:number;hitIds:string[]};
 type ArenaDot=Ailment&{castId:number};
 type Minion={id:string;castId:number;x:number;y:number;life:number;endTick:number;ready:number};
 export type SummonSpec=Readonly<{id:string;manaCost:number;cooldownTicks:number;count:number;durationTicks:number;life:number;moveSpeed:number;range:number;attackTicks:number;damage:number;deathBurst?:Readonly<{radius:number;damage:number}>}>;
-type State={minions:Minion[];windupTargets:Record<string,string>;freezeReady:Record<string,number>;dots:Record<string,ArenaDot[]>;tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
+type State={wave:WaveCursor|null;minions:Minion[];windupTargets:Record<string,string>;freezeReady:Record<string,number>;dots:Record<string,ArenaDot[]>;tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
 export type ArenaCommand=Readonly<{skillId:string;aim:Vec}>;
 export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area'|'dot'|'minion'|'minion-burst';damage:number;critical:boolean;defeated:boolean}>;
 export type EnemyAction=Readonly<{enemyId:string;kind:'windup'|'hit'|'miss';damage:number;shieldLost:number;lifeLost:number}>;
@@ -57,8 +61,8 @@ class EnemyGrid {
 const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 /** Spatial prototype with optional enemy pursuit and windup attacks. */
 export class PackArena {
-  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;
-  constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers){
+  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;private readonly wavePlan:ArenaWavePlan|null=null;private readonly waveTotal:number=0;
+  constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers,wavePlan?:ArenaWavePlan){
     if(build.arenaEffects){check(triggers===undefined,'compiled effects cannot be overridden');triggers=build.arenaEffects;}
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
     requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?(['minion-stats','summon'] as const):[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
@@ -89,15 +93,35 @@ export class PackArena {
       this.summon={...copy(a),life,damage,attackTicks,manaCost:build.keystones.lifeCost?0:a.manaCost};this.summonLifeCost=build.keystones.lifeCost?a.manaCost:0;this.summonBurst=build.keystones.summonBurst;
     }
     const ids=new Set<string>();
-    for(const e of enemies){check(/^[A-Za-z0-9_-]{1,80}$/.test(e.id)&&!ids.has(e.id)&&point(e)&&valid(e.radius,.1,100)&&valid(e.life,1,1e9)&&valid(e.shield,0,1e9)&&valid(e.armor,0,1e9),'enemy definition');resolveHit({base:{}},e,new SeededRng(0));if(e.ai){const a=e.ai;check(valid(a.moveSpeed,0,3000)&&valid(a.attackRange,.1,1000)&&valid(a.damage,0,1e9)&&integer(a.windupTicks,1,10000)&&integer(a.cooldownTicks,1,1000000),'enemy AI');}check(e.boss===undefined||typeof e.boss==='boolean','boss flag');ids.add(e.id);}
-    this.state={minions:[],windupTargets:{},freezeReady:{},dots:{},tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
+    const validateEnemy=(e:ArenaEnemy)=>{check(/^[A-Za-z0-9_-]{1,80}$/.test(e.id)&&!ids.has(e.id)&&point(e)&&valid(e.radius,.1,100)&&valid(e.life,1,1e9)&&valid(e.shield,0,1e9)&&valid(e.armor,0,1e9),'enemy definition');resolveHit({base:{}},e,new SeededRng(0));if(e.ai){const a=e.ai;check(valid(a.moveSpeed,0,3000)&&valid(a.attackRange,.1,1000)&&valid(a.damage,0,1e9)&&integer(a.windupTicks,1,10000)&&integer(a.cooldownTicks,1,1000000),'enemy AI');}check(e.boss===undefined||typeof e.boss==='boolean','boss flag');ids.add(e.id);};
+    for(const e of enemies)validateEnemy(e);
+    if(wavePlan){
+      check(integer(wavePlan.maxAlive,1,MAX_ENEMIES)&&enemies.length<=wavePlan.maxAlive&&wavePlan.waves.length>=1&&wavePlan.waves.length<=MAX_ENEMIES,'wave plan');
+      for(const wave of wavePlan.waves){check(integer(wave.delayTicks,0,1000000)&&wave.enemies.length>=1&&wave.enemies.length<=wavePlan.maxAlive&&ids.size+wave.enemies.length<=MAX_ENEMIES,'wave capacity or delay');for(const e of wave.enemies)validateEnemy(e);}
+      this.wavePlan=copy(wavePlan);this.waveTotal=ids.size;
+    }
+    this.state={wave:this.wavePlan?{nextWave:0,dueTick:this.wavePlan.waves[0]!.delayTicks}:null,minions:[],windupTargets:{},freezeReady:{},dots:{},tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
   }
-  snapshot(){return {...copy(this.state),scheduler:this.scheduler?.snapshot()??null};}
-  step(command?:ArenaCommand,movement?:Vec):{tick:number;castId:number|null;rejected:string|null;impacts:ArenaImpact[];enemyActions:EnemyAction[];events:CombatEvent[];bursts:ArenaBurst[];suppressed:TriggerResult['suppressed'];playerDefeated:boolean;remainingEnemies:number}{
+  private progress(s:State):WaveProgress|null{
+    if(!s.wave||!this.wavePlan)return null;
+    const alive=s.enemies.reduce((n,e)=>n+Number(e.life>0),0),pending=this.waveTotal-s.enemies.length;
+    return {phase:s.life===0?'defeated':pending===0&&alive===0?'cleared':'fighting',total:this.waveTotal,spawned:s.enemies.length,defeated:s.enemies.length-alive,alive,pending,nextWave:s.wave.nextWave,totalWaves:this.wavePlan.waves.length,nextDueTick:pending?s.wave.dueTick:null};
+  }
+  snapshot(){return {...copy(this.state),scheduler:this.scheduler?.snapshot()??null,waveProgress:this.progress(this.state)};}
+  step(command?:ArenaCommand,movement?:Vec):{tick:number;castId:number|null;rejected:string|null;impacts:ArenaImpact[];enemyActions:EnemyAction[];events:CombatEvent[];bursts:ArenaBurst[];suppressed:TriggerResult['suppressed'];playerDefeated:boolean;remainingEnemies:number;spawnedEnemyIds:string[];waveProgress:WaveProgress|null}{
     const bursts:ArenaBurst[]=[],suppressed={'chain-policy':0,cycle:0,depth:0,cooldown:0,'root-budget':0,'tick-budget':0};
     if(movement)check(valid(movement.x,-1,1)&&valid(movement.y,-1,1),'movement input');
-    if(this.state.life===0)return {tick:this.state.tick,castId:null,rejected:command?'player defeated':null,impacts:[],enemyActions:[],events:[],bursts,suppressed,playerDefeated:true,remainingEnemies:this.state.enemies.filter(e=>e.life>0).length};
+    const previous=this.progress(this.state),spawnedEnemyIds:string[]=[];
+    if(this.state.life===0||previous?.phase==='cleared')return {tick:this.state.tick,castId:null,rejected:command?(this.state.life===0?'player defeated':'encounter cleared'):null,impacts:[],enemyActions:[],events:[],bursts,suppressed,playerDefeated:this.state.life===0,remainingEnemies:this.state.enemies.filter(e=>e.life>0).length,spawnedEnemyIds,waveProgress:previous};
     const s=copy(this.state);check(s.tick<1e9,'tick limit');s.tick++;
+    // At most one ordered batch per tick; a cleared pack bypasses the delay, never capacity or required enemies.
+    if(s.wave&&this.wavePlan){const wave=this.wavePlan.waves[s.wave.nextWave];
+      if(wave){const alive=s.enemies.reduce((n,e)=>n+Number(e.life>0),0);
+        if((alive===0||s.tick>=s.wave.dueTick)&&alive+wave.enemies.length<=this.wavePlan.maxAlive){
+          const spawned=copy([...wave.enemies]).sort((a,b)=>cmp(a.id,b.id));spawnedEnemyIds.push(...spawned.map(e=>e.id));s.enemies.push(...spawned);s.enemies.sort((a,b)=>cmp(a.id,b.id));s.wave.nextWave++;s.wave.dueTick=s.tick+(this.wavePlan.waves[s.wave.nextWave]?.delayTicks??0);
+        }
+      }
+    }
     const scheduler=this.scheduler?.fork();scheduler?.beginTick(s.tick);
     const rng=new SeededRng(s.rng),ids=new StableIds(s.nextEventId),impacts:ArenaImpact[]=[],enemyActions:EnemyAction[]=[],events:CombatEvent[]=[];let castId:number|null=null,rejected:string|null=null;
     s.mana=Math.min(this.stats.maxMana,s.mana+this.stats.manaRegen/TICKS_PER_SECOND);
@@ -224,7 +248,9 @@ export class PackArena {
     for(const key of Object.keys(s.freezeReady))if(s.freezeReady[key]!<=s.tick||enemies.get(key)!.life===0)delete s.freezeReady[key];
     s.minions=s.minions.filter(m=>m.life>0);
     if(s.life===0){s.minions=[];s.windupTargets={};s.freezeReady={};s.dots={};survivors.length=0;s.windups={};s.enemyReady={};}
+    const waveProgress=this.progress(s);
+    if(waveProgress?.phase==='cleared'){s.minions=[];survivors.length=0;s.windups={};s.windupTargets={};s.enemyReady={};}
     s.shots=survivors;const pending=new Set(survivors.map(p=>p.castId));s.casts=s.casts.filter(c=>{if(pending.has(c.id))return true;scheduler?.closeRoot(String(c.rootId));return false;});s.rng=rng.snapshot();s.nextEventId=ids.snapshot();this.state=s;this.scheduler=scheduler??null;
-    return {tick:s.tick,castId,rejected,impacts,enemyActions,events,bursts,suppressed,playerDefeated:s.life===0,remainingEnemies:s.enemies.filter(e=>e.life>0).length};
+    return {tick:s.tick,castId,rejected,impacts,enemyActions,events,bursts,suppressed,playerDefeated:s.life===0,remainingEnemies:s.enemies.filter(e=>e.life>0).length,spawnedEnemyIds,waveProgress};
   }
 }
