@@ -39,3 +39,5 @@ LOG-0018: shared CombatEvent/StableIds, cross-tick roots, live life costs and ex
 LOG-0019: actual player kill/critical area triggers, bounded FIFO execution and cross-tick scheduler roots implemented. Seven new tests including multi-stage area chain and 1027-event dense fixture; 124 locally available tests passed. Next DOT/dynamic entities and arena checkpoint, Build-generated trigger content. Continue pressure regression; no completed V0.3 or real-device gate.
 
 LOG-0020: arena ignite/bleed/poison, shared per-target stack rules, opt-in lethal DOT triggers and area reapplication, preserving ancestry. 8 new tests; 132 local passes. Next dynamic entities/control ailments and formal Build config, arena restore and worst-case performance; no complete version or device gate.
+
+LOG-0021: all six prototype ailment kinds now execute in arena, with chill pursuit/cooldown, freeze cancellation and recovery, Boss conversion, shock direct/DOT amplification. Six new cases; 138 local passes. Next dynamic entities/summons, formal Build configuration and versioned arena restore. All remaining content and device gates retained.

@@ -10,8 +10,9 @@ const item={id:'w',baseId:'storm-wand',itemLevel:1,rarity:'normal',affixes:[],gr
 const original=compileBuild({tree,talents:tree.empty(),budget:{level:10,earned:0},catalog:starterEquipmentCatalog(),definitions:starterGems(),gems,equipment:{items:[item],bag:[],equipped:{weapon:'w'}},bagCapacity:4,base:{maxLife:100,maxMana:1e6,maxShield:0,armor:0,lifeRegen:0,manaRegen:0,moveSpeed:0,critChance:0,critMultiplier:1.5}});
 // Synthetic workload: one triple-projectile cast/tick, not a balanced player build.
 const withTriggers=process.argv.includes('--triggers');
-const withDots=process.argv.includes('--dots');
-const triggers=withTriggers||withDots?{rules:[{id:'crit-nova',sourceId:'player',on:'critical',skillId:'nova'}],skills:[{id:'nova',radius:70,maxTargets:16,hit:{base:{fire:20},tags:['fire','area']}}],...(withDots?{ailments:[{skillId:'g0',specs:[{kind:'poison',magnitude:1,durationTicks:30}]},{skillId:'nova',specs:[{kind:'ignite',magnitude:1,durationTicks:30}]}]}:{})}:undefined;
+const withControls=process.argv.includes('--controls');
+const withDots=process.argv.includes('--dots')||withControls;
+const triggers=withTriggers||withDots?{rules:[{id:'crit-nova',sourceId:'player',on:'critical',skillId:'nova'}],skills:[{id:'nova',radius:70,maxTargets:16,hit:{base:{fire:20},tags:['fire','area']}}],...(withDots?{ailments:[{skillId:'g0',specs:[{kind:'poison',magnitude:1,durationTicks:30},...(withControls?[{kind:'shock',magnitude:.3,durationTicks:30},{kind:'chill',magnitude:.25,durationTicks:30},{kind:'freeze',magnitude:.5,durationTicks:15}]:[])]},{skillId:'nova',specs:[{kind:'ignite',magnitude:1,durationTicks:30}]}]}:{})}:undefined;
 const build={...original,skills:original.skills.map(s=>({...s,cooldownTicks:1,hit:{...s.hit,critChance:withTriggers||withDots?1:s.hit.critChance}}))};
 const percentile=(sorted,p)=>sorted[Math.ceil(sorted.length*p)-1];
 function run(count,mode){
@@ -23,6 +24,6 @@ function run(count,mode){
     if(i>=100){times.push(elapsed);impacts+=result.impacts.length;bursts+=result.bursts.length;dotPulses+=result.impacts.filter(i=>i.via==='dot').length;}
   }
   times.sort((a,b)=>a-b);
-  return {count,mode,withTriggers,withDots,ticks:times.length,impacts,bursts,dotPulses,p50:+percentile(times,.5).toFixed(3),p95:+percentile(times,.95).toFixed(3),p99:+percentile(times,.99).toFixed(3),max:+times.at(-1).toFixed(3)};
+  return {count,mode,withTriggers,withDots,withControls,ticks:times.length,impacts,bursts,dotPulses,p50:+percentile(times,.5).toFixed(3),p95:+percentile(times,.95).toFixed(3),p99:+percentile(times,.99).toFixed(3),max:+times.at(-1).toFixed(3)};
 }
 for(const count of [100,300,500])for(const mode of ['scan','grid'])console.log(JSON.stringify(run(count,mode)));

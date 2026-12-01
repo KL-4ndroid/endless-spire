@@ -57,3 +57,15 @@ Run node --experimental-strip-types scripts/benchmark-arena.mjs --dots; enables 
 |500|scan|1.970|2.879|4.262|15.625|180800|174811|100|
 |500|grid|1.336|2.081|2.491|3.491|180800|174811|100|
 Counts equal; independent moving pack test exact state/output equal. Not a full maximum-stack stress, controlled cross-version comparison, render/FPS, or soak. Profile maximum active DOT, allocation and event transport before release.
+
+## LOG-0021 — mixed ailments benchmark
+Run node --experimental-strip-types scripts/benchmark-arena.mjs --controls (includes --dots workload, active additionally shock .3/chill .25 for30 ticks, freeze .5 for15 ticks). Static high-life targets; 100 warmup +600 measured ticks, single sequential container run. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT pulses | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.656|1.073|1.474|4.197|14427|13683|54|
+|100|grid|0.404|0.713|1.545|2.401|14427|13683|54|
+|300|scan|1.539|2.878|3.888|11.649|152087|146937|99|
+|300|grid|1.245|2.283|2.579|3.630|152087|146937|99|
+|500|scan|2.279|3.250|5.131|6.272|180800|174811|100|
+|500|grid|1.606|2.383|3.154|6.738|180800|174811|100|
+Counts equal. Independent 100 moving enemy/80 tick test compares exact outputs and snapshots. Not equal-workload cross-version benchmark, worst-case stacks, moving AI timing, memory soak, browser or device FPS. Grid max at500 was higher than scan. Preserve provisional limits and repeat on representative hardware.
