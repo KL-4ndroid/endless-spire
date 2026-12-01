@@ -181,3 +181,6 @@ Official d.1 CI46684258679 exact997939b1 428/428. Staged trusted rotbreath equip
 
 ## LOG-0074 — Rotbreath candidate type correction
 Actions46686493155 exact86fb3baf baseline428/428; six isolated blobs matched, candidate typecheck TS2353 at arena.ts:335:48, candidate core/guard not run. Use typed ArenaDot local value before existing addAilment, retaining castId and all original fields. No runtime rule, test, schema or active core change. Full438 candidate revalidation pending; P05-01b DOING, no payout or d.3 until gates pass.
+
+## LOG-0075 — Rotbreath verified and integrated
+Actions46687363422 exact ed268d23, baseline428/428 and corrected candidate438/438, strict typecheck; six exact tested blobs integrated, isolation removed. Actual poison spread, cap/radius/order, ownership, no recursion, duplicate ring, linked effects and restore/grid/scan verified. No actual legendary payout; remaining two definitions disabled. Official integration CI first, then d.3 natural summon expiry burst; P05-01b DOING and all original gates retained.

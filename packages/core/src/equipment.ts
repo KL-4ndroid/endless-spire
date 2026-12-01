@@ -134,7 +134,8 @@ export class EquipmentInventory {
       const required:Behavior[]=g.required.includes('multi-projectile')?[...g.required]:[g.required[0]!,'multi-projectile',...g.required.slice(1)];
       return {...g,projectiles:effect.projectiles,required};
     });
-    return {modifiers:items.flatMap(i=>this.catalog.modifiers(i)).sort((a,b)=>cmp(a.id,b.id)),skills};
+    const poisonSpread=items.some(i=>i.rarity==='legendary'&&enabledLegendaryDefinition(i.legendaryId!).effect.kind==='poison-spread');
+    return {modifiers:items.flatMap(i=>this.catalog.modifiers(i)).sort((a,b)=>cmp(a.id,b.id)),skills,...(poisonSpread?{poisonSpread:true as const}:{})};
   }
 }
 

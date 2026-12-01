@@ -46,3 +46,6 @@ Optional trusted poison-spread capability from equipped rotbreath; derived poiso
 
 ## LOG-0074 — preserve poison cast provenance
 TS2353 in isolated spread application corrected by assigning existing ArenaDot type before invoking addAilment, matching direct poison application. All fields, including castId, retained; no type assertion or weakened checks. No schema or combat rule change. Candidate core/guard not executed in failed run; full438 revalidation pending.
+
+## LOG-0075 — poison spread verified
+Full438/438 candidate regression verifies next-tick poison application, exact radius and target bounds, unique owned kill event, no recursive or area poison spread, double-ring dedupe, existing resistance/shields, linked death-nova and grid/scan/restore. Exact tested blobs integrated, official CI pending. Next natural summon expiry must distinguish death, replacement and terminal cleanup; preserve source, bounded target selection and checkpoint consistency. No payout.

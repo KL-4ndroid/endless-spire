@@ -34,7 +34,7 @@ export type ArenaCommand=Readonly<{skillId:string;aim:Vec}>;
 export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area'|'dot'|'minion'|'minion-burst';damage:number;critical:boolean;defeated:boolean}>;
 export type EnemyAction=Readonly<{targetId?:string;telegraph?:EnemyTelegraph;enemyId:string;kind:'windup'|'hit'|'miss';damage:number;shieldLost:number;lifeLost:number}>;
 export type AreaSkill=Readonly<{id:string;radius:number;maxTargets:number;hit:HitInput}>;
-export type ArenaTriggers=Readonly<{summon?:SummonSpec;rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
+export type ArenaTriggers=Readonly<{poisonSpread?:true;summon?:SummonSpec;rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
 export type ArenaBurst=Readonly<{ruleId:string;rootCastId:string;skillId:string;center:Vec;targets:number}>;
 export type ArenaSearchMode='grid'|'scan';
 export const MAX_ARENA_CHECKPOINT_CHARS=16_000_000;
@@ -95,11 +95,12 @@ const kitFor=(a:EnemyAI|undefined)=>a?.bossKit??a?.eliteKit;
 const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 /** Spatial prototype with optional enemy pursuit and windup attacks. */
 export class PackArena {
-  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;private readonly wavePlan:ArenaWavePlan|null=null;private readonly waveTotal:number=0;private readonly contentKey:string;private readonly ruleIds=new Set<string>();private readonly bossLife=new Map<string,number>();
+  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private readonly spreadIds=new Map<string,string>();private readonly spreadSkills=new Set<string>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;private readonly wavePlan:ArenaWavePlan|null=null;private readonly waveTotal:number=0;private readonly contentKey:string;private readonly ruleIds=new Set<string>();private readonly bossLife=new Map<string,number>();
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers,wavePlan?:ArenaWavePlan){
     if(build.arenaEffects){check(triggers===undefined,'compiled effects cannot be overridden');triggers=build.arenaEffects;}
+    check(triggers?.poisonSpread===undefined||(triggers.poisonSpread===true&&build.arenaEffects?.poisonSpread===true&&build.required.includes('poison-spread')),'compiled poison spread contract');
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
-    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?(['minion-stats','summon'] as const):[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
+    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?(['minion-stats','summon'] as const):[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[]),...(triggers?.poisonSpread?['poison-spread' as const]:[])]);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
     for(const k of ['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const)check(valid(this.stats[k],k==='maxLife'?1:0,1e9),'resource stat');
@@ -116,6 +117,16 @@ export class PackArena {
         check(skill&&!this.dots.has(entry.skillId)&&entry.specs.length>=1&&entry.specs.length<=6&&new Set(entry.specs.map(a=>a.kind)).size===entry.specs.length,'ailment skill');
         const specs=entry.specs.map(a=>{validateAilment(a);const tags=[...new Set([...(skill.hit.tags??[]),'dot',a.kind])];const magnitude=isDot(a.kind)?resolveStat(a.magnitude,'dotDamage',build.modifiers,tags)*(build.keystones.dotFocus?1.5:1):a.magnitude;const spec={...a,magnitude,...(build.keystones.noCrit&&a.chance!==0?{chance:1}:{})};validateAilment(spec);return spec;});
         this.dots.set(entry.skillId,specs);
+      }
+    }
+    if(triggers?.poisonSpread){
+      // A derived skill ID is persistent provenance, not an arbitrary effect script.
+      // Only direct player skill poison can seed one hop; area/derived poison never seeds it.
+      let n=0;
+      for(const skillId of [...this.skills.keys()].sort(cmp)){
+        const poison=this.dots.get(skillId)?.find(spec=>spec.kind==='poison');if(!poison)continue;
+        let id:string;do{id='rotbreath-spread-'+n++;}while(this.skills.has(id)||this.areas.has(id)||this.dots.has(id)||triggers.summon?.id===id);
+        this.spreadIds.set(skillId,id);this.spreadSkills.add(id);this.dots.set(id,[{...poison}]);
       }
     }
     if(triggers?.summon){const a=triggers.summon;
@@ -205,6 +216,7 @@ export class PackArena {
     check(shotCounts.size===castMap.size,'checkpoint orphan cast');
     check(object(s.dots),'checkpoint ailments');for(const [key,active] of Object.entries(s.dots)){const e=enemyMap.get(key);check(e&&e.life>0&&Array.isArray(active)&&active.length>=1&&active.length<=25,'checkpoint ailment target');const counts=new Map<AilmentKind,number>();
       for(const a of active){check(object(a)&&a.sourceId==='player'&&a.targetId===key&&castId(a.castId)&&integer(a.startTick,1,s.tick)&&integer(a.endTick,s.tick+1,s.tick+18000)&&Array.isArray(a.rulePath)&&a.rulePath.length<=4&&new Set(a.rulePath).size===a.rulePath.length&&a.rulePath.every(v=>w.ruleIds.has(v)),'checkpoint ailment');claim(a.id);
+        check(!w.spreadSkills.has(a.skillId)||(a.kind==='poison'&&a.rulePath.length===0),'checkpoint poison spread ancestry');
         const specs=w.dots.get(a.skillId);check(specs?.some(spec=>{const kind=spec.kind==='freeze'&&e.boss?'chill':spec.kind;return kind===a.kind&&spec.magnitude===a.magnitude&&a.endTick-a.startTick===(kind==='freeze'?Math.min(15,spec.durationTicks):spec.durationTicks); }),'checkpoint ailment spec');
         const count=(counts.get(a.kind)??0)+1;check(count<=(a.kind==='poison'?20:1),'checkpoint ailment stack');counts.set(a.kind,count);if(a.kind==='freeze')check(s.freezeReady[key]===a.endTick+16,'checkpoint freeze recovery');
       }
@@ -309,10 +321,21 @@ export class PackArena {
     for(const a of due){const e=enemies.get(a.targetId)!;if(e.life===0)continue;
       const damage=dotDamage(a,e,status(a.targetId,'shock')),shieldLost=Math.min(e.shield,damage),lifeLost=Math.min(e.life,damage-shieldLost);e.shield-=shieldLost;e.life-=lifeLost;
       const root=ids.allocate(),payload:HitEvent[]=[{kind:'damage',amount:shieldLost+lifeLost}];if(e.life===0)payload.push({kind:'kill'});
-      const batch=contextualizeEvents(payload,{tick:s.tick,rootCastId:String(root),sourceId:a.sourceId,targetId:a.targetId,skillId:a.skillId,cause:'dot',rulePath:a.rulePath,tags:['dot',a.kind]},ids);
+      const batch=contextualizeEvents(payload,{tick:s.tick,rootCastId:String(root),sourceId:a.sourceId,targetId:a.targetId,skillId:a.skillId,cause:'dot',rulePath:a.rulePath,tags:['dot',a.kind,...(this.spreadSkills.has(a.skillId)?['poison-spread']:[])]},ids);
       events.push(...batch);impacts.push({castId:a.castId,skillId:a.skillId,targetId:e.id,via:'dot',damage:shieldLost+lifeLost,critical:false,defeated:e.life===0});
       // Only kill/critical rules are allowed in this arena; nonlethal DOT damage is still returned, not scheduled.
       if(scheduler&&e.life===0){scheduler.openRoot(root);runTriggers(batch,new Map([[String(root),a.castId]]));scheduler.closeRoot(String(root));}
+      // Spread after ordinary linked triggers. Only an owned, original direct poison kill qualifies.
+      const spreadId=e.life===0&&a.kind==='poison'&&a.sourceId==='player'&&a.rulePath.length===0?this.spreadIds.get(a.skillId):undefined;
+      if(spreadId){
+        const radius=35;
+        const targets=candidates(e.x-radius,e.y-radius,e.x+radius,e.y+radius).filter(q=>q.life>0).map(q=>({q,d:(q.x-e.x)**2+(q.y-e.y)**2})).filter(v=>v.d<=radius**2).sort((x,y)=>x.d-y.d||cmp(x.q.id,y.q.id)).slice(0,6);
+        const spec=this.dots.get(spreadId)![0]!;
+        for(const {q} of targets){const key='enemy:'+q.id,active=s.dots[key]??(s.dots[key]=[]);
+          const spread:ArenaDot={id:ids.allocate(),castId:a.castId,sourceId:'player',targetId:key,skillId:spreadId,kind:'poison',magnitude:spec.magnitude,startTick:s.tick,endTick:s.tick+spec.durationTicks,rulePath:[]};
+          addAilment(active,spread);
+        }
+      }
     }
     const directStart=events.length;
     for(const shot of s.shots){

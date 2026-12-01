@@ -9,7 +9,7 @@ import type { TalentTree, TalentState, TalentBudget } from './talents.ts';
 import { compileKeystones, transformKeystoneResources, transformKeystoneSkill } from './keystones.ts';
 
 export type BaseStats=Readonly<{maxLife:number;maxMana:number;maxShield:number;armor:number;lifeRegen:number;manaRegen:number;moveSpeed:number;critChance:number;critMultiplier:number}>;
-export type BuildCapability=Behavior|'life-cost'|'summon-death'|'movement'|'dot-damage'|'minion-stats';
+export type BuildCapability=Behavior|'life-cost'|'summon-death'|'movement'|'dot-damage'|'minion-stats'|'poison-spread';
 export type BuildInput=Readonly<{tree:TalentTree;talents:TalentState;budget:TalentBudget;catalog:EquipmentCatalog;definitions:readonly GemDefinition[];gems:readonly Gem[];equipment:EquipmentState;bagCapacity:number;base:BaseStats}>;
 const resourceStats=['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const;
 const skillStats=['damage','critChance','critMultiplier','attackSpeed'] as const;
@@ -79,7 +79,8 @@ export function compileBuild(input:BuildInput){
     }
   }
   check(ailments.length<=64,'linked ailment catalog capacity');
-  const arenaEffects:ArenaTriggers|null=rules.length||ailments.length||summon?{rules,skills:areas,ailments,...(summon?{summon}:{})}:null;
+  if(gear.poisonSpread)required.add('poison-spread');
+  const arenaEffects:ArenaTriggers|null=rules.length||ailments.length||summon||gear.poisonSpread?{rules,skills:areas,ailments,...(summon?{summon}:{}),...(gear.poisonSpread?{poisonSpread:true as const}:{})}:null;
   return {arenaEffects,schemaVersion:1 as const,treeVersion:allocation.treeVersion,points:tree.points(allocation,budget),stats,skills,keystones:policy,modifiers,deferredModifierIds:deferred.map(m=>m.id),required:[...required].sort(cmp)};
 }
 export type CompiledBuild=ReturnType<typeof compileBuild>;

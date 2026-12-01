@@ -56,3 +56,6 @@ Trusted rotbreath ring equipped once regardless of duplicate rings; other two un
 
 ## LOG-0074 — Rotbreath candidate type correction
 Initial candidate typecheck rejected direct literal castId in Ailment parameter. Use existing ArenaDot typed local pattern; no changes to source/targets, duration, nonrecursive rule, ownership, drop or item validation. Baseline428/428, candidate tests not yet executed; revalidation438 pending.
+
+## LOG-0075 — Rotbreath verified
+Corrected candidate438/438 full regression and strict typecheck; six exact tested blobs integrated. Trusted equipped rotbreath nonstacking poison spread to nearest6 within35, full resolved duration/magnitude, original player attribution, no recursion, normal mitigation and checkpoint provenance verified. Only splitfeather/rotbreath enabled as pure core items, no actual generation/payout. Official integration CI pending, d.3–5 and b.2e required.
