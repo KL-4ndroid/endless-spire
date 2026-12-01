@@ -78,3 +78,6 @@ Core: preparation-only talent/equipment/socket actions, explicit offhand displac
 
 ## 2026-12-01 — LOG-0045 (candidate only)
 Stage survival frontier/tier, safe retreat and v1-to-v2 profile/journal migration, 12 tests; official 306/306 confirmed. Runtime unchanged pending CI.
+
+## 2026-12-01 — LOG-0046
+Core: sequential survival frontier and derived tier, death reset, safe retreat to 1F with fresh run identity and idempotent receipt, profile/journal v2 migration from v1. Twelve new tests, full318/318. Combat extraction, replay, economic effects and durable storage pending.

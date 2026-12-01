@@ -94,3 +94,6 @@ P04-02b pure-core subtask DONE, parent P04-02 remains DOING. Exact tested config
 
 ## LOG-0045 — survival and safe retreat candidate
 Official 94cdfc2 306/306 confirmed. Staged momentum frontier/tier, death reset, safe retreat, same-transaction receipt and profile/journal v2 migration from v1; 12 new tests, two unknown-version fixture literals updated. Pending isolated CI, no active runtime change. P04-03 DOING; combat extraction and replay pending.
+
+## LOG-0046 — survival momentum and safe retreat integrated
+P04-03 DOING. Actions 46630484891 verified 308 core +10 guard=318/318, 19 TS strict typecheck. Sequential frontier/tier, safe retreat with new run identity and old-run receipt, death reset and no double first clear, v1-to-v2 profile/journal conversion preserving current ascent/ack/assets. Exact tested seven blobs integrated. No combat extraction or backtracking yet, no actual economic bonus or mastery, no durable browser save. Next interruptible combat extraction; original gates remain.

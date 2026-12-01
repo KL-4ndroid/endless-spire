@@ -39,3 +39,6 @@ Preparation-only explicit talent/equipment/socket commands through pure candidat
 
 ## LOG-0045 — candidate v2 survival migration
 Profile/journal v2 retains four components and last acknowledgement, with explicit v1 migration from verified current ascent (not permanent record); zero on defeated. Pure conversion, original input not overwritten; durable backup/import still P05-02. Tower checkpoint shape unchanged. Safe retreat atomically changes run identity and retires active kill IDs, with one historical retreat receipt. Pending full regression.
+
+## LOG-0046 — survival schema v2 implemented
+Profile/journal v2 with validated v1 conversion (reserved frontier zero, derive only current ascent, zero on defeated), preserving revision, assets, run, ledger and latest acknowledgement. Safe retreat atomically retires active kills, creates new run at 1F and one old-run receipt; CAS fault/retry verified. 318/318 regression. Pure conversion/reference store only, actual durable migration/backup and cross-tab persistence remain P05-02. Tower checkpoint shape unchanged; extraction/replay need explicit version evolution.

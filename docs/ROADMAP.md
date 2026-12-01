@@ -73,3 +73,5 @@ LOG-0040: P04-02b first profile/receipt reference core implemented, 10 new tests
 LOG-0042: P04-02b second stage atomic journal/CAS/ack reference and repeat-ascent validation integrated, 10 new tests, full294/294. Safe configuration, trusted settlement and performance boundary next; browser durable storage, economic payouts, survival lifecycle and original gates remain.
 
 LOG-0044: P04-02b pure-core foundation DONE (safe configuration/conservation and same-tick reward facts integrated, 12 new tests, full306/306). Parent P04-02 remains DOING; P04-03 survival lifecycle next. Reference transaction p95 3.944ms vs direct 0.122ms in one 120-idle-tick floor1 headless diagnostic, equivalent snapshots; realtime transaction separation, actual economy/durable storage and all original performance/device gates remain.
+
+LOG-0046: P04-03 stage 1 survival momentum and safe retreat integrated, v1-to-v2 profile/journal migration, 12 new tests and full318/318. Next interruptible extraction then replay; actual economic effects, mastery, storage, balance/device gates remain.

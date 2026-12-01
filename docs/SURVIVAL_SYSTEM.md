@@ -21,3 +21,6 @@ Survival State is logically distinct from Run and Profile, but commits with both
 
 ## LOG-0045 — first lifecycle candidate (pending CI)
 Derived momentum count=frontier, tiers 5/10/20/35/50; actual sequential clears only, death resets, safe retreat preserves. Retreat from preparation/clear/completed creates new run ID and deterministic seed, returns 1F, retains committed assets, retires active kills and produces one old-run retreat receipt. Profile/journal v2 accepts v1 with reserved frontier zero, derives only verified current ascent clears (zero if defeated); no economic payout or mastery. Combat extraction and replay remain pending.
+
+## LOG-0046 — first lifecycle stage implemented
+Sequential frontier and derived tiers, death reset and safe retreat are now implemented and verified (318/318). Safe retreat from preparation/clear/completed retains profile and momentum, retires active kill IDs, issues one historical retreat receipt and creates a deterministic new run at 1F; no combat escape. Real 5F clear and retreat/reclimb/death/fault cases passed. Profile/journal v2 migration accepts validated v1 current ascent, not historical best; no data overwritten. Tier thresholds 35/50 remain future-only, economic bonus/mastery not paid. Next interruptible extraction and then replay; all remaining gates retain their original scope.

@@ -111,6 +111,13 @@ export class TowerRun{
     check(this.phase==='floor-cleared'&&this.floor<TOWER_FLOORS,'floor not cleared');
     this.floor++;this.arena=null;this.ownedKills=0;this.phase='preparation';return this.snapshot();
   }
+  /** Safe voluntary exit; deterministic next seed, never a combat escape. */
+  retreat(){
+    check(this.phase==='preparation'||this.phase==='floor-cleared'||this.phase==='completed','retreat requires safe phase');
+    check(this.runNumber<Number.MAX_SAFE_INTEGER,'run counter');
+    this.seed=(this.seed^Math.imul(this.runNumber+1,0x9e3779b9))>>>0;
+    this.runNumber++;this.floor=1;this.arena=null;this.ownedKills=0;this.phase='preparation';return this.snapshot();
+  }
   restart(runSeed:number){
     seedCheck(runSeed);check(this.phase==='defeated'||this.phase==='completed','run not terminal');
     check(this.runNumber<Number.MAX_SAFE_INTEGER,'run counter');
