@@ -40,3 +40,6 @@ Per-skill required follows compileGemLinks order (projectile, multi-projectile, 
 
 ## LOG-0072 — local volley verified
 Corrected full428/428 candidate regression verifies canonical per-skill capability order and full scatter Build parity including pierce/venom; real pack 20 vs60 kills across 20 fixed-seed three-target fixtures, 5 mana per unlinked cast, shared-target dedupe, bounds, grid/scan and in-flight restore. Exact tested blobs integrated; official CI pending. No generalized performance claim. Next poison spread must preserve owned source, nonrecursive provenance, target cap, and checkpoint parity.
+
+## LOG-0073 — poison spread candidate
+Optional trusted poison-spread capability from equipped rotbreath; derived poison skill IDs avoid collisions and preserve source/cast ID, copied magnitude/duration, ordinary mitigation and stack cap. Direct original poison kills only, nearest6 within35 after existing linked triggers, no recursion; derived kill event tagged poison-spread and owned by player. Existing normal Build/arena shape preserved, restore validates derived spec, no new save fields. Pending candidate438; no payout.

@@ -148,3 +148,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.1 candidate correction: preserve canonical skill capability ordering and strengthen scatter/pierce/venom assertions after one failed isolated regression; official 418/418 baseline unchanged (LOG-0071).
 
 - P05-01b.2d.1: integrated exact tested trusted legendary item model and Splitfeather local volley after corrected full428/428 candidate regression. Existing scatter parity, pierce/venom, actual pack clear and checkpoint replay verified (LOG-0072). No legendary reward payout.
+
+- P05-01b.2d.2: staged Rotbreath real poison spread and ten tests; official d.1 428/428 verified. Candidate only, no legendary payout (LOG-0073).

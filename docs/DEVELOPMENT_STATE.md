@@ -175,3 +175,6 @@ Actions46679591186 exact a51efc47: baseline418/418, isolated typecheck passed, c
 
 ## LOG-0072 — splitfeather verified and integrated
 Actions46682085447 exact4601e4b6, baseline418/418 and corrected candidate428/428, strict typecheck. Three exact tested blobs integrated, isolation removed. Trusted legendary item and real local volley, canonical scatter Build parity, pierce/venom, pack clear/dedupe and checkpoint/grid/scan verified. No payout; other three definitions disabled. Official integration CI first, then d.2 poison spread; P05-01b DOING and all original gates retained.
+
+## LOG-0073 — Rotbreath poison spread candidate
+Official d.1 CI46684258679 exact997939b1 428/428. Staged trusted rotbreath equipped-only nonstacking capability, original direct player poison DOT kill copies resolved poison to nearest6 within35, derived skill ID provenance, no recursive spread/instant damage, normal owned kill events. Existing checkpoint shape, validates derived specs. 10 new tests pending isolated438 CI. No actual payout, other two definitions disabled; P05-01b DOING, all original gates retained.
