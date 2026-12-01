@@ -20,3 +20,6 @@ Mobile, controls, accessibility, original art/sound, offline PWA after save veri
 
 ## Execution tracking
 Root DEVELOPMENT_PLAN.md contains task IDs, dependencies, status, and next action; DEVELOPMENT_LOG.md records every push. V0.1 includes CI and local pre-push validation of both files. Keep roadmap and plan synchronized when milestones change.
+
+## Execution-order adjustment (LOG-0008, owner approved)
+Preserve original milestone targets and gates. Pure TypeScript core first: checkpoint, V0.2 build systems, V0.3 headless combat, V0.4 tower, V0.5 progression, V0.6 simulator. V0.1 browser/tooling tasks P01-01/02/03b/04 are deferred (not cancelled), to be completed before browser integration and release. P01-03a dependency-free push validation proceeds independently. Core strict typecheck and Node tests continue per push. Core work on later milestones does not mean earlier environment gates have passed.

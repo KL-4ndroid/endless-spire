@@ -3,8 +3,8 @@
 私人開發中的單機 Web ARPG（名稱暫定）。永久角色養成、自由天賦、技能石連線、隨機裝備、高塔挑戰。死亡保留永久成長，從 1F 重新開始。
 
 ## 開發狀態
-V0.0 已合併；V0.1 獨立核心第五批已實作最小 CombatWorld、六種異常狀態、持續傷害及生命/魔力恢復。尚無完整競技場或持久存檔。尚無可玩遊戲或 Phaser runtime。
-本地驗證：Node 22.16.0、npm 10.9.2、TypeScript 5.8.3。`npm run typecheck`、`npm test`（52 tests pass）使用全域 tsc/Node 內建測試。npm DNS 受阻，尚無 lockfile；正常安裝與瀏覽器驗證待完成。詳見 [ADR-0001](docs/adr/0001-phaser-selection.md) 及開發計畫。
+V0.0 已合併；V0.1 獨立核心第六批已實作戰鬥檢查點 JSON 保存/還原、六種異常、DOT、資源恢復及單體戰鬥。尚無完整競技場或永久角色存檔。
+本地驗證：Node 22.16.0、npm 10.9.2、TypeScript 5.8.3。`npm run typecheck`、`npm test`（64 tests pass）使用全域 tsc/Node 內建測試。npm DNS 受阻，尚無 lockfile；正常安裝與瀏覽器驗證待完成。詳見 [ADR-0001](docs/adr/0001-phaser-selection.md) 及開發計畫。
 
 ## 永久開發交接（每次推送必讀及更新）
 - [開發計畫](DEVELOPMENT_PLAN.md)：任務 ID、目前狀態、驗收與下一步。
@@ -19,3 +19,5 @@ V0.0 已合併；V0.1 獨立核心第五批已實作最小 CombatWorld、六種�
 
 ## 協作
 GitHub 為規格及程式唯一版本來源。ChatGPT 規劃與審查，Codex 實作與測試，使用者決定方向並試玩。透過 feature branch / PR 整合，保持 main 穩定。原始碼與素材未授權公開。
+
+依使用者確認採核心程式優先：先天賦、技能石、裝備、Build、高塔與養成等純 TypeScript；Phaser/React/Vite 環境及瀏覽器驗收延後，原始驗收標準不取消。詳見 DEVELOPMENT_PLAN Rev.7 / LOG-0008。

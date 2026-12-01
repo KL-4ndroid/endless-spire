@@ -1,4 +1,5 @@
 import type { HitEvent } from './damage.ts';
+import { check, object, safeInt } from './checkpoint.ts';
 
 export type EventKind = HitEvent['kind'];
 export type Cause = 'direct' | 'trigger' | 'dot';
@@ -110,6 +111,33 @@ export class TriggerScheduler {
     return { tick:this.tick, accepted:this.accepted, lastEventId:this.lastEventId,
       lastRootId:this.lastRootId, roots:[...this.roots].sort((a,b)=>compare(a[0],b[0])),
       ready:[...this.ready].sort((a,b)=>compare(a[0],b[0])), seen:[...this.seen].sort((a,b)=>a-b) };
+  }
+  /** Restore only a completed world tick: there can be no pending root. */
+  restoreBoundary(raw: unknown, worldTick: number, nextId: number): void {
+    check(object(raw), 'scheduler');
+    const {tick, accepted, lastEventId, lastRootId, roots, ready, seen} = raw;
+    check(tick === (worldTick === 0 ? -1 : worldTick), 'scheduler tick');
+    check(safeInt(accepted,0,this.limits.tickTriggers), 'trigger count');
+    check(safeInt(lastEventId,0,nextId-1) && safeInt(lastRootId,0,nextId-1), 'event/root IDs');
+    check((lastEventId === 0 && lastRootId === 0) || (lastRootId > 0 && lastRootId < lastEventId), 'root order');
+    check(Array.isArray(roots) && roots.length === 0, 'pending roots');
+    check(Array.isArray(ready) && ready.length <= this.rules.length, 'trigger cooldowns');
+    const nextReady = new Map<string,number>();
+    for (const entry of ready) {
+      check(Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string', 'trigger cooldown entry');
+      const rule = this.rules.find(r => r.id === entry[0]);
+      check(rule && !nextReady.has(rule.id) && safeInt(entry[1],worldTick+1,worldTick+rule.cooldownTicks), 'trigger cooldown reference');
+      nextReady.set(rule.id,entry[1]);
+    }
+    check(Array.isArray(seen) && seen.length <= this.limits.tickEvents, 'seen events');
+    const nextSeen = new Set<number>();
+    for (const eventId of seen) { check(safeInt(eventId,1,lastEventId) && !nextSeen.has(eventId), 'seen event ID'); nextSeen.add(eventId); }
+    check(!nextSeen.size || nextSeen.has(lastEventId), 'last seen event');
+    check(worldTick !== 0 || (accepted === 0 && lastEventId === 0 && nextSeen.size === 0 && nextReady.size === 0), 'initial scheduler');
+    this.tick = worldTick === 0 ? -1 : worldTick; this.accepted = accepted;
+    this.lastEventId = lastEventId; this.lastRootId = lastRootId;
+    this.roots.clear(); this.ready.clear(); for (const [k,v] of nextReady) this.ready.set(k,v);
+    this.seen = nextSeen;
   }
   beginTick(tick: number): void {
     integer(tick,0,Number.MAX_SAFE_INTEGER-1000000);

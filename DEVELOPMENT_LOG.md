@@ -81,3 +81,14 @@
 - 實測：Node22.16.0/npm10.9.2/全域tsc5.8.3；首次 typecheck 發現 readonly maxLife/maxMana，改成 MutableEntity 後通過；npm run typecheck PASS；npm test 52 pass / 0 fail（40舊+12新），Node strip-types 實驗警告。測試涵蓋精確DOT脈衝、抗性、護盾、死亡、疊層、冰凍與Boss、感電、恢復、DOT觸發祖先、上限、轉換容差、重播/回滾、防永久冰凍。npm view phaser@4.2.1 version --fetch-retries=0 --fetch-timeout=2500 仍 EAI_AGAIN。
 - 暫定數值及限制：異常基礎傷害由 skill spec 設定，尚未從技能傷害與Build自動推導，無擴散/免疫詞綴、抗性穿透對DOT、移動冰緩、完整控制抗性、狀態套用事件、效能驗證；64全局上限可能限制群怪流派，後續需 profiling/分配策略。snapshot 非可還原存檔；未完成 npm lockfile、Phaser/React/Vite、CI/pre-push、lint/build/e2e/Vitest/benchmark。未部署。
 - 下一步：P01-05/07 checkpoint/restore 與同 seed 跨還原重播，P01-03 先做不依賴 npm 的雙文件驗證；P01-01/02 仍待可連 npm 環境。P01-06 尚需正式技能條件、Build 編譯與完整狀態語義驗證。不得提前宣稱 V0.1 完成。
+
+## 2026-12-01｜V0.1 / LOG-0008｜戰鬥檢查點還原、核心優先執行順序
+- 分支 feature/v0.1-core；PR #2；基底 a0714e21eb6307de0863bb75412afd0f58eddd37。P01-05/06/07 仍 DOING。
+- 使用者已確認：先推進純 TypeScript 程式，後續集中搭建 Phaser/React/Vite、npm 套件、完整瀏覽器測試環境。純 TS 型別及單元/整合測試每次持續執行，不降低最終驗收標準。計畫 Rev.7 調整執行依賴，不更改原本遊戲核心或長期版本目標。
+- 新增 packages/core/src/checkpoint.ts、packages/core/tests/checkpoint.test.mjs；world.ts 提供 exportCheckpoint / static restoreCheckpoint；events.ts 提供 completed-tick scheduler restoreBoundary；package exports 新增 ./checkpoint。同步 AGENTS、雙交接文件、README、CHANGELOG、COMBAT_RULES、SAVE_SYSTEM、ROADMAP、DEVELOPMENT_STATE。
+- 檢查點 schemaVersion=1，contentVersion 與 canonical encounter contentKey 必須匹配。保存 committed tick、實體資源、技能冷卻、RNG、nextId、scheduler/事件/觸發冷卻、異常/祖先路徑及 freezeReady。還原建構新 world，不變更既有 world；要求原始可信 encounter definitions，不接受檢查點覆寫靜態角色、技能及規則。
+- 驗證有限數值/資源上限、ID/重複引用、技能所有權、冷卻區間、異常規格/持續時間/疊層/祖先、已關閉 roots 與事件編號；初始 tick 特別驗證。JSON 最大2,000,000字元，tick 上限1e9；非加密簽章、不是防作弊或跨版本 migration。可從損壞或不相容資料拒絕還原，不會覆蓋既有遊戲狀態。
+- 實際驗證：Node 22.16.0 / npm 10.9.2 / 全域 tsc 5.8.3；本地重建上一版五份 TS 與五份測試，以 Git blob SHA 核對完全一致；npm run typecheck PASS；npm test 64 pass、0 fail（52原有+12新增；更新 package exports 後重跑）。新增測試涵蓋初始/戰鬥中 JSON round trip、40 tick 跨還原事件與狀態一致、還原隔離、錯誤版本/內容、損壞欄位、冷卻/異常/ID/祖先、已死亡來源DOT、例外回滾與 canonical key。Node strip-types 實驗警告仍存在。
+- 未做 npm registry 重試、依賴安裝、lockfile、Phaser/React/Vite、CI/pre-push、lint/build/e2e/Vitest、瀏覽器 benchmark；依使用者要求延後環境工作，不宣稱驗收完成。純 TS 仍測試。
+- 限制：只支援完整 tick 邊界（無未完成 root）；動態 entity lifecycle、延遲施法/多目標、正式 Build 編譯、永久角色/高塔/掉落 ledger、IndexedDB、匯入備份與 migration 待完成。checkpoint 內容比對非防篡改保證；有效範圍內的玩家數值修改仍可能通過。
+- 下一步：P02-01 天賦圖核心，與 P01-03a 無依賴雙文件推送檢查並行；接 P02-02/03 技能石、插槽、裝備與 Build 編譯，再 P03/04/05/06 無畫面核心。尚欠 P01-05/06/07 的動態實體、延遲/多目標與正式技能條件在整合階段補齊。環境搭建與瀏覽器驗收獨立留在 P01-01～04，最遲於視覺整合前完成，不以 core 測試代替正式 release gate。
