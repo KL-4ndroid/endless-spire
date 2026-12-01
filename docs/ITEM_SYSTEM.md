@@ -29,3 +29,6 @@ equipment-instance-v1 maps exact receipt/drop index to reversible profile-scoped
 
 ## LOG-0065 — b.2a verified
 Exact tested equipment-instance-v1 source, catalog and test blobs integrated after full398/398 candidate regression. Reversible profile-scoped IDs, occupied collision rejection and all nine starter bases/affix counts verified. Empty graphs remain until b.2b: independent socket RNG, existing 4-socket/6-edge and jewelry restrictions, genuine gem compilation. Provisional eligibility/weight rules and atomic ownership caller contract unchanged. No legendary or payout yet.
+
+## LOG-0066 — generated socket policy candidate (provisional)
+socket-drop-v1 generation-only ilvl caps 1–8:2, 9–18:3, 19+:4; weapon/chest maximum4, helmet/offhand3, gloves/boots2, jewelry0. Count weights for 0–4 =10/40/30/15/5, truncated at cap and normalized. Color red/green/blue/purple/white =28/28/28/14/2. Each adjacent pair independently links at55%; no cycles, disjoint contiguous groups, empty s0–s3 nodes. Separate count/color/link streams; equipment-instance-v2 graph only, previous IDs/base/affixes unchanged. Existing starter/legacy graph validation and later crafting not constrained by generation caps. No extra gem or ownership. Pending 408 candidate regression; all probabilities provisional pending P05-03.

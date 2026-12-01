@@ -25,3 +25,6 @@ Expanded catalog now has 3 active/6 support gems. summon-wisp (purple, min level
 
 ## LOG-0033 — independent gem growth (planned)
 Equipped eligible gems share XP without requiring individual casts; removed gems retain level/XP. Exact distribution, bounds and level thresholds remain to be tested. Keep existing 1–20 level formulas and socket/Build compatibility; P05-01d. See PROGRESSION_PLAN_V2.md.
+
+## LOG-0066 — generated graphs candidate
+Generated empty sockets use the existing five colors and adjacent undirected links, validated by compileGemLinks. New tests verify actual socket/equip/Build projectile count and mana cost, disconnected groups and legacy four-socket six-edge graphs. No change to existing skill compatibility, gem ownership, gem XP or crafting. Pending candidate CI; probabilities in ITEM_SYSTEM.md.

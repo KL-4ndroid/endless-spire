@@ -154,3 +154,6 @@ Official b.1 CI46659633327 386/386, exact 7b80286. b.2a staged profile-scoped re
 
 ## LOG-0065 — equipment instances verified and integrated
 Actions46661457651 exact fc65830f, 386 baseline and 398 candidate tests passed, strict typecheck; three exact tested blobs integrated, isolation removed. b.2a pure detached normal/magic/rare instances validated; no sockets, legendary, ownership or actual payout. P05-01b DOING. Next official 398 regression then b.2b independent socket generation; all original gates retained.
+
+## LOG-0066 — generated socket graph candidate
+Official b.2a 398/398 Actions46662890184 exact 83a1e940. Staged socket-drop-v1 independent count/color/link streams and generation-only kind/ilvl caps; equipment-instance-v2 preserves v1 ID/base/affix, adds empty generated graphs. 10 new tests, existing12 retained with graph expectation updated; candidate408 expected, pending CI. No actual payout or ownership; no legacy graph migration. P05-01b DOING, all original gates retained.
