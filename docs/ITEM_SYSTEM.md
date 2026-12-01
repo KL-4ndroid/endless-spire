@@ -65,3 +65,6 @@ Trusted soul-ember amulet ilvl39, equipped with summon active only; one natural 
 
 ## LOG-0077 — Soul Ember death fixture correction
 Initial candidate passed437/438 core with one death scenario failure; first lock targets player and original fixture owner dies before minion. Increase test-only owner life, preserve death/expiry assertions, cover last living tick and both keystone policies. No item or combat rule change; candidate guard not run, full448 pending.
+
+## LOG-0078 — death fixture second correction
+Second candidate run failed first-hit assertion, not a demonstrated runtime expiry duplication. Use established melee retreat/miss and guardian area tick31 fixtures to prove actual minion death on or before endTick, with and without death policy. No runtime/item changes; full448 pending.

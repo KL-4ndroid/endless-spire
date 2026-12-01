@@ -55,3 +55,6 @@ Optional summon-expiry-burst capability only with equipped soul-ember and active
 
 ## LOG-0077 — death versus expiry fixture boundary
 Initial isolated case246 expected a minion death but received none. Static analysis of first lock and 100-life owner indicates owner cleanup before death. Test-only owner life10000 and explicit first hit, source, owner survival, death tick4, duration3/12 and policy on/off checks; preserve one death, expected death burst hits and zero expiry. Runtime unchanged, full448 pending.
+
+## LOG-0078 — death and expiry proven fixture geometry
+Second isolated run 437/438 core; first hit assertion failed. Use existing tested melee range6 and guardian mark tick31 geometry with real compiled Soul Ember, test both policy states and duration30/120 boundary, require exact owned death and no expiry/repeat. Candidate-only test change; full448 pending.

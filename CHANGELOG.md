@@ -158,3 +158,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.3: staged Soul Ember natural summon expiry and ten tests; official d.2 438/438 verified. Candidate only, no legendary payout (LOG-0076).
 
 - P05-01b.2d.3 candidate correction: isolate actual minion death by keeping owner alive; strengthen source and last living tick assertions after one failed fixture. Baseline438/438 unchanged; full448 pending (LOG-0077).
+
+- P05-01b.2d.3 candidate second correction: reuse established melee and guardian death fixtures, verify actual death at lifetime boundary, preserve all mutual exclusion checks. Baseline438/438 unchanged; candidate437/438 before correction; full448 pending (LOG-0078).

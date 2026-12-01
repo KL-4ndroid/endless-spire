@@ -1,8 +1,8 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：76（LOG-0077）  
-目前里程碑：V0.5 P05-01b.2d.2 正式438/438；b.2d.3候選437/438 core，修正死亡互斥fixture待重驗（不發放）。  
+計畫修訂：77（LOG-0078）  
+目前里程碑：V0.5 P05-01b.2d.2 正式438/438；b.2d.3第二輪437/438 core，改用已驗證的近戰及Boss死亡fixture重驗（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
 下一個任務：b.2d.3修正隔離CI（預期448）與exact blob整合，正式CI後再d.4雷殛之杖、d.5、b.2e、b.3–b.5及原gate保留。
 
@@ -195,3 +195,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev75 / LOG-0076：正式7d8fe490 Actions46693464630 438/438。b.2d.3隔離候選可信soul-ember ilvl39；裝備且有召喚技能時能力啟用，自然到期原移除邊界捕獲存活minion、敵方行動後若owner存活且未clear才爆發，沿既有已編譯deathBurst火焰半徑/傷害，最近16、獨立minion source/expiry tag、無雙觸發及新save欄位。10新測試預期448，待CI；雷殛及掉落停用。P05-01b DOING。
 
 - rev76 / LOG-0077：Actions46695519302/job142814297179 exact8c76c035，基準438/438、候選strict typecheck、437/438 core，fail1；候選guard未執行。case246期待minion死亡實際0，fixture玩家初始生命100、敵攻100且首windup同距離鎖player；靜態根因為玩家先死清理。提高該fixture owner生命至10000、保留原死亡/爆發/零expiry斷言並增加首鎖、實際來源、死亡tick4及最後存活tick邊界（duration3/12、keystone on/off），10測試數不變。只改隔離test；正式core未變，待448重驗。P05-01b DOING。
+
+- rev77 / LOG-0078：Actions46696844891/job142819101063 exact6c48b8c9，基準438/438、候選strict typecheck、437/438 core，fail1，候選guard未執行。case246新增first hit斷言失敗，前輪玩家先死根因未能證實。改用正式arena.test.mjs已通過的近戰range6撤退miss、guardian 30-tick mark場景，分別驗證真實minion kill及最後存活tick31（duration30/120）、keystone on/off、不重發，保留原1 death及0 expiry；只改隔離test，不改戰鬥規則。待448重驗；P05-01b DOING。
