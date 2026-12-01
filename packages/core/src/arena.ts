@@ -13,6 +13,8 @@ type State={tick:number;mana:number;life:number;shield:number;player:Vec;enemyRe
 export type ArenaCommand=Readonly<{skillId:string;aim:Vec}>;
 export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain';damage:number;critical:boolean;defeated:boolean}>;
 export type EnemyAction=Readonly<{enemyId:string;kind:'windup'|'hit'|'miss';damage:number;shieldLost:number;lifeLost:number}>;
+export type ArenaSearchMode='grid'|'scan';
+const CELL_SIZE=64;
 const SPEED=12,RANGE=240,CHAIN_RANGE=70,MAX_SHOTS=256,MAX_ENEMIES=1024;
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 const copy=<T>(v:T):T=>JSON.parse(JSON.stringify(v)) as T;
@@ -27,11 +29,28 @@ function entry(s:Shot,e:Enemy,distance:number):number|null{
   const delta=p*p-c;if(delta<0)return null;
   const t=p-Math.sqrt(delta);return t>=0&&t<=distance?t:null;
 }
+/** Broad phase over enemy circle bounds. Exact collision and chain tests still decide hits. */
+class EnemyGrid {
+  private readonly cells=new Map<string,Enemy[]>();
+  constructor(enemies:readonly Enemy[]){
+    for(const e of enemies){if(e.life===0)continue;
+      for(let x=Math.floor((e.x-e.radius)/CELL_SIZE);x<=Math.floor((e.x+e.radius)/CELL_SIZE);x++)for(let y=Math.floor((e.y-e.radius)/CELL_SIZE);y<=Math.floor((e.y+e.radius)/CELL_SIZE);y++){
+        const key=x+','+y;const cell=this.cells.get(key);if(cell)cell.push(e);else this.cells.set(key,[e]);
+      }
+    }
+  }
+  query(x1:number,y1:number,x2:number,y2:number):Enemy[]{
+    const found=new Set<Enemy>();
+    for(let x=Math.floor(x1/CELL_SIZE);x<=Math.floor(x2/CELL_SIZE);x++)for(let y=Math.floor(y1/CELL_SIZE);y<=Math.floor(y2/CELL_SIZE);y++)for(const e of this.cells.get(x+','+y)??[])found.add(e);
+    return [...found];
+  }
+}
 const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 /** Spatial prototype with optional enemy pursuit and windup attacks. */
 export class PackArena {
-  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;
-  constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number){
+  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;
+  constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid'){
+    check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
     requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement']);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
@@ -70,17 +89,22 @@ export class PackArena {
       impacts.push({castId:cast.id,skillId:shot.skillId,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});
     };
     const survivors:Shot[]=[];
+    const grid=this.searchMode==='grid'&&s.shots.length?new EnemyGrid(s.enemies):null;
+    const candidates=(x1:number,y1:number,x2:number,y2:number)=>grid?grid.query(x1,y1,x2,y2):s.enemies;
+    const casts=new Map(s.casts.map(c=>[c.id,c]));
+    const hitSets=new Map(s.casts.map(c=>[c.id,new Set(c.hitIds)]));
     for(const shot of s.shots){
-      const cast=s.casts.find(c=>c.id===shot.castId)!;const distance=Math.min(SPEED,shot.remaining);
-      const collisions=s.enemies.filter(e=>e.life>0&&!cast.hitIds.includes(e.id)).map(e=>({e,t:entry(shot,e,distance)})).filter((v):v is {e:Enemy;t:number}=>v.t!==null).sort((a,b)=>a.t-b.t||cmp(a.e.id,b.e.id));
+      const cast=casts.get(shot.castId)!,hitSet=hitSets.get(shot.castId)!;const distance=Math.min(SPEED,shot.remaining);
+      const endX=shot.x+shot.dx*distance,endY=shot.y+shot.dy*distance;
+      const collisions=candidates(Math.min(shot.x,endX),Math.min(shot.y,endY),Math.max(shot.x,endX),Math.max(shot.y,endY)).filter(e=>e.life>0&&!hitSet.has(e.id)).map(e=>({e,t:entry(shot,e,distance)})).filter((v):v is {e:Enemy;t:number}=>v.t!==null).sort((a,b)=>a.t-b.t||cmp(a.e.id,b.e.id));
       let stopped=false;
       for(const {e} of collisions){
-        if(e.life<=0||cast.hitIds.includes(e.id))continue;
-        apply(shot,cast,e,'projectile');
+        if(e.life<=0||hitSet.has(e.id))continue;
+        apply(shot,cast,e,'projectile');hitSet.add(e.id);
         if(!shot.chained){shot.chained=true;let from=e;
           for(let jump=0;jump<this.skills.get(shot.skillId)!.chains;jump++){
-            const target=s.enemies.filter(n=>n.life>0&&!cast.hitIds.includes(n.id)).map(n=>({n,d:(n.x-from.x)**2+(n.y-from.y)**2})).filter(v=>v.d<=CHAIN_RANGE**2).sort((a,b)=>a.d-b.d||cmp(a.n.id,b.n.id))[0]?.n;
-            if(!target)break;apply(shot,cast,target,'chain');from=target;
+            const target=candidates(from.x-CHAIN_RANGE,from.y-CHAIN_RANGE,from.x+CHAIN_RANGE,from.y+CHAIN_RANGE).filter(n=>n.life>0&&!hitSet.has(n.id)).map(n=>({n,d:(n.x-from.x)**2+(n.y-from.y)**2})).filter(v=>v.d<=CHAIN_RANGE**2).sort((a,b)=>a.d-b.d||cmp(a.n.id,b.n.id))[0]?.n;
+            if(!target)break;apply(shot,cast,target,'chain');hitSet.add(target.id);from=target;
           }
         }
         if(shot.pierces===0){stopped=true;break;}shot.pierces--;

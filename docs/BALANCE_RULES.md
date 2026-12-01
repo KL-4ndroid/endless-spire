@@ -9,3 +9,15 @@ Test monotonic/stat bounds, zero denominators, extreme attack speed, poison stac
 Use baseline vs linked builds at equal level and enemy seeds. Report distinct targets hit per cast, kills per cast, pack clear time, kills/s, first-kill latency, chain length, resource sustain and p95 frame/sim tick. Test three archetypes (projectile scatter/pierce, elemental chain/area, DOT/explosion or melee), each with at least two observable qualitative behaviors; evaluate normal packs separately from elite and boss TTK. Proposed target normal enemies on a developed build die in short bursts, no prolonged ordinary HP sponges; frontier floor 20–90s remains provisional, mastered low floors much faster. Compare return-to-1F growth with same encounter seeds. No arbitrary nerf solely for powerful legal synergies: prioritize multiple viable routes, meaningful opportunity costs, correct bounded execution and challenging frontier. Real desktop/mobile playtests must evaluate responsiveness, impact/kill/audio/loot feedback, danger readability and desire to continue; simulator evidence alone is not proof of fun. Density counts and trigger caps must be profiled before release.
 
 LOG-0015: first deterministic fixed-pack fixture uses five stationary enemies of life 10, no crit, one cast per scenario, 30 seeds. Unlinked shot defeated 1 per cast (30 total); scatter+ pierce defeated 5 (150 total). This confirms actual behavior change, not equal-investment balance, randomized encounter coverage, clear-time benchmark, or proof of fun. Next compare multiple casts, randomized packs, resource sustain, TTK and actual clearance with moving enemies and equivalent investment.
+
+## LOG-0017 — headless benchmark (Node 22.16.0, container, one run per mode)
+Synthetic high-frequency storm-bolt scatter+chain with cooldown 1, stationary 100/300/500 targets, life 1e9, seed 42, 100 warmup ticks and 600 measured ticks. Scan and grid both use new cast Map and hit Set; timing compares broad phase only, not the complete previous commit. No browser rendering, movement AI, DOT, triggers, snapshot export, persistent storage, 1,000 projectiles or 10-minute soak. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | measured impacts |
+|---:|---|---:|---:|---:|---:|---:|
+|100|scan|0.466|1.145|2.437|3.044|231|
+|100|grid|0.241|0.428|0.684|4.561|231|
+|300|scan|0.728|1.806|3.647|13.631|3921|
+|300|grid|0.455|0.926|1.323|1.941|3921|
+|500|scan|0.999|1.806|2.875|4.124|4689|
+|500|grid|0.562|0.864|1.585|4.292|4689|
+Different modes tested sequentially; timing affected by JIT/GC/host load. Some max spikes remain; no guarantee of improvement in every workload. Four tests independently compare exact results and state (not just impact count). Future use repeated alternating runs, clustered and moving packs, full runtime effects, named reference devices and frame/latency/memory measurements.

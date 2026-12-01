@@ -6,3 +6,6 @@ Playwright checks desktop/mobile views, save/reload, keyboard/touch navigation, 
 
 ## LOG-0012 — combat feel and readability
 Prioritize responsive controls, hit confirmation, selective hit-stop/shake (presentation only; reduced-motion options), readable chain paths/projectile silhouettes, distinct elite/boss telegraphs, mass kill bursts, loot feedback and concise clear summary. Effects should visually change when supports change behavior. Avoid obscuring hazards with particles, screen shake or damage-number spam; pool effects and budget per-frame visual work, aggregate cosmetic signals if needed without dropping authoritative damage/loot. Playtest weak-to-strong builds on desktop and real mobile before accepting the presentation gate.
+
+## LOG-0017 — adaptive cosmetic quality
+Maintain responsive input and clear danger telegraphs during dense fights. Use interpolation from fixed core ticks; object pools, batched sprites, texture atlases and capped cosmetic particles/text/audio voices. Quality settings may reduce cosmetic work only, not core hits, loot, enemy count or simulated time. Measure real-device p95/p99 frame times, long frames and input latency; preserve readability. Renderer implementation and real device testing remain pending.
