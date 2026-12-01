@@ -57,3 +57,6 @@ Full 265-test baseline recovered on GitHub Actions; stage checkpoint candidate f
 ## 2026-12-01 — LOG-0038
 - Core: versioned TowerRun checkpoint export/restore for preparation, fighting, floor-cleared, defeated and completed states, using trusted Build and regenerated content; 9 new regression tests.
 - Full 274-test candidate gate passed on GitHub Actions; verified blobs integrated. Keep private source recovery archive and core PR verification. Browser storage and reward ledger not implemented.
+
+## 2026-12-01 — LOG-0039 (candidate only)
+Stage pure profile/receipt foundation for isolated verification; runtime unchanged pending full gate. Official tower checkpoint 274/274 post-integration regression confirmed.

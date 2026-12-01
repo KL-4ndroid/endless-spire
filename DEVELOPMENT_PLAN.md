@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：37（LOG-0038）  
+計畫修訂：38（LOG-0039）  
 目前里程碑：V0.4 第五批塔級 checkpoint 核心完成；274/274 完整回歸，持久化與其他原 gate 未完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-02b（V0.4 第六批）永久 Profile、Survival State、Run、Ledger 純核心交易；274 基準＋新增完整回歸。
+下一個任務：P04-02b 第一批候選 profile envelope／revision／kill receipt：隔離 CI 274＋10 新測試；通過且核對 blobs 後才整合，再完善交易確認與重爬驗收。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -39,7 +39,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-01 | DOING | 種子20F生成、全怪清場與連續挑戰原型已建立，遠程及衝刺、兩種Boss專屬輪替/半血/區域攻擊已實作，兩種精英能力、安全生成與預警原型已接入，實際平衡/低層節奏/渲染驗收待補；真實精英、2種完整Boss、密集分波普通怪、精英/Boss威脅、低層快速清理但不跳層 | P03-01 |
 | P04-02 | DOING | 父任務：高塔 checkpoint 與永久 Profile/交易；a+b 均完成且符合原 gate 才 DONE | P04-02a/b |
 | P04-02a | DONE | V0.4 第五批：塔級 checkpoint schema1，五 phase、可信 Build/seed/arena/樓層/最高/擊殺還原；9 新測試，274/274；回溯/撤離及永久儲存仍後續。 | P04-01 core |
-| P04-02b | TODO | V0.4 第六批：永久 Profile、獨立 Survival State、Run、Ledger；穩定 ID、原子純核心交易、獎勵歸屬與資產守恆，測試失敗回滾/重試。 | P04-02a |
+| P04-02b | DOING | V0.4 第六批：永久 Profile、獨立 Survival State、Run、Ledger；穩定 ID、原子純核心交易、獎勵歸屬與資產守恆，測試失敗回滾/重試。 | P04-02a |
 | P04-03 | TODO | V0.4 第七批：生存週期/階級、撤退/可中斷安全撤離、回溯與逐層返回；死亡1F、去重、重載與非法轉移驗收。 | P04-02b |
 | P05-01 | TODO | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | TODO | V0.5 第一批：擊殺經驗、角色升級、一級一天賦點、適度基礎屬性、等級差及生存收益；安全重配。 | P04-03 |
@@ -117,3 +117,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 36 / LOG-0037：GitHub Actions run 46615071303 實測255核心+10 guard全通過、strict typecheck、37/37 tracked blobs；解除無完整測試執行環境的主要阻塞，本地DNS/checkout未修復。加入短期私有 source artifact 與隔離候選 patch gate，候選尚未跑；P04-02a DOING，P01-03b 原 gates 保留。
 
 - rev 37 / LOG-0038：run 46615592732 實測原265＋候選9＝274全過，typecheck PASS，候選兩 blob 與正式提交前核對一致；P04-02a DONE，P04-02 父任務仍 DOING，下一步 P04-02b。移除已驗證暫存 patch 和專屬套用步驟，保留 PR core regression/私有7日 source archive。未宣稱瀏覽器持久化、平衡、實機或完整 CI gate。
+
+- rev 38 / LOG-0039：P04-02b 第一批候選 profile/四區塊、可信 Build、純 revision 候選交易與真實擊殺/首次清場/death receipt；10 新測試待 CI。既有正式351a40a已重新274/274 PASS。未提前發放XP/掉寶、未持久化；P04-02b仍 DOING，P04-03保持 TODO。

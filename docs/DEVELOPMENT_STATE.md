@@ -73,3 +73,6 @@ Run 46615071303 success, 37/37 tracked source/test/tool blobs, strict typecheck,
 
 ## LOG-0038 — tower checkpoint core implemented
 P04-02a DONE on the feature branch: TowerRun schema1 checkpoint with trusted same-floor compiled build and regenerated encounter, all five existing phases, independent restore, strict bounds/identity/phase checks. Tested candidate exact blobs in Actions 46615592732: 264 core +10 guard =274/274, all typecheck pass. Private source artifact 15471115217 contains pre-integration tree and candidate patch, expires 2026-12-08. Next P04-02b pure core permanent profile and reward transactions; P04-02 parent remains DOING. No durable browser save, economy, survival mechanics, device gates yet.
+
+## LOG-0039 — profile foundation candidate pending verification
+Official checkpoint commit 351a40a CI 274/274 passed. P04-02b DOING: staged profile.ts and profile.test.mjs candidate for four-component save, trusted Build, revision and deterministic combat-derived receipts. 10 new tests pending isolated CI (expected 284 total). No live code change, no XP/loot payout or durable persistence. Next verify and integrate, then transaction acknowledgement and repeat-ascent coverage.

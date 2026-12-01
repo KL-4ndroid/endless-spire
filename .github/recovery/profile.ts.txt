@@ -1,0 +1,139 @@
+import { canonical, object, parseCheckpoint, safeInt, version } from './checkpoint.ts';
+import { compileBuild, type BuildInput } from './build.ts';
+import { TowerRun, TOWER_FLOORS } from './tower.ts';
+import type { ArenaCommand, ArenaSearchMode } from './arena.ts';
+import type { TalentState } from './talents.ts';
+import type { EquipmentState } from './equipment.ts';
+import type { Gem } from './gems.ts';
+
+export const PROFILE_SCHEMA_VERSION=1;
+export const MAX_PROFILE_CHARS=72_000_000;
+type TrustedContent=Pick<BuildInput,'tree'|'catalog'|'definitions'|'base'|'bagCapacity'>;
+export type ProfileContent=Readonly<TrustedContent & {version:string}>;
+export type PermanentProfile=Readonly<{
+  level:number;xp:number;earnedTalentPoints:number;talents:TalentState;
+  equipment:EquipmentState;gems:readonly Gem[];resources:Readonly<Record<string,number>>;
+  highestCleared:number;deathCount:number;masteryIds:readonly string[];
+}>;
+export type SurvivalState=Readonly<{cycle:number;frontier:number}>;
+export type RewardLedger=Readonly<{activeKillIds:readonly string[];retiredKills:number;firstClearIds:readonly string[]}>;
+export type ProfileSave=Readonly<{
+  schemaVersion:1;contentVersion:string;profileId:string;revision:number;
+  profile:PermanentProfile;survival:SurvivalState;run:string;ledger:RewardLedger;
+}>;
+export type ProfileAction=
+  | Readonly<{kind:'start'}>
+  | Readonly<{kind:'step';command?:ArenaCommand;movement?:Readonly<{x:number;y:number}>}>
+  | Readonly<{kind:'advance'}>
+  | Readonly<{kind:'restart';seed:number}>;
+export type Receipt=Readonly<{kind:'kill'|'first-clear'|'death';id:string}>;
+export type ProfileCandidate=Readonly<{save:ProfileSave;receipts:readonly Receipt[]}>;
+type StarterAssets=Pick<PermanentProfile,'equipment'|'gems'|'resources'>;
+function check(ok:unknown,message:string):asserts ok{if(!ok)throw new RangeError('Profile: '+message);}
+function exact(v:unknown,keys:string):asserts v is Record<string,unknown>{
+  check(object(v)&&Object.keys(v).sort().join(',')===keys,'invalid fields: '+keys);
+}
+function id(v:unknown):v is string{return typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v);}
+function detach<T>(value:T):T{return JSON.parse(canonical(value)) as T;}
+function killId(profileId:string,runNumber:number,floor:number,target:string){return profileId+'/'+runNumber+'/'+floor+'/kill/'+target;}
+function firstClearId(profileId:string,floor:number){return profileId+'/first-clear/'+floor;}
+function firstClears(profileId:string,highest:number){return Array.from({length:highest},(_,i)=>firstClearId(profileId,i+1));}
+function buildFor(p:PermanentProfile,c:ProfileContent){
+  return compileBuild({tree:c.tree,catalog:c.catalog,definitions:c.definitions,base:c.base,bagCapacity:c.bagCapacity,
+    talents:p.talents,budget:{level:p.level,earned:p.earnedTalentPoints},equipment:p.equipment,gems:p.gems});
+}
+function validateProfile(raw:unknown,c:ProfileContent):PermanentProfile{
+  exact(raw,'deathCount,earnedTalentPoints,equipment,gems,highestCleared,level,masteryIds,resources,talents,xp');
+  check(safeInt(raw.level,1,1000)&&safeInt(raw.xp,0,Number.MAX_SAFE_INTEGER)&&safeInt(raw.earnedTalentPoints,0,10000),'progress counters');
+  check(safeInt(raw.highestCleared,0,TOWER_FLOORS)&&safeInt(raw.deathCount,0,Number.MAX_SAFE_INTEGER-1),'record counters');
+  // Mastery and streak extension deliberately deferred; do not accept unimplemented rewards.
+  check(Array.isArray(raw.masteryIds)&&raw.masteryIds.length===0,'unsupported mastery');
+  check(object(raw.resources)&&Object.keys(raw.resources).length<=128,'resources');
+  for(const [k,v] of Object.entries(raw.resources))check(id(k)&&safeInt(v,0,Number.MAX_SAFE_INTEGER),'resource amount');
+  check(Array.isArray(raw.gems)&&object(raw.equipment)&&object(raw.talents),'assets');
+  const p=raw as unknown as PermanentProfile;
+  buildFor(p,c); // existing authoritative asset, socket, talent and Build validators
+  return p;
+}
+function validated(raw:unknown,c:ProfileContent,mode:ArenaSearchMode){
+  version(c.version);
+  exact(raw,'contentVersion,ledger,profile,profileId,revision,run,schemaVersion,survival');
+  check(raw.schemaVersion===PROFILE_SCHEMA_VERSION&&raw.contentVersion===c.version&&id(raw.profileId)&&safeInt(raw.revision,0,Number.MAX_SAFE_INTEGER),'version/identity/revision');
+  const p=validateProfile(raw.profile,c);
+  exact(raw.survival,'cycle,frontier');check(raw.survival.cycle===p.deathCount+1&&raw.survival.frontier===0,'survival reserved state');
+  check(typeof raw.run==='string','run checkpoint');
+  const towerRaw=parseCheckpoint(raw.run,32_001_024);check(object(towerRaw.state),'run state');
+  const run=TowerRun.restoreCheckpoint(raw.run,towerRaw.state.phase==='preparation'?undefined:buildFor(p,c),mode);
+  const s=run.snapshot();
+  check(s.highestCleared===p.highestCleared&&p.deathCount<=s.runNumber-(s.phase==='defeated'?0:1),'profile/run record mismatch');
+  exact(raw.ledger,'activeKillIds,firstClearIds,retiredKills');
+  const led=raw.ledger;
+  check(Array.isArray(led.activeKillIds)&&led.activeKillIds.length===s.ownedKills&&new Set(led.activeKillIds).size===led.activeKillIds.length,'active kill count');
+  const allowed=new Set((s.arena?.enemies??[]).filter(e=>e.life===0).map(e=>killId(raw.profileId as string,s.runNumber,s.floor,'enemy:'+e.id)));
+  check(led.activeKillIds.every(k=>typeof k==='string'&&allowed.has(k)),'kill receipt identity');
+  check(safeInt(led.retiredKills,0,Number.MAX_SAFE_INTEGER-s.ownedKills),'retired kills');
+  check(Array.isArray(led.firstClearIds)&&canonical(led.firstClearIds)===canonical(firstClears(raw.profileId,p.highestCleared)),'first clear receipts');
+  return {save:raw as unknown as ProfileSave,run};
+}
+export function createProfile(profileId:string,seed:number,assets:StarterAssets,c:ProfileContent):ProfileSave{
+  check(id(profileId),'profile identity');
+  const profile:PermanentProfile={level:1,xp:0,earnedTalentPoints:0,talents:c.tree.empty(),
+    equipment:assets.equipment,gems:assets.gems,resources:assets.resources,highestCleared:0,deathCount:0,masteryIds:[]};
+  const save:ProfileSave={schemaVersion:1,contentVersion:c.version,profileId,revision:0,profile,survival:{cycle:1,frontier:0},
+    run:new TowerRun(seed).exportCheckpoint(),ledger:{activeKillIds:[],retiredKills:0,firstClearIds:[]}};
+  return restoreProfile(canonical(save),c);
+}
+export function restoreProfile(text:string,c:ProfileContent,mode:ArenaSearchMode='grid'):ProfileSave{
+  return detach(validated(parseCheckpoint(text,MAX_PROFILE_CHARS),c,mode).save);
+}
+export function exportProfile(save:ProfileSave,c:ProfileContent):string{
+  validated(save,c,'grid');const text=canonical(save);check(text.length<=MAX_PROFILE_CHARS,'save size');return text;
+}
+export function profileTowerSnapshot(save:ProfileSave,c:ProfileContent,mode:ArenaSearchMode='grid'){
+  return validated(save,c,mode).run.snapshot();
+}
+/** Reference pure transaction: caller must atomically compare/store revision and publish only after commit.
+ * No storage I/O, no arbitrary external reward events, no XP/loot payouts in this batch.
+ * Full validation per command is a correctness-first path, not a realtime performance claim. */
+export function prepareProfileTransaction(current:ProfileSave,expectedRevision:number,action:ProfileAction,c:ProfileContent,mode:ArenaSearchMode='grid'):ProfileCandidate{
+  const {save,run}=validated(current,c,mode);
+  check(expectedRevision===save.revision&&save.revision<Number.MAX_SAFE_INTEGER,'stale or exhausted revision');
+  let profile=save.profile,survival=save.survival,ledger=save.ledger;
+  const receipts:Receipt[]=[];
+  const before=run.snapshot();
+  switch(action.kind){
+    case 'start': run.startFloor(buildFor(profile,c));break;
+    case 'step':{
+      const s=run.step(action.command,action.movement);
+      const active=new Set(ledger.activeKillIds);
+      for(const event of s.combat.events){
+        if(event.kind!=='kill'||!event.targetId.startsWith('enemy:')||!(event.sourceId==='player'||event.sourceId.startsWith('minion:')))continue;
+        const k=killId(save.profileId,s.runNumber,s.floor,event.targetId);
+        check(!active.has(k),'duplicate kill event');active.add(k);receipts.push({kind:'kill',id:k});
+      }
+      ledger={...ledger,activeKillIds:[...active].sort()};
+      if(s.highestCleared>profile.highestCleared){
+        check(s.highestCleared===profile.highestCleared+1,'nonsequential first clear');
+        receipts.push({kind:'first-clear',id:firstClearId(save.profileId,s.highestCleared)});
+        profile={...profile,highestCleared:s.highestCleared};
+        ledger={...ledger,firstClearIds:firstClears(save.profileId,profile.highestCleared)};
+      }
+      if(s.phase==='defeated'){
+        check(profile.deathCount<Number.MAX_SAFE_INTEGER-1,'death counter exhausted');
+        profile={...profile,deathCount:profile.deathCount+1};survival={cycle:profile.deathCount+1,frontier:0};
+        receipts.push({kind:'death',id:save.profileId+'/'+s.runNumber+'/death'});
+      }
+      break;
+    }
+    case 'advance':run.advance();break;
+    case 'restart':run.restart(action.seed);break;
+    default:throw new RangeError('Profile: unknown action');
+  }
+  if(action.kind==='advance'||action.kind==='restart'){
+    check(before.ownedKills===ledger.activeKillIds.length,'retirement count');
+    const retiredKills=ledger.retiredKills+ledger.activeKillIds.length;check(safeInt(retiredKills,0,Number.MAX_SAFE_INTEGER),'kill count overflow');
+    ledger={...ledger,retiredKills,activeKillIds:[]};
+  }
+  const next:ProfileSave={...save,revision:save.revision+1,profile,survival,run:run.exportCheckpoint(),ledger};
+  return {save:restoreProfile(exportProfile(next,c),c,mode),receipts:detach(receipts)};
+}
