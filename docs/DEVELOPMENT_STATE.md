@@ -85,3 +85,6 @@ Official 7615e07 CI 284/284 confirmed. Staged journal/CAS reference, last-commit
 
 ## LOG-0042 — atomic transaction acknowledgement integrated
 P04-02b DOING. Journal schema1 and trusted CAS reference adapter, latest-command idempotent acknowledgement and defeated import invariant integrated as exact tested blobs. Actions 46627582507: strict typecheck 17 TS, 284 core +10 guard=294/294, no failures/skips. Actual first-floor clear, second-floor death and same-seed second ascent verify distinct kill IDs and one first-clear receipt. Memory-only, latest acknowledgement only, no durable storage or payout; caller pauses/retries exact command on fault. Next safe configuration, asset conservation and trusted reward settlement contract; real-time performance not yet measured.
+
+## LOG-0043 — safe configuration and settlement facts candidate
+Official d8ec99c 294/294 confirmed. Four staged candidate files for preparation-only talents/equipment/socket changes, explicit two-handed displacement confirmation, conservation, same-step settlement facts and 12 tests including a 120-tick reference diagnostic. Candidate CI pending; no runtime changes or payouts. P04-02b DOING.

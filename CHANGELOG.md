@@ -69,3 +69,6 @@ Stage atomic journal and idempotent acknowledgement reference adapter, tighten d
 
 ## 2026-12-01 — LOG-0042
 Core: atomic profile journal, exact-record CAS memory reference, idempotent latest transaction acknowledgement after simulated storage faults, defeated-state validation and second-ascent receipt deduplication; 10 new tests, full294/294. Not durable browser storage or actual loot/XP payouts.
+
+## 2026-12-01 — LOG-0043 (candidate only)
+Stage safe character configuration, asset conservation and combat-derived settlement facts plus 12 tests. Official294/294 baseline confirmed; candidate not yet verified or integrated.

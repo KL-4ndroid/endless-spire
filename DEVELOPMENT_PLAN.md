@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：41（LOG-0042）  
+計畫修訂：42（LOG-0043）  
 目前里程碑：V0.4 第六批第二階段原子提交及確認參考核心完成；294/294 完整回歸；安全配置、結算契約與持久化待完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-02b 第三階段安全準備期角色配置與資產守恆、可信獎勵結算契約及效能邊界；294基準＋新增完整回歸。
+下一個任務：P04-02b 第三階段候選安全配置、資產守恆及 settlement facts，隔離 CI 294+12=306，核對實測與 blobs 後整合；原效能/持久化 gates 保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -125,3 +125,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 40 / LOG-0041：上一正式 7615e07 的 CI 284/284 再確認；候選 ProfileAtomicStore/MemoryProfileStore、journal、revision/command 確認及 defeated death invariant，10新測試待隔離 CI，runtime未改。P04-02b仍 DOING；實際 IndexedDB 與效能驗收未提前。
 
 - rev 41 / LOG-0042：候選 run 46627582507 完整成功，284 core＋10 guard＝294/294，17 TS strict typecheck；三個已測 blobs 精確整合，原子 journal/CAS、最新交易確認重試、首次通關及死亡重爬去重已驗證；P04-02b仍DOING，下一步安全配置及結算契約，原持久化/效能/其他 gates 不移除。
+
+- rev 42 / LOG-0043：正式 d8ec99c 回歸294/294確認；安全準備期配置及保守雙手武器確認、資產守恆、同tick經濟結算事實、12項候選測試（含120tick無畫面診斷）待CI；P04-02b仍DOING，不提前發放XP/掉寶，不宣稱FPS。
