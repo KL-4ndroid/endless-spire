@@ -44,3 +44,6 @@
 
 ## 2026-12-01 — LOG-0032 (design only)
 Owner approved survival streak rewards, voluntary retreat, optional backtracking and permanent mastery. Added implementation and acceptance requirements; no runtime changes or new test results.
+
+## 2026-12-01 — LOG-0033 (design only)
+Approved permanent progression plan 2.0, eleven work packages, four logical save components and economy/playstyle acceptance. No runtime or test changes.

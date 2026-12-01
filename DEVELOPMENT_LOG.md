@@ -301,3 +301,9 @@
 - 設計細化：死亡仍回1F並只重置連續增益、不扣已提交永久成長；撤退保留streak，安全階段可立即撤，戰鬥中須可中斷安全撤離；同一streak不可重複累加已計數樓層。回溯僅已清的本次攀塔樓層，重刷後逐層前進，不跳層；重刷正常可獲縮放收益，里程碑一次性。累計死亡只作統計，永久精通可在後續無死亡挑戰取得。數值、撤離時間、等級差區間及獎勵上限為待驗證提案。
 - 本批純規格，沒有改程式、測試、存檔或內容版本。當前容器無原始完整checkout；未執行 npm run typecheck、npm run test、npm run test:push-docs；LOG-0031 265/265為上次基準，非本批重跑。不合併main，不宣稱功能可用。
 - 下一步仍為P04-02 versioned tower checkpoint/profile/reward ledger；預留streak、重刷encounter ID及精通欄位，之後P04-03狀態機，再P05-01收益/精通。所有原測試、平衡、實機與存檔gate保留。
+
+## 2026-12-01｜V0.4 / LOG-0033｜使用者確認 V0.5 永久養成規劃 2.0
+- 分支 feature/v0.1-core；PR #2；基底 11fb85baf896cbdc713dcfbe6fad16a47b73bc1c。採用先前十一工作包提案，新增 docs/PROGRESSION_PLAN_V2.md；P04-02a/b、P05-01a–f、P05-03 可追蹤，P04-03 與 P05-02 保留，P06-01 依賴新增整合驗收；不刪除父任務或原 gate。
+- Profile / Survival State / Run / Ledger 四邏輯區塊同一原子交易；不預先限定四個實體表。生存週期跨撤退保留、死亡才重置；經驗、掉落四維、技能石獨立、工坊與生存精通依序整合。新增 XP/資源每分鐘與卡關恢復/高塔突破風險驗收，保留殺怪爽感、內容/實機/CI gate。數字、技能與傳奇樣例、稀有度權重、經濟參數均暫定，非實測。
+- 本批規格與計畫更新，無 runtime/測試/存檔 schema 變更；未執行 npm run typecheck/test/test:push-docs，265/265 為 LOG-0031 最近實測，不代表本次重跑。正式程式批次須取得完整 checkout、核對基底並跑全部回歸。未合併 main。
+- 下一步 P04-02a：版本化塔 checkpoint，覆蓋準備/戰鬥/清場/死亡/完成及可信 Build/seed/arena/最高通關；再 P04-02b 永久 Profile 與交易、P04-03 生存狀態機。

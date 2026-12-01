@@ -55,3 +55,6 @@ P04-02 versioned tower/run checkpoint and permanent profile/kill reward ledger. 
 
 ## LOG-0032 — approved design only
 Survival Momentum, voluntary retreat, backtracking and permanent Survival Mastery approved. P04-03 TODO, P04-02 remains next (tower checkpoint/profile/ledger). See SURVIVAL_SYSTEM.md and DEVELOPMENT_PLAN rev 31. No new runtime code or test execution; last verified 265/265 in LOG-0031.
+
+## LOG-0033 — progression plan 2.0 approved
+Current next implementation P04-02a (tower checkpoint), then P04-02b (profile/transaction), P04-03 (survival lifecycle). Eleven work packages and four logical save components now specified in PROGRESSION_PLAN_V2.md / plan rev 32. Documentation only; last actual regression remains 265/265 (LOG-0031).

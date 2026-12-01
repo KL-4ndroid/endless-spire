@@ -50,3 +50,6 @@ Owner requested clearing the 52 outstanding early regressions before further fea
 
 ## Owner-approved survival progression (LOG-0032)
 Implement SURVIVAL_SYSTEM.md after checkpoint/profile/ledger foundation. Death resets run/streak to 1F and retains committed permanent growth and unlocked mastery; voluntary safe retreat preserves streak, backtracking cannot skip floors, inflate streak or duplicate milestone rewards. No historical death penalty, idle-time rewards or forced farming. Pure core authority, atomic persistence, full regression required.
+
+## Owner-approved progression plan 2.0 (LOG-0033)
+Read docs/PROGRESSION_PLAN_V2.md before P04/P05 work. Follow eleven work packages in DEVELOPMENT_PLAN; retain parent task gates. Four logical save components Profile/Survival State/Run/Ledger update atomically. Separate rarity, quantity, item level and eligibility; validate economy in actual simulated resources per minute. Preserve no-skip, combat-first, no mandatory grind and all existing regressions/device gates. Numerical examples remain provisional.

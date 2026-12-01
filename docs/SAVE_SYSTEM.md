@@ -9,3 +9,6 @@ Core CombatWorld now supports JSON export/restore at committed tick boundaries, 
 
 ## LOG-0032 — survival persistence (approved, pending)
 See [SURVIVAL_SYSTEM](SURVIVAL_SYSTEM.md): versioned death statistics/mastery IDs, streak frontier, replay cursor, encounter identity and extraction state, atomically committed with reward ledger; migration and recovery must preserve prior permanent progress.
+
+## LOG-0033 — four logical save components (approved design)
+Profile, Survival State, Run and Ledger are distinct lifecycle components under the same versioned atomic envelope. Survival State lives across retreat and resets only on death, stores cycle identity and qualifying frontier/count with tier derived. Run is replaced on retreat/death; profile remains. Store consistent revision and stable encounter/reward IDs; never independently acknowledge persistence of components. Physical IndexedDB table layout TBD. See PROGRESSION_PLAN_V2.md; implementation pending.

@@ -63,3 +63,5 @@ LOG-0030: two actual boss kits, multi-move rotations/half-life variants, breakab
 LOG-0031: two elite kits and opt-in safe wave warning/admission, tower-v4, conditional checkpoint schema4 implemented; eight new tests, full265/265 passed. Next tower-level checkpoint and permanent profile/reward ledger; P03-01/P04-01/02 remain DOING pending original balance, collision, device and persistence gates.
 
 LOG-0032: V0.4 gains P04-03 safe retreat/backtracking/streak state; V0.5 integrates economic rewards/mastery and atomic persistence. V0.6 simulation and V0.7 UI add corresponding gates. All four systems approved; implementation pending. See SURVIVAL_SYSTEM.md.
+
+LOG-0033: owner approved PROGRESSION_PLAN_V2.md (11 work packages): V0.4 batches 5–7, V0.5 batches 1–8 including mastery and separate economy acceptance P05-03. No original milestones or release gates removed; P06-01 full build lab follows integrated acceptance.

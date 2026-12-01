@@ -21,3 +21,6 @@ V2：100F＋無盡，400+ 天賦。規模可因試玩與效能縮減。
 
 ## Owner-approved survival progression (LOG-0032)
 Living longer rewards active sequential progress, not elapsed time. Death retains all committed permanent progress; voluntary retreat and optional backtracking avoid forced deaths or mandatory farming. Permanent mastery rewards death-free achievements without penalizing historical deaths. See SURVIVAL_SYSTEM.md for rules and provisional tuning.
+
+## Owner-approved permanent progression plan 2.0 (LOG-0033)
+Seven permanent growth systems (including survival mastery), temporary survival momentum, optional retreat/replay and frontier challenge. Distinct character/gem/item levels and floor. No irreversible death penalty or mandatory farming; high-quality frontier eligibility and one-time milestones encourage risk. See PROGRESSION_PLAN_V2.md for work packages and acceptance.

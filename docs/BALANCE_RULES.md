@@ -180,3 +180,6 @@ Counts identical; grid p95 slower at all three sizes in this single run; 100 sca
 
 ## Survival economy (LOG-0032, planned)
 Use bounded economic streak bonuses, level-difference repeat rewards and one-time permanent mastery. Tune against actual XP/loot per minute across build strengths, frontier pushing and repeated low-floor farming; no required farming or intentional death. All numeric proposals in SURVIVAL_SYSTEM.md provisional.
+
+## LOG-0033 — progression economy acceptance
+Measure XP, equipment, materials per minute including death/reclimb, retreat/replay and safe-phase time across matched start profiles and multiple seeds. Test trivial/efficient/frontier bands as dynamic outcomes, not fixed floor tiers. Check time to recover from bottleneck, defense opportunity cost, death frequency, qualitative item interactions and incentives for frontier pushes. Keep original combat feel and device gates. See PROGRESSION_PLAN_V2.md.
