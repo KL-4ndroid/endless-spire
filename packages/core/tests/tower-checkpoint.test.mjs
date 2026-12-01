@@ -60,7 +60,7 @@ test('tower checkpoint: reject different build, content, seed, floor and mismatc
 });
 test('tower checkpoint: strict envelope, counters, floor and preparation validation',()=>{
   const r=new TowerRun(42),original=r.exportCheckpoint();
-  for(const mutate of [x=>x.schemaVersion=2,x=>x.kind='other',x=>x.extra=true,x=>x.state.extra=true,x=>x.state.floor=0,x=>x.state.floor=21,x=>x.state.runSeed=-1,x=>x.state.runSeed=2**32,x=>x.state.runNumber=0,x=>x.state.runNumber=1.5,x=>x.state.highestCleared=1,x=>x.state.highestCleared=-1,x=>x.state.ownedKills=1,x=>x.state.phase='replay',x=>x.arenaCheckpoint='{}',x=>{x.state.floor=2;x.state.highestCleared=0;}])assert.throws(()=>TowerRun.restoreCheckpoint(edit(r,mutate)));
+  for(const mutate of [x=>x.schemaVersion=99,x=>x.kind='other',x=>x.extra=true,x=>x.state.extra=true,x=>x.state.floor=0,x=>x.state.floor=21,x=>x.state.runSeed=-1,x=>x.state.runSeed=2**32,x=>x.state.runNumber=0,x=>x.state.runNumber=1.5,x=>x.state.highestCleared=1,x=>x.state.highestCleared=-1,x=>x.state.ownedKills=1,x=>x.state.phase='replay',x=>x.arenaCheckpoint='{}',x=>{x.state.floor=2;x.state.highestCleared=0;}])assert.throws(()=>TowerRun.restoreCheckpoint(edit(r,mutate)));
   assert.throws(()=>TowerRun.restoreCheckpoint(original,strong()));assert.throws(()=>TowerRun.restoreCheckpoint(original,undefined,'invalid'));assert.equal(r.exportCheckpoint(),original);
 });
 test('tower checkpoint: malformed/oversized input and detached restoration',()=>{

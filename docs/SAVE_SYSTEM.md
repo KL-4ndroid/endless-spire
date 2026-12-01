@@ -45,3 +45,6 @@ Profile/journal v2 with validated v1 conversion (reserved frontier zero, derive 
 
 ## LOG-0047 — candidate extraction checkpoint
 Tower v2 stores extractionStartedTick; v1 accepted with null, phase/tick bounds validated. Outer profile/journal v2 unchanged shape, expanded action/receipt validation. Successful final tick retires old encounter including real owned kills with old-run IDs; acknowledgement scope checks prior run/generated enemy/floor, not historical authenticity. No wall-clock progress or actual persistent migration yet.
+
+## LOG-0049 — extraction checkpoint implemented
+Tower v2 nullable extractionStartedTick with v1 null conversion; validated phase, tick and counter bounds, no wall-clock progress. Outer profile/journal v2 unchanged shape, new begin/cancel and step-retreat acknowledgement. Completion retires old arena and all owned kills, including final-tick kills, with old-run generated floor scope validation. Actual CAS fault/retry and latest acknowledgement verified, 331/331. No historical authenticity guarantee or durable browser persistence; replay next.

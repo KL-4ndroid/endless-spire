@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：47（LOG-0048）  
-目前里程碑：V0.4 第七批第一階段生存意志與安全撤退核心完成；318/318 完整回歸；戰鬥撤離、回溯及原gate待完成。  
+計畫修訂：48（LOG-0049）  
+目前里程碑：V0.4 第七批第二階段戰鬥撤離核心完成；331/331 完整回歸；回溯及原gate待完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-03 第二階段候選修正後隔離CI預期331項；確認真正90tick同時死亡及final tick擊殺退休/ack，通過後才整合。
+下一個任務：P04-03 第三階段高塔回溯：當前ascent frontier、replay cursor、獨立encounter ID、逐層返回/no-skip、獎勵與生存去重及死亡/撤離驗收；331基準＋新增完整回歸。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -40,7 +40,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-02 | DOING | 父任務：高塔 checkpoint 與永久 Profile/交易；a+b 均完成且符合原 gate 才 DONE | P04-02a/b |
 | P04-02a | DONE | V0.4 第五批：塔級 checkpoint schema1，五 phase、可信 Build/seed/arena/樓層/最高/擊殺還原；9 新測試，274/274；回溯/撤離及永久儲存仍後續。 | P04-01 core |
 | P04-02b | DONE | V0.4 第六批純核心基礎：四區塊、可信 Build、真實 receipts、CAS/ack/retry、重爬去重、安全配置與守恆、同tick結算事實；306/306；正式XP/loot、耐久儲存、即時效能仍P05及原gate。 | P04-02a |
-| P04-03 | DOING | V0.4 第七批：生存週期/frontier/階級、安全撤退與v1→v2 profile/journal遷移已實作，318/318；可中斷戰鬥撤離、回溯與逐層返回待開發。 | P04-02b |
+| P04-03 | DOING | V0.4 第七批：生存週期/階級、安全撤退、profile/journal v2遷移、90tick可中斷戰鬥撤離及tower v2相容已實作，331/331；回溯與逐層返回待開發。 | P04-02b |
 | P05-01 | TODO | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | TODO | V0.5 第一批：擊殺經驗、角色升級、一級一天賦點、適度基礎屬性、等級差及生存收益；安全重配。 | P04-03 |
 | P05-01b | TODO | V0.5 第二批：種子掉落、稀有度/詞綴/物品等級/特殊資格分離、技能石/資源/首次突破獎勵；生存增益與樓層上限。 | P05-01a |
@@ -137,3 +137,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 46 / LOG-0047：正式dd22b78 CI 318/318確認；戰鬥撤離90 fixed ticks暫定、傷害/輸入取消、死亡/清場優先、tower checkpoint v2相容v1、原子撤退與final tick擊殺退休候選，12新測試待CI；P04-03 DOING。
 
 - rev 47 / LOG-0048：首次候選CI 46633343264：原318全過，候選typecheck PASS、319/320 core（1 fail，死亡同tick fixture等待500ticks超時）、候選guard未跑。延長搜尋並改真實90tick channel，新增最後tick真實擊殺退休/ack測試；候選runtime未改，13新測試待完整331回歸，不跳過失敗。
+
+- rev 48 / LOG-0049：修正後 Actions 46633890230 完整成功，321 core+10 guard=331/331，19 TS strict typecheck；13新增測試、五個exact tested blobs整合。保留首次失敗記錄LOG-0048；真正90tick死亡優先與final tick擊殺退休/ack已驗證。P04-03 DOING，下一步回溯，經濟/實機/持久化gate保留。

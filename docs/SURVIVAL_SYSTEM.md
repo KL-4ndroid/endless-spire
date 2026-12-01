@@ -30,3 +30,6 @@ Prototype 90 fixed ticks (3 seconds at 30Hz), explicit begin/cancel; new cast or
 
 ## LOG-0048 — extraction verification correction
 First candidate run failed the exact-completion death test because its distant-player fixture did not receive damage within 500 ticks. Eleven other new tests passed; no integration. Retry with deterministic actual 90-tick lethal channel and added final-tick partial-kill retirement/ack case; runtime policy unchanged.
+
+## LOG-0049 — interruptible combat extraction implemented
+90 fixed ticks (3 seconds at 30Hz, provisional), begin/cancel, actual player damage including shield or active input cancels, no invulnerability, death > normal clear > damage > input > completion. Successful extraction atomically returns to fresh 1F run, preserves streak/assets, records one retreat and retires all owned kills including final tick. Actual lethal 90-tick channel and synthetic valid boundary with actual clear/final-tick projectile kill events verified; first candidate fixture timeout corrected and retained in log. Full331/331 passed; tower v2 restores v1 with null channel. Replay next, actual economic bonus and durable storage pending.

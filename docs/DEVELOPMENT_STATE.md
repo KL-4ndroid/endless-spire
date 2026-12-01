@@ -103,3 +103,6 @@ Official dd22b78 318/318 confirmed. Staged begin/cancel, 90 fixed-tick channel, 
 
 ## LOG-0048 — extraction candidate failure retained
 Run 46633343264 failed: baseline318 passed, candidate typecheck passed, 319/320 core (one fixture timeout), candidate guard not executed. Extend damage search and execute actual 90-tick lethal channel; add final-tick real projectile kill retirement/ack test. No candidate runtime change. 13 new tests, expected331, full CI pending.
+
+## LOG-0049 — interruptible combat extraction integrated
+P04-03 DOING. Corrected candidate Actions 46633890230: 321 core +10 guard=331/331, strict typecheck 19 TS, exact five tested blobs integrated. Prior failed fixture timeout retained in LOG-0048. Actual 90-tick successful and lethal channels, life/shield damage, input cancellation, reload and CAS fault/ack passed; synthetic valid channel boundary with actual combat ticks covers clear priority and final-tick retired kills. Tower v2 reads v1 with no channel; profile/journal v2 shape unchanged. No economy payout or browser persistence. Next replay/ascent frontier, fresh encounter identity and no-skip tests.

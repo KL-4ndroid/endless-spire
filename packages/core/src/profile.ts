@@ -29,7 +29,9 @@ export type ProfileAction= ConfigurationAction
   | Readonly<{kind:'step';command?:ArenaCommand;movement?:Readonly<{x:number;y:number}>}>
   | Readonly<{kind:'advance'}>
   | Readonly<{kind:'restart';seed:number}>
-  | Readonly<{kind:'retreat'}>;
+  | Readonly<{kind:'retreat'}>
+  | Readonly<{kind:'begin-extraction'}>
+  | Readonly<{kind:'cancel-extraction'}>;
 export type Receipt=Readonly<{kind:'kill'|'first-clear'|'death'|'retreat';id:string}>;
 /** Read-only same-step facts for future trusted economic policy; not a payout or claim API. */
 export type SettlementFact=Readonly<{receiptId:string;kind:'kill'|'first-clear';runNumber:number;runSeed:number;floor:number;preLevel:number;preCycle:number;preFrontier:number;enemyId?:string;sourceId?:string}>;
@@ -109,6 +111,7 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
   const {save,run}=validated(current,c,mode);
   check(expectedRevision===save.revision&&save.revision<Number.MAX_SAFE_INTEGER,'stale or exhausted revision');
   let profile=save.profile,survival=save.survival,ledger=save.ledger;
+  let extracted=false;
   const receipts:Receipt[]=[];const settlementFacts:SettlementFact[]=[];
   const before=run.snapshot();
   const context={runNumber:before.runNumber,runSeed:before.runSeed,floor:before.floor,preLevel:profile.level,preCycle:survival.cycle,preFrontier:survival.frontier};
@@ -118,12 +121,14 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
       profile=configureProfile(profile,action,c);break;
     }
     case 'start': run.startFloor(buildFor(profile,c));break;
+    case 'begin-extraction':exact(action,'kind');run.beginExtraction();break;
+    case 'cancel-extraction':exact(action,'kind');run.cancelExtraction();break;
     case 'step':{
       const s=run.step(action.command,action.movement);
       const active=new Set(ledger.activeKillIds);
       for(const event of s.combat.events){
         if(event.kind!=='kill'||!event.targetId.startsWith('enemy:')||!(event.sourceId==='player'||event.sourceId.startsWith('minion:')))continue;
-        const k=killId(save.profileId,s.runNumber,s.floor,event.targetId);
+        const k=killId(save.profileId,before.runNumber,before.floor,event.targetId);
         check(!active.has(k),'duplicate kill event');active.add(k);receipts.push({kind:'kill',id:k});
         settlementFacts.push({...context,kind:'kill',receiptId:k,enemyId:event.targetId.slice('enemy:'.length),sourceId:event.sourceId});
       }
@@ -136,6 +141,7 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
         ledger={...ledger,firstClearIds:firstClears(save.profileId,profile.highestCleared)};
       }
       if(s.phase==='floor-cleared'||s.phase==='completed')survival=qualifySurvivalClear(survival,s.floor);
+      if(s.extractionOutcome==='completed'){extracted=true;receipts.push({kind:'retreat',id:save.profileId+'/'+before.runNumber+'/retreat'});}
       if(s.phase==='defeated'){
         check(profile.deathCount<Number.MAX_SAFE_INTEGER-1,'death counter exhausted');
         profile={...profile,deathCount:profile.deathCount+1};survival={cycle:profile.deathCount+1,frontier:0};
@@ -148,8 +154,8 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
     case 'retreat':run.retreat();receipts.push({kind:'retreat',id:save.profileId+'/'+before.runNumber+'/retreat'});break;
     default:throw new RangeError('Profile: unknown action');
   }
-  if(action.kind==='advance'||action.kind==='restart'||action.kind==='retreat'){
-    check(before.ownedKills===ledger.activeKillIds.length,'retirement count');
+  if(action.kind==='advance'||action.kind==='restart'||action.kind==='retreat'||extracted){
+    check(extracted?before.ownedKills<=ledger.activeKillIds.length:before.ownedKills===ledger.activeKillIds.length,'retirement count');
     const retiredKills=ledger.retiredKills+ledger.activeKillIds.length;check(safeInt(retiredKills,0,Number.MAX_SAFE_INTEGER),'kill count overflow');
     ledger={...ledger,retiredKills,activeKillIds:[]};
   }

@@ -5,7 +5,9 @@ import { canonical, object, parseCheckpoint, safeInt } from './checkpoint.ts';
 
 export const TOWER_FLOORS=20;
 export const TOWER_CONTENT_VERSION='tower-prototype-v4';
-export const TOWER_CHECKPOINT_VERSION=1;
+export const TOWER_CHECKPOINT_VERSION=2;
+export const EXTRACTION_TICKS=90; // prototype: 3 seconds at 30 fixed ticks/s; balance pending
+export type ExtractionOutcome='none'|'channeling'|'cancelled-input'|'cancelled-damage'|'cancelled-clear'|'cancelled-death'|'completed';
 // Nested arena JSON is at most 16M characters. JSON-string escaping can double it.
 export const MAX_TOWER_CHECKPOINT_CHARS=32_001_024;
 type Point=Readonly<{x:number;y:number}>;
@@ -47,11 +49,11 @@ export type TowerPhase='preparation'|'fighting'|'floor-cleared'|'defeated'|'comp
 /** In-memory run lifecycle and explicit checkpoint boundary; no storage or reward payout. */
 export class TowerRun{
   private seed:number;private runNumber=1;private floor=1;private highest=0;private phase:TowerPhase='preparation';
-  private arena:PackArena|null=null;private ownedKills=0;private readonly searchMode:ArenaSearchMode;
+  private arena:PackArena|null=null;private ownedKills=0;private extractionStartedTick:number|null=null;private readonly searchMode:ArenaSearchMode;
   constructor(runSeed:number,searchMode:ArenaSearchMode='grid'){
     seedCheck(runSeed);check(searchMode==='grid'||searchMode==='scan','search mode');this.seed=runSeed;this.searchMode=searchMode;
   }
-  private status(){return {runNumber:this.runNumber,runSeed:this.seed,floor:this.floor,highestCleared:this.highest,phase:this.phase,ownedKills:this.ownedKills};}
+  private status(){return {runNumber:this.runNumber,runSeed:this.seed,floor:this.floor,highestCleared:this.highest,phase:this.phase,ownedKills:this.ownedKills,extractionStartedTick:this.extractionStartedTick};}
   snapshot(){return {...this.status(),arena:this.arena?.snapshot()??null};}
   /** Explicit, completed-tick snapshot; storage and transaction ownership are external. */
   exportCheckpoint():string{
@@ -63,10 +65,12 @@ export class TowerRun{
   static restoreCheckpoint(text:string,build?:CompiledBuild,searchMode:ArenaSearchMode='grid'):TowerRun{
     const raw=parseCheckpoint(text,MAX_TOWER_CHECKPOINT_CHARS);
     check(canonical(Object.keys(raw).sort())===canonical(['arenaCheckpoint','contentVersion','kind','schemaVersion','state']),'checkpoint envelope shape');
-    check(raw.schemaVersion===TOWER_CHECKPOINT_VERSION&&raw.kind==='tower-run'&&raw.contentVersion===TOWER_CONTENT_VERSION,'checkpoint version');
+    check((raw.schemaVersion===1||raw.schemaVersion===TOWER_CHECKPOINT_VERSION)&&raw.kind==='tower-run'&&raw.contentVersion===TOWER_CONTENT_VERSION,'checkpoint version');
     check(object(raw.state),'checkpoint state');
     const state=raw.state;
-    check(canonical(Object.keys(state).sort())===canonical(['floor','highestCleared','ownedKills','phase','runNumber','runSeed']),'checkpoint state shape');
+    const legacy=raw.schemaVersion===1;
+    check(canonical(Object.keys(state).sort())===canonical(legacy?['floor','highestCleared','ownedKills','phase','runNumber','runSeed']:['extractionStartedTick','floor','highestCleared','ownedKills','phase','runNumber','runSeed']),'checkpoint state shape');
+    const extraction=legacy?null:state.extractionStartedTick;
     const {runSeed,runNumber,floor,highestCleared,phase,ownedKills}=state;
     check(safeInt(runSeed,0,0xffffffff)&&safeInt(runNumber,1,Number.MAX_SAFE_INTEGER)&&safeInt(floor,1,TOWER_FLOORS)&&safeInt(highestCleared,0,TOWER_FLOORS)&&safeInt(ownedKills,0,Number.MAX_SAFE_INTEGER),'checkpoint counters');
     check(phase==='preparation'||phase==='fighting'||phase==='floor-cleared'||phase==='defeated'||phase==='completed','checkpoint phase');
@@ -87,6 +91,10 @@ export class TowerRun{
       check(ownedKills<=progress.defeated,'checkpoint owned kills');
       candidate.arena=arena;
     }
+    if(extraction!==null){const tick=candidate.arena?.snapshot().tick;
+      check(phase==='fighting'&&tick!==undefined&&safeInt(extraction,Math.max(0,tick-EXTRACTION_TICKS+1),tick)&&runNumber<Number.MAX_SAFE_INTEGER,'checkpoint extraction');
+      candidate.extractionStartedTick=extraction;
+    }
     candidate.runNumber=runNumber;candidate.floor=floor;candidate.highest=highestCleared;
     candidate.phase=phase;candidate.ownedKills=ownedKills;
     return candidate;
@@ -97,15 +105,37 @@ export class TowerRun{
     const candidate=new PackArena(build,f.origin,[],f.combatSeed,this.searchMode,undefined,f.plan);
     this.arena=candidate;this.ownedKills=0;this.phase='fighting';return this.snapshot();
   }
+  beginExtraction(){
+    check(this.phase==='fighting'&&this.arena&&this.extractionStartedTick===null,'cannot begin extraction');
+    check(this.runNumber<Number.MAX_SAFE_INTEGER,'run counter');
+    this.extractionStartedTick=this.arena.snapshot().tick;return this.snapshot();
+  }
+  cancelExtraction(){
+    check(this.phase==='fighting'&&this.extractionStartedTick!==null,'no active extraction');
+    this.extractionStartedTick=null;return this.snapshot();
+  }
   step(command?:ArenaCommand,movement?:Point){
     check(this.phase==='fighting'&&this.arena,'not fighting');
+    const channel=this.extractionStartedTick;
+    const input=command!==undefined||(movement!==undefined&&(movement.x!==0||movement.y!==0));
     const combat=this.arena.step(command,movement);
     this.ownedKills+=combat.events.filter(e=>e.kind==='kill'&&e.targetId.startsWith('enemy:')&&(e.sourceId==='player'||e.sourceId.startsWith('minion:'))).length;
     if(combat.waveProgress?.phase==='defeated')this.phase='defeated';
     else if(combat.waveProgress?.phase==='cleared'){
       this.highest=Math.max(this.highest,this.floor);this.phase=this.floor===TOWER_FLOORS?'completed':'floor-cleared';
     }
-    return {...this.status(),combat};
+    let extractionOutcome:ExtractionOutcome='none';
+    if(channel!==null){
+      if(this.phase==='defeated')extractionOutcome='cancelled-death';
+      else if(this.phase==='floor-cleared'||this.phase==='completed')extractionOutcome='cancelled-clear';
+      else if(combat.events.some(e=>e.kind==='damage'&&e.targetId==='player'&&(e.amount??0)>0))extractionOutcome='cancelled-damage';
+      else if(input)extractionOutcome='cancelled-input';
+      else if(combat.tick-channel>=EXTRACTION_TICKS)extractionOutcome='completed';
+      else extractionOutcome='channeling';
+      if(extractionOutcome!=='channeling')this.extractionStartedTick=null;
+      if(extractionOutcome==='completed')this.resetAfterRetreat();
+    }
+    return {...this.status(),combat,extractionOutcome};
   }
   advance(){
     check(this.phase==='floor-cleared'&&this.floor<TOWER_FLOORS,'floor not cleared');
@@ -115,6 +145,11 @@ export class TowerRun{
   retreat(){
     check(this.phase==='preparation'||this.phase==='floor-cleared'||this.phase==='completed','retreat requires safe phase');
     check(this.runNumber<Number.MAX_SAFE_INTEGER,'run counter');
+    return this.resetAfterRetreat();
+  }
+  private resetAfterRetreat(){
+    check(this.runNumber<Number.MAX_SAFE_INTEGER,'run counter');
+    this.extractionStartedTick=null;
     this.seed=(this.seed^Math.imul(this.runNumber+1,0x9e3779b9))>>>0;
     this.runNumber++;this.floor=1;this.arena=null;this.ownedKills=0;this.phase='preparation';return this.snapshot();
   }

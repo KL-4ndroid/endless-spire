@@ -87,3 +87,6 @@ Stage interruptible combat extraction and tower checkpoint v2 compatibility, 12 
 
 ## 2026-12-01 — LOG-0048 (candidate tests only)
 Record failed extraction candidate regression (319/320 core, guard not run); correct fixture and add final-tick kill acknowledgement coverage. Runtime unchanged.
+
+## 2026-12-01 — LOG-0049
+Core: interruptible combat extraction, provisional 90 ticks, damage/input cancellation, death/clear priority, atomic retreat with final-tick kill retirement and tower v2 compatibility; 13 new tests, full331/331. Replay, economy and durable storage pending.

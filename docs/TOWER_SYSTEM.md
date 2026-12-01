@@ -47,3 +47,6 @@ TowerRun.exportCheckpoint() and static restoreCheckpoint(text, trustedBuild?, se
 
 ## LOG-0047 — candidate extraction state
 Tower checkpoint v2 includes nullable extractionStartedTick; v1 restore null. Begin/cancel commands only in fighting, 90 ticks provisional, death/clear/damage/input precedence before completion. Terminal success returns new preparation at 1F; no instant combat retreat. Pending CI.
+
+## LOG-0049 — combat extraction implemented
+Tower v2 checkpoint with nullable extractionStartedTick and v1 compatibility; explicit begin/cancel, 90 fixed ticks provisional; death/clear/damage/input precede completion. New run at 1F on successful exit, no instant combat escape. Full331/331; actual 90-tick lethal case and synthetic valid channel boundary with real clear/final projectile kill case verified. Replay and explicit future schema evolution next.
