@@ -1,7 +1,7 @@
 import { canonical, object, parseCheckpoint, safeInt } from './checkpoint.ts';
 import { exportProfile, restoreProfile, prepareProfileTransaction, profileTowerSnapshot, MAX_PROFILE_CHARS, type ProfileSave, type ProfileAction, type ProfileContent, type Receipt } from './profile.ts';
 
-import { generateTowerFloor, TOWER_FLOORS } from './tower.ts';
+import { generateTowerFloor, TOWER_FLOORS, MAX_REPLAY_SERIAL, encounterSeed } from './tower.ts';
 import { parseConfigurationAction } from './profile-config.ts';
 
 export const JOURNAL_SCHEMA_VERSION=2;
@@ -23,6 +23,7 @@ function actionText(action:unknown):string{
   check(object(action),'action');
   switch(action.kind){
     case 'start':case 'advance':case 'retreat':case 'begin-extraction':case 'cancel-extraction':fields(action,'kind');break;
+    case 'backtrack':fields(action,'floor,kind');check(safeInt(action.floor,1,TOWER_FLOORS),'backtrack floor');break;
     case 'restart':fields(action,'kind,seed');check(safeInt(action.seed,0,0xffffffff),'seed');break;
     case 'step':{
       check(Object.keys(action).every(k=>['kind','command','movement'].includes(k)),'step fields');
@@ -45,14 +46,15 @@ function decode(text:string,c:ProfileContent):Journal{
   check(typeof last.action==='string'&&last.action.length<=4096&&actionText(JSON.parse(last.action))===last.action,'ack action');
   check(Array.isArray(last.receipts)&&last.receipts.length<=152,'ack receipts');
   const action=JSON.parse(last.action) as ProfileAction;
-  check(j.schemaVersion!==1||!['retreat','begin-extraction','cancel-extraction'].includes(action.kind),'legacy retreat');
+  check(j.schemaVersion!==1||!['retreat','begin-extraction','cancel-extraction','backtrack'].includes(action.kind),'legacy retreat');
   check(action.kind==='step'||(action.kind==='retreat'?last.receipts.length===1:last.receipts.length===0),'non-step receipts');
   const seen=new Set<string>();const active=new Set(save.ledger.activeKillIds);
   const tower=profileTowerSnapshot(save,c);
   const extracted=action.kind==='step'&&tower.phase==='preparation'&&tower.floor===1&&tower.runNumber>1;
   const oldPrefix=save.profileId+'/'+(tower.runNumber-1)+'/';
-  let retiredFloor:number|null=null,retiredCount=0;
+  let retiredFloor:number|null=null,retiredSerial:number|null=null,retiredCount=0;
   if(action.kind==='step')check(tower.phase!=='preparation'||extracted,'step acknowledgement phase');
+  if(action.kind==='backtrack')check(tower.phase==='preparation'&&tower.replay&&tower.floor===action.floor,'backtrack acknowledgement');
   if(action.kind==='begin-extraction')check(tower.phase==='fighting'&&tower.extractionStartedTick===tower.arena?.tick,'begin acknowledgement');
   if(action.kind==='cancel-extraction')check(tower.phase==='fighting'&&tower.extractionStartedTick===null,'cancel acknowledgement');
   for(const r of last.receipts){
@@ -63,13 +65,15 @@ function decode(text:string,c:ProfileContent):Journal{
         // retired, so validate the old run/floor/generated enemy scope, not historical reachability.
         check(r.id.startsWith(oldPrefix),'retired kill run');
         const parts=r.id.slice(oldPrefix.length).split('/');
-        const floor=Number(parts[0]);check(parts.length===3&&String(floor)===parts[0]&&safeInt(floor,1,Math.min(TOWER_FLOORS,save.profile.highestCleared+1))&&parts[1]==='kill','retired kill floor');
-        check(retiredFloor===null||retiredFloor===floor,'retired kill mixed floors');retiredFloor=floor;retiredCount++;
+        const floor=Number(parts[0]),isReplay=parts.length===4,serial=isReplay?Number(parts[1]?.slice(7)):0;
+        check((parts.length===3||isReplay)&&String(floor)===parts[0]&&safeInt(floor,1,Math.min(TOWER_FLOORS,save.profile.highestCleared+(isReplay?0:1)))&&parts[isReplay?2:1]==='kill','retired kill floor');
+        check(!isReplay||(safeInt(serial,1,MAX_REPLAY_SERIAL)&&parts[1]==='replay-'+serial),'retired replay serial');
+        check((retiredFloor===null||retiredFloor===floor)&&(retiredSerial===null||retiredSerial===serial),'retired kill mixed encounters');retiredFloor=floor;retiredSerial=serial;retiredCount++;
         const oldSeed=(tower.runSeed^Math.imul(tower.runNumber,0x9e3779b9))>>>0;
-        check(generateTowerFloor(oldSeed,floor).plan.waves.some(w=>w.enemies.some(e=>'enemy:'+e.id===parts[2])),'retired kill enemy');
+        check(generateTowerFloor(encounterSeed(oldSeed,serial),floor).plan.waves.some(w=>w.enemies.some(e=>'enemy:'+e.id===parts[isReplay?3:2])),'retired kill enemy');
       }else check(active.has(r.id),'kill receipt scope');
     }
-    else if(r.kind==='first-clear')check((tower.phase==='floor-cleared'||tower.phase==='completed')&&r.id===save.profileId+'/first-clear/'+tower.floor&&save.ledger.firstClearIds.includes(r.id),'clear receipt scope');
+    else if(r.kind==='first-clear')check(!tower.replay&&(tower.phase==='floor-cleared'||tower.phase==='completed')&&r.id===save.profileId+'/first-clear/'+tower.floor&&save.ledger.firstClearIds.includes(r.id),'clear receipt scope');
     else if(r.kind==='death')check(tower.phase==='defeated'&&r.id===save.profileId+'/'+tower.runNumber+'/death','death receipt scope');
     else if(r.kind==='retreat')check((action.kind==='retreat'||extracted)&&tower.phase==='preparation'&&tower.floor===1&&tower.runNumber>1&&r.id===save.profileId+'/'+(tower.runNumber-1)+'/retreat','retreat receipt scope');
     else throw new RangeError('Profile transaction: unknown receipt');

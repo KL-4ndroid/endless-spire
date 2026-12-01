@@ -1,6 +1,6 @@
 import { canonical, object, parseCheckpoint, safeInt, version } from './checkpoint.ts';
 import { compileBuild, type BuildInput } from './build.ts';
-import { TowerRun, TOWER_FLOORS } from './tower.ts';
+import { TowerRun, TOWER_FLOORS, encounterSeed } from './tower.ts';
 import type { ArenaCommand, ArenaSearchMode } from './arena.ts';
 import type { TalentState } from './talents.ts';
 import type { EquipmentState } from './equipment.ts';
@@ -31,10 +31,11 @@ export type ProfileAction= ConfigurationAction
   | Readonly<{kind:'restart';seed:number}>
   | Readonly<{kind:'retreat'}>
   | Readonly<{kind:'begin-extraction'}>
-  | Readonly<{kind:'cancel-extraction'}>;
+  | Readonly<{kind:'cancel-extraction'}>
+  | Readonly<{kind:'backtrack';floor:number}>;
 export type Receipt=Readonly<{kind:'kill'|'first-clear'|'death'|'retreat';id:string}>;
 /** Read-only same-step facts for future trusted economic policy; not a payout or claim API. */
-export type SettlementFact=Readonly<{receiptId:string;kind:'kill'|'first-clear';runNumber:number;runSeed:number;floor:number;preLevel:number;preCycle:number;preFrontier:number;enemyId?:string;sourceId?:string}>;
+export type SettlementFact=Readonly<{receiptId:string;kind:'kill'|'first-clear';runNumber:number;runSeed:number;floor:number;replay:boolean;encounterSerial:number;encounterSeed:number;preLevel:number;preCycle:number;preFrontier:number;enemyId?:string;sourceId?:string}>;
 export type ProfileCandidate=Readonly<{save:ProfileSave;receipts:readonly Receipt[];settlementFacts:readonly SettlementFact[]}>;
 type StarterAssets=Pick<PermanentProfile,'equipment'|'gems'|'resources'>;
 function check(ok:unknown,message:string):asserts ok{if(!ok)throw new RangeError('Profile: '+message);}
@@ -43,7 +44,7 @@ function exact(v:unknown,keys:string):asserts v is Record<string,unknown>{
 }
 function id(v:unknown):v is string{return typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v);}
 function detach<T>(value:T):T{return JSON.parse(canonical(value)) as T;}
-function killId(profileId:string,runNumber:number,floor:number,target:string){return profileId+'/'+runNumber+'/'+floor+'/kill/'+target;}
+function killId(profileId:string,runNumber:number,floor:number,target:string,serial=0){return profileId+'/'+runNumber+'/'+floor+(serial?'/replay-'+serial:'')+'/kill/'+target;}
 function firstClearId(profileId:string,floor:number){return profileId+'/first-clear/'+floor;}
 function firstClears(profileId:string,highest:number){return Array.from({length:highest},(_,i)=>firstClearId(profileId,i+1));}
 function buildFor(p:PermanentProfile,c:ProfileContent){
@@ -75,13 +76,14 @@ function validated(raw:unknown,c:ProfileContent,mode:ArenaSearchMode){
   const run=TowerRun.restoreCheckpoint(raw.run,towerRaw.state.phase==='preparation'?undefined:buildFor(p,c),mode);
   const s=run.snapshot();
   check(s.highestCleared===p.highestCleared&&p.deathCount<=s.runNumber-(s.phase==='defeated'?0:1)&&(s.phase!=='defeated'||p.deathCount>=1),'profile/run record mismatch');
-  const reached=s.phase==='defeated'?0:(s.phase==='floor-cleared'||s.phase==='completed'?s.floor:s.floor-1);
+  const reached=s.phase==='defeated'?0:s.ascentCleared;
+  check(!legacy||s.replaySerial===0,'legacy replay unsupported');
   const frontier=legacy?reached:raw.survival.frontier;
   check(s.phase==='defeated'?frontier===0:frontier>=reached&&frontier<=p.highestCleared&&(s.runNumber!==1||frontier===reached),'survival frontier mismatch');
   exact(raw.ledger,'activeKillIds,firstClearIds,retiredKills');
   const led=raw.ledger;
   check(Array.isArray(led.activeKillIds)&&led.activeKillIds.length===s.ownedKills&&new Set(led.activeKillIds).size===led.activeKillIds.length,'active kill count');
-  const allowed=new Set((s.arena?.enemies??[]).filter(e=>e.life===0).map(e=>killId(raw.profileId as string,s.runNumber,s.floor,'enemy:'+e.id)));
+  const allowed=new Set((s.arena?.enemies??[]).filter(e=>e.life===0).map(e=>killId(raw.profileId as string,s.runNumber,s.floor,'enemy:'+e.id,s.replay?s.replaySerial:0)));
   check(led.activeKillIds.every(k=>typeof k==='string'&&allowed.has(k)),'kill receipt identity');
   check(safeInt(led.retiredKills,0,Number.MAX_SAFE_INTEGER-s.ownedKills),'retired kills');
   check(Array.isArray(led.firstClearIds)&&canonical(led.firstClearIds)===canonical(firstClears(raw.profileId,p.highestCleared)),'first clear receipts');
@@ -114,7 +116,7 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
   let extracted=false;
   const receipts:Receipt[]=[];const settlementFacts:SettlementFact[]=[];
   const before=run.snapshot();
-  const context={runNumber:before.runNumber,runSeed:before.runSeed,floor:before.floor,preLevel:profile.level,preCycle:survival.cycle,preFrontier:survival.frontier};
+  const context={runNumber:before.runNumber,runSeed:before.runSeed,floor:before.floor,replay:before.replay,encounterSerial:before.replay?before.replaySerial:0,encounterSeed:encounterSeed(before.runSeed,before.replay?before.replaySerial:0),preLevel:profile.level,preCycle:survival.cycle,preFrontier:survival.frontier};
   switch(action.kind){
     case 'talent-change':case 'talent-reset':case 'equip':case 'unequip':case 'socket':{
       check(before.phase==='preparation','configuration requires preparation');
@@ -128,7 +130,7 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
       const active=new Set(ledger.activeKillIds);
       for(const event of s.combat.events){
         if(event.kind!=='kill'||!event.targetId.startsWith('enemy:')||!(event.sourceId==='player'||event.sourceId.startsWith('minion:')))continue;
-        const k=killId(save.profileId,before.runNumber,before.floor,event.targetId);
+        const k=killId(save.profileId,before.runNumber,before.floor,event.targetId,context.encounterSerial);
         check(!active.has(k),'duplicate kill event');active.add(k);receipts.push({kind:'kill',id:k});
         settlementFacts.push({...context,kind:'kill',receiptId:k,enemyId:event.targetId.slice('enemy:'.length),sourceId:event.sourceId});
       }
@@ -140,7 +142,7 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
         profile={...profile,highestCleared:s.highestCleared};
         ledger={...ledger,firstClearIds:firstClears(save.profileId,profile.highestCleared)};
       }
-      if(s.phase==='floor-cleared'||s.phase==='completed')survival=qualifySurvivalClear(survival,s.floor);
+      if(!before.replay&&(s.phase==='floor-cleared'||s.phase==='completed'))survival=qualifySurvivalClear(survival,s.floor);
       if(s.extractionOutcome==='completed'){extracted=true;receipts.push({kind:'retreat',id:save.profileId+'/'+before.runNumber+'/retreat'});}
       if(s.phase==='defeated'){
         check(profile.deathCount<Number.MAX_SAFE_INTEGER-1,'death counter exhausted');
@@ -150,11 +152,12 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
       break;
     }
     case 'advance':run.advance();break;
+    case 'backtrack':exact(action,'floor,kind');run.backtrack(action.floor);break;
     case 'restart':run.restart(action.seed);break;
     case 'retreat':run.retreat();receipts.push({kind:'retreat',id:save.profileId+'/'+before.runNumber+'/retreat'});break;
     default:throw new RangeError('Profile: unknown action');
   }
-  if(action.kind==='advance'||action.kind==='restart'||action.kind==='retreat'||extracted){
+  if(action.kind==='advance'||action.kind==='restart'||action.kind==='retreat'||action.kind==='backtrack'||extracted){
     check(extracted?before.ownedKills<=ledger.activeKillIds.length:before.ownedKills===ledger.activeKillIds.length,'retirement count');
     const retiredKills=ledger.retiredKills+ledger.activeKillIds.length;check(safeInt(retiredKills,0,Number.MAX_SAFE_INTEGER),'kill count overflow');
     ledger={...ledger,retiredKills,activeKillIds:[]};

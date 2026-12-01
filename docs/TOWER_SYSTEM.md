@@ -53,3 +53,6 @@ Tower v2 checkpoint with nullable extractionStartedTick and v1 compatibility; ex
 
 ## LOG-0050 — candidate replay lifecycle
 Current ascent frontier distinct from permanent record; safe backtrack at/below cursor and within cleared frontier. Replay serial monotonic until run reset; new deterministic seed, sequential return through cleared floors. v3 checkpoint with legacy v1/v2 migration. Pending full CI.
+
+## LOG-0051 — replay lifecycle implemented
+Tower v3 replay fields, only cleared floors at/below current cursor from safe phase, independent deterministic encounter identity, sequential return. v1/v2 restore and original encounter streams preserved. Full343/343. Cross-lifecycle acceptance remains.

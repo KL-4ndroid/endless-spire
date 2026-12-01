@@ -93,3 +93,6 @@ Core: interruptible combat extraction, provisional 90 ticks, damage/input cancel
 
 ## 2026-12-01 — LOG-0050 (candidate only)
 Stage tower replay lifecycle, encounter identity and v3 migration with 12 tests; official331/331 confirmed. Runtime unchanged pending CI.
+
+## 2026-12-01 — LOG-0051
+Core: tower replay, current-ascent frontier, deterministic encounter identities, sequential return, replay-aware receipts and tower v3 compatibility. Twelve new tests, full343/343. Integrated lifecycle acceptance, actual economic payout and durable storage pending.

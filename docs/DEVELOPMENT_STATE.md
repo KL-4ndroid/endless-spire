@@ -109,3 +109,6 @@ P04-03 DOING. Corrected candidate Actions 46633890230: 321 core +10 guard=331/33
 
 ## LOG-0050 — replay candidate pending
 Official793e5e1 331/331 confirmed. Staged current-ascent frontier, replay cursor/serial, fresh deterministic encounter seed/IDs, sequential return, replay-aware ledger and tower v3 migration, 12 new tests. Pending isolated CI; P04-03 DOING.
+
+## LOG-0051 — tower replay integrated
+P04-03 DOING. Actions 46635459518: 333 core +10 guard=343/343, strict typecheck, exact five tested blobs integrated. Current ascent frontier, deterministic replay serial/seed/kill identities, sequential return, death/retreat/extraction and v1/v2 tower migration verified. No economy payouts or durable storage. Next cross-lifecycle acceptance, including replay final-tick kill acknowledgement.

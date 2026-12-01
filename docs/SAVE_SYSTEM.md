@@ -51,3 +51,6 @@ Tower v2 nullable extractionStartedTick with v1 null conversion; validated phase
 
 ## LOG-0050 — candidate tower v3
 Tower v3 adds ascentCleared/replay/replaySerial, restores v1/v2 as nonreplay with inferred ascent, preserves old encounter identity and v2 channel. Outer profile/journal v2 unchanged; replay kill IDs add /replay-N/, settlement facts include serial/seed/replay, CAS backtrack and final-tick replay kill validation. No actual reward grants or durable storage yet.
+
+## LOG-0051 — tower v3 replay implemented
+Current-ascent frontier/replay cursor/serial, deterministic replay seed, legacy normal identities and v1/v2 conversion. Profile/journal v2 shape unchanged, replay kill IDs and settlement facts include encounter scope. Full343/343; actual durability/migration backup and economic payout remain P05. Add cross-test for final replay tick kill acknowledgement before lifecycle acceptance.

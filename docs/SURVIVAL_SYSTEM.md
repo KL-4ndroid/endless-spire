@@ -36,3 +36,6 @@ First candidate run failed the exact-completion death test because its distant-p
 
 ## LOG-0050 — backtracking candidate
 Only safe-phase previously cleared floors in current ascent at/below cursor; no same-floor reselect during preparation, no forward jump. Each replay encounter gets a monotonic serial and deterministic fresh seed, ordinary original encounter stream unchanged. Replay never increments ascent/streak/best or first-clear receipts. Advance sequentially through replay path to frontier+1. Death/reset/retreat clear ascent and serial, preserve appropriate permanent records and streak. Pending CI; scaled XP/loot remains P05.
+
+## LOG-0051 — backtracking implemented
+Safe-phase current-ascent replay, distinct encounter serial/seed, sequential return and no forward skips, no repeated momentum/first-clear receipts; real 3F→1F→2F→3F→4F and 60 unique same-floor kill IDs verified. Death/retreat/extraction, reload and CAS tests passed, full343/343. Cross-lifecycle acceptance next; scaled economy/mastery and durable storage remain.

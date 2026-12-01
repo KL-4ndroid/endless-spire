@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：49（LOG-0050）  
-目前里程碑：V0.4 第七批第二階段戰鬥撤離核心完成；331/331 完整回歸；回溯及原gate待完成。  
+計畫修訂：50（LOG-0051）  
+目前里程碑：V0.4 第七批第三階段高塔回溯核心完成；343/343 完整回歸；整體生命週期及原gate待驗收。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-03 第三階段回溯候選隔離CI預期343項；驗證實際回溯、逐層返回、ID/seed及舊存檔、死亡/撤離/CAS；通過後整合，再做整體生命週期驗收。
+下一個任務：P04-03 第四階段整體生命週期驗收：突破、重爬、回溯、撤離末tick擊殺、死亡/重開、舊存檔及CAS交叉驗證；343基準＋新增完整回歸。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -40,7 +40,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-02 | DOING | 父任務：高塔 checkpoint 與永久 Profile/交易；a+b 均完成且符合原 gate 才 DONE | P04-02a/b |
 | P04-02a | DONE | V0.4 第五批：塔級 checkpoint schema1，五 phase、可信 Build/seed/arena/樓層/最高/擊殺還原；9 新測試，274/274；回溯/撤離及永久儲存仍後續。 | P04-01 core |
 | P04-02b | DONE | V0.4 第六批純核心基礎：四區塊、可信 Build、真實 receipts、CAS/ack/retry、重爬去重、安全配置與守恆、同tick結算事實；306/306；正式XP/loot、耐久儲存、即時效能仍P05及原gate。 | P04-02a |
-| P04-03 | DOING | V0.4 第七批：生存週期/階級、安全撤退、profile/journal v2遷移、90tick可中斷戰鬥撤離及tower v2相容已實作，331/331；回溯與逐層返回待開發。 | P04-02b |
+| P04-03 | DOING | V0.4 第七批：生存意志、安全撤退、戰鬥撤離、當前ascent回溯/逐層返回、獨立encounter及tower v3相容已實作，343/343；整體生命週期交叉驗收待完成。 | P04-02b |
 | P05-01 | TODO | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | TODO | V0.5 第一批：擊殺經驗、角色升級、一級一天賦點、適度基礎屬性、等級差及生存收益；安全重配。 | P04-03 |
 | P05-01b | TODO | V0.5 第二批：種子掉落、稀有度/詞綴/物品等級/特殊資格分離、技能石/資源/首次突破獎勵；生存增益與樓層上限。 | P05-01a |
@@ -141,3 +141,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 48 / LOG-0049：修正後 Actions 46633890230 完整成功，321 core+10 guard=331/331，19 TS strict typecheck；13新增測試、五個exact tested blobs整合。保留首次失敗記錄LOG-0048；真正90tick死亡優先與final tick擊殺退休/ack已驗證。P04-03 DOING，下一步回溯，經濟/實機/持久化gate保留。
 
 - rev 49 / LOG-0050：正式793e5e1 CI 331/331確認；回溯候選ascentCleared/replay/replaySerial、獨立seed與kill IDs、逐層返回、tower v3相容v1/v2；12新測試待CI，候選runtime未整合，P04-03 DOING。
+
+- rev 50 / LOG-0051：Actions 46635459518 完整成功，333 core+10 guard=343/343，19 TS strict typecheck；五個 exact tested blobs 整合。回溯、逐層返回、獨立encounter、死亡/撤離及v1/v2相容已驗證。P04-03 DOING，下一步整體生命週期與final-tick replay kill ack交叉驗收；未提前進入V0.5。

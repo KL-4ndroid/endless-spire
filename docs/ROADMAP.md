@@ -77,3 +77,5 @@ LOG-0044: P04-02b pure-core foundation DONE (safe configuration/conservation and
 LOG-0046: P04-03 stage 1 survival momentum and safe retreat integrated, v1-to-v2 profile/journal migration, 12 new tests and full318/318. Next interruptible extraction then replay; actual economic effects, mastery, storage, balance/device gates remain.
 
 LOG-0049: P04-03 stage 2 interruptible extraction integrated, 13 new tests, full331/331 after documented fixture correction. Next current-ascent replay/frontier/encounter identity and no-skip validation. Economic payouts, durable storage, balance and device gates remain.
+
+LOG-0051: P04-03 stage 3 current-ascent replay and no-skip return integrated, 12 new tests, full343/343. Next lifecycle cross-acceptance before V0.5; original gates remain.
