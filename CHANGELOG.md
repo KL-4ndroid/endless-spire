@@ -41,3 +41,6 @@
 - Added ranged and dash enemy behaviors with fixed telegraphs, actual dash movement, locked-target dodge/cooldown and interruption, tower-v2 behavior composition, arena checkpoint v2 with narrow compatible melee-only v1 migration. Eight new tests, full248/248 and all15 TS typecheck. Static mixed benchmark rerun, no special-AI timing/device FPS claim or complete boss phases.
 - Added guardian and abyss boss rotations, half-life variants, breakable guardian shield, multi-target telegraphed attacks and boss checkpoint schema3. Nine new tests, full257/257 and all15 TS typecheck. Tower-v3; no complete balance, elite abilities, durable tower/profile or device FPS claim.
 - Added ward and raider elite kits, safe wave warning/reposition/admission, tower-v4 and conditional arena schema4. Eight new tests; full265/265 and all15 TS typecheck. Static mixed benchmark rerun; no dynamic timing, device FPS, complete balance or durable profile claim.
+
+## 2026-12-01 — LOG-0032 (design only)
+Owner approved survival streak rewards, voluntary retreat, optional backtracking and permanent mastery. Added implementation and acceptance requirements; no runtime changes or new test results.

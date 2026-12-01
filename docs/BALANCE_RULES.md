@@ -177,3 +177,6 @@ Unchanged --mixed, 100 warmup +600 measured ticks per mode, static high-life tar
 |500|scan|0.664|1.061|1.203|1.537|16330|14647|706|92|
 |500|grid|0.615|1.095|1.179|1.750|16330|14647|706|92|
 Counts identical; grid p95 slower at all three sizes in this single run; 100 scan max14.680ms unresolved spike. Safety warnings add 9 ticks to eligible admission, repeated approach may extend; verify mastered first10 pacing later with representative builds. No dynamic timing, actual FPS, save latency, max-stack, 1000-projectile or soak evidence.
+
+## Survival economy (LOG-0032, planned)
+Use bounded economic streak bonuses, level-difference repeat rewards and one-time permanent mastery. Tune against actual XP/loot per minute across build strengths, frontier pushing and repeated low-floor farming; no required farming or intentional death. All numeric proposals in SURVIVAL_SYSTEM.md provisional.

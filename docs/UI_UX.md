@@ -9,3 +9,6 @@ Prioritize responsive controls, hit confirmation, selective hit-stop/shake (pres
 
 ## LOG-0017 — adaptive cosmetic quality
 Maintain responsive input and clear danger telegraphs during dense fights. Use interpolation from fixed core ticks; object pools, batched sprites, texture atlases and capped cosmetic particles/text/audio voices. Quality settings may reduce cosmetic work only, not core hits, loot, enemy count or simulated time. Measure real-device p95/p99 frame times, long frames and input latency; preserve readability. Renderer implementation and real device testing remain pending.
+
+## Survival UI (LOG-0032, planned)
+Show death-free streak, current tier and next milestone, permanent mastery, safe retreat/extraction status and eligible cleared-floor replay choices. Clearly distinguish temporary and permanent rewards; explain death resets only temporary streak/current run, not committed permanent progress.

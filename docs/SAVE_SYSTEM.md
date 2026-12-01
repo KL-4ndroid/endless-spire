@@ -6,3 +6,6 @@ Death transaction retains all committed profile progress, resets run to 1F-ready
 
 ## Encounter checkpoint implementation (LOG-0008)
 Core CombatWorld now supports JSON export/restore at committed tick boundaries, schemaVersion 1 and exact encounter/content-version matching against caller-supplied trusted original definitions. Includes resource values, deterministic RNG, event IDs, cooldowns, ailments/ancestry, freeze recovery and scheduler state. Restoration returns a new world or rejects, never overwrites a live world. Maximum serialized text 2,000,000 characters and tick 1,000,000,000. This is an encounter-level format, not the future full profile envelope. No IndexedDB transaction, backup/import UI, profile migrations, tower or reward ledger implemented. No cryptographic authenticity or anti-cheat guarantee. Future storage adapter must preserve original definitions/content version and protect older saves with migration or explicit compatibility error, never silently reset.
+
+## LOG-0032 — survival persistence (approved, pending)
+See [SURVIVAL_SYSTEM](SURVIVAL_SYSTEM.md): versioned death statistics/mastery IDs, streak frontier, replay cursor, encounter identity and extraction state, atomically committed with reward ledger; migration and recovery must preserve prior permanent progress.

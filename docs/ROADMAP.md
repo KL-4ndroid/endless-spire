@@ -61,3 +61,5 @@ LOG-0029: actual ranged delayed circle and dash segment/position attacks with lo
 LOG-0030: two actual boss kits, multi-move rotations/half-life variants, breakable guardian shield, multi-target warned area attacks, schema3 boss restore. Nine new tests, full257/257 passed. Next elite abilities, safe spawn/telegraph and tower/profile checkpoint/rewards; P03-01/P04-01/02 remain DOING, all original gates retained.
 
 LOG-0031: two elite kits and opt-in safe wave warning/admission, tower-v4, conditional checkpoint schema4 implemented; eight new tests, full265/265 passed. Next tower-level checkpoint and permanent profile/reward ledger; P03-01/P04-01/02 remain DOING pending original balance, collision, device and persistence gates.
+
+LOG-0032: V0.4 gains P04-03 safe retreat/backtracking/streak state; V0.5 integrates economic rewards/mastery and atomic persistence. V0.6 simulation and V0.7 UI add corresponding gates. All four systems approved; implementation pending. See SURVIVAL_SYSTEM.md.

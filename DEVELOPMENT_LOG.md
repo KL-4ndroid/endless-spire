@@ -295,3 +295,9 @@
 - 四個已測blob：arena.ts d4990285f136fd6893122e82db9bc7271f647c24、tower.ts 468435a3b6ca95a14d874857eaabeb9858e923c2、arena.test.mjs 96e8ea2946f23e30f4e839499dd0ca2463c01efb、tower.test.mjs e146b08cce43748c5df610fd718c4ad9aca04402；未發布候選 dc5a3d988e83d0031f83ee6856fc5d5796483942 四檔核對一致。
 - unchanged --mixed 100預熱+600量測：100/300/500 scan/grid p95 ms .686/.697、.796/1.053、1.061/1.095；500 grid p99 1.179/max1.750，16330 impacts/14647 DOT/706 minion hits/92 bursts兩模式相同。三組grid p95略或明顯較慢；100 scan max14.680ms原因未確認。詳BALANCE_RULES。單次靜態無畫面不含精英/安全波次計時、存檔延遲、最高疊層、實機FPS/1000投射物/soak。
 - 下一步 tower versioned checkpoint（準備/戰鬥/清場/死亡/完成及highest/當層Build）、永久profile與擊殺獎勵原子去重，逐步進入P05-01。維持P04-01原平衡與低層節奏/實機驗收，P03-01碰撞/AI、內容數量、持久化、CI與環境gate皆保留。每批265基準加新增完整回歸，不合併main，未重試npm registry。
+
+## 2026-12-01｜V0.4 / LOG-0032｜使用者確認生存與無死亡養成
+- 分支 feature/v0.1-core；PR #2；基底 9ed2d131ed14ac50f0d88fb59f2d6866ec7563a5。使用者確認四系統納入：生存意志、主動撤退、高塔回溯刷怪、永久生存精通。新增 P04-03 TODO，P04-02仍 DOING，P05-01/02、P06-01、P07-01追加驗收。新增 docs/SURVIVAL_SYSTEM.md，相關規格與計畫/狀態同步。
+- 設計細化：死亡仍回1F並只重置連續增益、不扣已提交永久成長；撤退保留streak，安全階段可立即撤，戰鬥中須可中斷安全撤離；同一streak不可重複累加已計數樓層。回溯僅已清的本次攀塔樓層，重刷後逐層前進，不跳層；重刷正常可獲縮放收益，里程碑一次性。累計死亡只作統計，永久精通可在後續無死亡挑戰取得。數值、撤離時間、等級差區間及獎勵上限為待驗證提案。
+- 本批純規格，沒有改程式、測試、存檔或內容版本。當前容器無原始完整checkout；未執行 npm run typecheck、npm run test、npm run test:push-docs；LOG-0031 265/265為上次基準，非本批重跑。不合併main，不宣稱功能可用。
+- 下一步仍為P04-02 versioned tower checkpoint/profile/reward ledger；預留streak、重刷encounter ID及精通欄位，之後P04-03狀態機，再P05-01收益/精通。所有原測試、平衡、實機與存檔gate保留。

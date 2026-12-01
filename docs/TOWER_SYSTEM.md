@@ -31,3 +31,6 @@ Floor density, wave capacity, IDs, seed draw order and normal stat profiles reta
 
 ## LOG-0031 — tower-prototype-v4 elites and spawn warnings
 5F ward elite receives initial breakable shield round(life*.25), mark/pulse; 15F raider dash/pulse. No elite half-life variants or freeze immunity. All20 floors opt into minDistance48 plus enemy radius, warning9 ticks (0.3s); existing batch timing/caps/counts/seed composition unchanged. See COMBAT_RULES for rewarning and actual admission. No instant spawn after last kill, but next warning starts next eligible tick. Safe distance from moving player rechecked; repeated approach can defer. Floor content version v4; no silent loading against earlier definitions. Render warning, collision, balance and tower-level durable restore pending.
+
+## LOG-0032 — owner-approved survival loop
+See [SURVIVAL_SYSTEM](SURVIVAL_SYSTEM.md). Add death-free frontier streak, voluntary safe retreat to 1F and backtracking only within already-cleared floors of the current ascent. No floor skipping, no repeated streak accrual or duplicate milestone rewards. Death still returns to 1F; implementation pending.
