@@ -440,3 +440,8 @@
 - 在權威step同候選內從既有kill/first-clear facts及pre-tick profile/survival評估，僅kill支付XP，first-clear未支付，death/retreat保留已得成長；同CAS包含新profile與checkpoint/ledger，ack重試取回已提交save而非重新grant。無額外外部領獎指令或新掉寶。仍同步memory reference，不代表耐久儲存或即時FPS。
 - 舊v1/v2於可信啟用內容下純轉換v3；不補發歷史擊殺XP，保留合法growth/assets/revision/ledger/ack；既有active/terminal使用legacy未成長base模式直到下一戰，原checkpoint identity不變。舊無啟用路徑仍v2。任意舊XP超出新current-level範圍則明確拒絕、原bytes保留，不擅自推測歷史XP語義或截斷；需另行無損遷移策略，真正備份/持久化P05-02。 
 - 10新測試：v3/相容路徑、實際1F 200XP、mid-fight升級及direct snapshot、下一場stats/點數、CAS故障及ack、死亡保留、回溯/撤退、新舊active遷移/ack、非法版本/凍結/舊XP拒絕。強fixture非平衡。預期358 core+10 guard=368，20 TS；候選未跑，通過核對blob才整合。後續生存tier實際支付、撤離末tick支付、cap/遷移與效能邊界補強；P05-01a DOING、P05-01b TODO，main不變。
+
+## 2026-12-01｜V0.5 / LOG-0057｜實際XP交易第二階段整合
+- 基底 b2638df5b5e61efd1a6241a1d4b7778fd13c3eb9，feature/v0.1-core、PR #2；正式XP政策整合0cbea3c Actions 46647816302/job 142643637813 completed success，348 core+10 guard=358/358。候選 Actions 46648469786/job 142645918118 completed success；基準358全過，候選blob核對/git diff --check/strict typecheck PASS，358 core+10 guard=368/368，兩套fail/skipped/cancelled/todo=0；10新增測試ok 179–188。整合 profile.ts 27318d75b7e11193455511db6bf4fa5cdf749c6c、profile-transaction.ts e296879ba7a4f4afa93c0ad78379b5ab7f99fafa、experience-integration.test.mjs 3f2c138ed1ffb04f1fb96ea546c58068a635a351；移除隔離txt/專屬步驟，原CI保留。
+- 可信experienceRules啟用v3、同權威tick pre-context支付、凍結level/earned/baseMode；真實1F 20kills=200XP、Lv2/100XP/+1point、戰鬥中升級snapshot等價、下一戰新stats及點數、CAS fault/ack、死亡、回溯及舊active/journal遷移均通過。v1/v2合法growth可轉換；超出新XP範圍的legacy資料拒絕且不覆寫，仍需無損遷移政策及實際durable backup P05-02。無first-clear/loot/mastery payout，暫定數值非平衡證據。
+- P05-01a DOING，第三階段交叉驗收：實際5F threshold pre-context/6F及replay收益、撤離末tick kill payout與ack、cap、v1遷移；父項與原效能/實機/耐久/經濟gate保留，不合併main。368為相同候選blob實測，正式提交後額外CI另核對。

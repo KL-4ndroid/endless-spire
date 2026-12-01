@@ -4,10 +4,10 @@ import { exportProfile, restoreProfile, prepareProfileTransaction, profileTowerS
 import { generateTowerFloor, TOWER_FLOORS, MAX_REPLAY_SERIAL, encounterSeed } from './tower.ts';
 import { parseConfigurationAction } from './profile-config.ts';
 
-export const JOURNAL_SCHEMA_VERSION=2;
+export const JOURNAL_SCHEMA_VERSION=3;
 export const MAX_JOURNAL_CHARS=2*MAX_PROFILE_CHARS+32_768;
 type LastCommit=Readonly<{revision:number;action:string;receipts:readonly Receipt[]}>;
-type Journal=Readonly<{schemaVersion:2;save:ProfileSave;last:LastCommit|null}>;
+type Journal=Readonly<{schemaVersion:2|3;save:ProfileSave;last:LastCommit|null}>;
 /** Trusted adapter: compare AND replace the whole record as one indivisible operation.
  * false means no write; an exception can mean failure OR an acknowledgement loss.
  * Never substitute separate read/write calls for CAS. This is not IndexedDB. */
@@ -37,10 +37,10 @@ function actionText(action:unknown):string{
 }
 function encode(j:Journal):string{const text=canonical(j);check(text.length<=MAX_JOURNAL_CHARS,'journal size');return text;}
 function decode(text:string,c:ProfileContent):Journal{
-  const j=parseCheckpoint(text,MAX_JOURNAL_CHARS);fields(j,'last,save,schemaVersion');check(j.schemaVersion===1||j.schemaVersion===2,'journal version');
+  const j=parseCheckpoint(text,MAX_JOURNAL_CHARS);fields(j,'last,save,schemaVersion');check(j.schemaVersion===1||j.schemaVersion===2||j.schemaVersion===3,'journal version');
   check(object(j.save)&&j.save.schemaVersion===j.schemaVersion,'journal/profile schema mismatch');
   const save=restoreProfile(canonical(j.save),c);
-  if(j.last===null)return {schemaVersion:2,save,last:null};
+  if(j.last===null)return {schemaVersion:save.schemaVersion,save,last:null};
   fields(j.last,'action,receipts,revision');
   const last=j.last;check(safeInt(last.revision,1,Number.MAX_SAFE_INTEGER)&&last.revision===save.revision,'ack revision');
   check(typeof last.action==='string'&&last.action.length<=4096&&actionText(JSON.parse(last.action))===last.action,'ack action');
@@ -81,11 +81,12 @@ function decode(text:string,c:ProfileContent):Journal{
   check(retiredCount<=save.ledger.retiredKills,'retired receipt count');
   if(action.kind==='retreat'||extracted)check(seen.has(save.profileId+'/'+(tower.runNumber-1)+'/retreat'),'missing retreat receipt');
   if(action.kind==='step'&&tower.phase==='defeated')check(seen.has(save.profileId+'/'+tower.runNumber+'/death'),'missing death receipt');
-  return {schemaVersion:2,save,last:last as unknown as LastCommit};
+  return {schemaVersion:save.schemaVersion,save,last:last as unknown as LastCommit};
 }
 /** Wrap a validated profile without inventing acknowledgement history. */
 export function createProfileJournal(save:ProfileSave,c:ProfileContent):string{
-  return encode({schemaVersion:2,save:restoreProfile(exportProfile(save,c),c),last:null});
+  const validated=restoreProfile(exportProfile(save,c),c);
+  return encode({schemaVersion:validated.schemaVersion,save:validated,last:null});
 }
 export function readProfileJournal(text:string,c:ProfileContent):ProfileSave{return decode(text,c).save;}
 /** In-memory reference implementation of the atomic adapter contract, not durable storage. */
@@ -108,7 +109,7 @@ export function commitProfileAction(store:ProfileAtomicStore,expectedRevision:nu
   }
   check(j.save.revision===expectedRevision,'stale revision');
   const candidate=prepareProfileTransaction(j.save,expectedRevision,JSON.parse(fingerprint) as ProfileAction,c);
-  const next=encode({schemaVersion:2,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts}});
+  const next=encode({schemaVersion:candidate.save.schemaVersion,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts}});
   check(store.compareAndSwap(previous,next),'compare-and-swap conflict');
   // Return detached values; the store's immutable string is unaffected by UI mutations.
   return {status:'committed',save:candidate.save,receipts:candidate.receipts};

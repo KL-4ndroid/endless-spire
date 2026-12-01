@@ -10,10 +10,15 @@ import { configureProfile, type ConfigurationAction } from './profile-config.ts'
 import { qualifySurvivalClear, type SurvivalState } from './survival.ts';
 export type { SurvivalState } from './survival.ts';
 
-export const PROFILE_SCHEMA_VERSION=2;
+import { EXPERIENCE_RULE_VERSION, evaluateKillExperience, validateGrowth, freezeEncounterGrowth, validateEncounterGrowth, baseStatsAtLevel, type EncounterGrowth } from './experience.ts';
+
+export const PROFILE_SCHEMA_VERSION=3;
 export const MAX_PROFILE_CHARS=72_000_000;
 type TrustedContent=Pick<BuildInput,'tree'|'catalog'|'definitions'|'base'|'bagCapacity'>;
-export type ProfileContent=Readonly<TrustedContent & {version:string}>;
+/** Only trusted host content selects progression. Omission retains the V0.4 compatibility path. */
+export type ProfileContent=Readonly<TrustedContent & {version:string;experienceRules?:typeof EXPERIENCE_RULE_VERSION}>;
+type FrozenEncounter=Readonly<EncounterGrowth & {baseMode:'legacy'|'scaled'}>;
+function experienceEnabled(c:ProfileContent){check(c.experienceRules===undefined||c.experienceRules===EXPERIENCE_RULE_VERSION,'unsupported experience policy');return c.experienceRules===EXPERIENCE_RULE_VERSION;}
 export type PermanentProfile=Readonly<{
   level:number;xp:number;earnedTalentPoints:number;talents:TalentState;
   equipment:EquipmentState;gems:readonly Gem[];resources:Readonly<Record<string,number>>;
@@ -21,7 +26,8 @@ export type PermanentProfile=Readonly<{
 }>;
 export type RewardLedger=Readonly<{activeKillIds:readonly string[];retiredKills:number;firstClearIds:readonly string[]}>;
 export type ProfileSave=Readonly<{
-  schemaVersion:2;contentVersion:string;profileId:string;revision:number;
+  schemaVersion:2|3;contentVersion:string;profileId:string;revision:number;
+  experienceVersion?:typeof EXPERIENCE_RULE_VERSION;encounterGrowth?:FrozenEncounter|null;
   profile:PermanentProfile;survival:SurvivalState;run:string;ledger:RewardLedger;
 }>;
 export type ProfileAction= ConfigurationAction
@@ -47,9 +53,19 @@ function detach<T>(value:T):T{return JSON.parse(canonical(value)) as T;}
 function killId(profileId:string,runNumber:number,floor:number,target:string,serial=0){return profileId+'/'+runNumber+'/'+floor+(serial?'/replay-'+serial:'')+'/kill/'+target;}
 function firstClearId(profileId:string,floor:number){return profileId+'/first-clear/'+floor;}
 function firstClears(profileId:string,highest:number){return Array.from({length:highest},(_,i)=>firstClearId(profileId,i+1));}
-function buildFor(p:PermanentProfile,c:ProfileContent){
-  return compileBuild({tree:c.tree,catalog:c.catalog,definitions:c.definitions,base:c.base,bagCapacity:c.bagCapacity,
-    talents:p.talents,budget:{level:p.level,earned:p.earnedTalentPoints},equipment:p.equipment,gems:p.gems});
+function buildFor(p:PermanentProfile,c:ProfileContent,frozen?:FrozenEncounter){
+  const growth=frozen??p;
+  const scaled=frozen?frozen.baseMode==='scaled':experienceEnabled(c);
+  return compileBuild({tree:c.tree,catalog:c.catalog,definitions:c.definitions,base:scaled?baseStatsAtLevel(c.base,growth.level):c.base,bagCapacity:c.bagCapacity,
+    talents:p.talents,budget:{level:growth.level,earned:growth.earnedTalentPoints},equipment:p.equipment,gems:p.gems});
+}
+function freeze(p:PermanentProfile,baseMode:FrozenEncounter['baseMode']):FrozenEncounter{
+  return {...freezeEncounterGrowth(p),baseMode};
+}
+function validateFrozen(raw:unknown,p:PermanentProfile):FrozenEncounter{
+  exact(raw,'baseMode,earnedTalentPoints,level');
+  check(raw.baseMode==='legacy'||raw.baseMode==='scaled','encounter base mode');
+  return {...validateEncounterGrowth({level:raw.level as number,earnedTalentPoints:raw.earnedTalentPoints as number},p),baseMode:raw.baseMode};
 }
 function validateProfile(raw:unknown,c:ProfileContent):PermanentProfile{
   exact(raw,'deathCount,earnedTalentPoints,equipment,gems,highestCleared,level,masteryIds,resources,talents,xp');
@@ -61,19 +77,32 @@ function validateProfile(raw:unknown,c:ProfileContent):PermanentProfile{
   for(const [k,v] of Object.entries(raw.resources))check(id(k)&&safeInt(v,0,Number.MAX_SAFE_INTEGER),'resource amount');
   check(Array.isArray(raw.gems)&&object(raw.equipment)&&object(raw.talents),'assets');
   const p=raw as unknown as PermanentProfile;
+  if(experienceEnabled(c))validateGrowth(p);
   buildFor(p,c); // existing authoritative asset, socket, talent and Build validators
   return p;
 }
 function validated(raw:unknown,c:ProfileContent,mode:ArenaSearchMode){
   version(c.version);
-  exact(raw,'contentVersion,ledger,profile,profileId,revision,run,schemaVersion,survival');
-  check((raw.schemaVersion===1||raw.schemaVersion===PROFILE_SCHEMA_VERSION)&&raw.contentVersion===c.version&&id(raw.profileId)&&safeInt(raw.revision,0,Number.MAX_SAFE_INTEGER),'version/identity/revision');
+  const enabled=experienceEnabled(c);
+  check(object(raw),'profile envelope');
+  const modern=raw.schemaVersion===3;
+  exact(raw,modern?'contentVersion,encounterGrowth,experienceVersion,ledger,profile,profileId,revision,run,schemaVersion,survival':'contentVersion,ledger,profile,profileId,revision,run,schemaVersion,survival');
+  check((raw.schemaVersion===1||raw.schemaVersion===2||modern)&&raw.contentVersion===c.version&&id(raw.profileId)&&safeInt(raw.revision,0,Number.MAX_SAFE_INTEGER),'version/identity/revision');
+  check(!modern||(enabled&&raw.experienceVersion===EXPERIENCE_RULE_VERSION),'experience content mismatch');
   const p=validateProfile(raw.profile,c);
   exact(raw.survival,'cycle,frontier');check(raw.survival.cycle===p.deathCount+1&&safeInt(raw.survival.frontier,0,TOWER_FLOORS),'survival state');
   const legacy=raw.schemaVersion===1;check(!legacy||raw.survival.frontier===0,'legacy survival reserved state');
   check(typeof raw.run==='string','run checkpoint');
   const towerRaw=parseCheckpoint(raw.run,32_001_024);check(object(towerRaw.state),'run state');
-  const run=TowerRun.restoreCheckpoint(raw.run,towerRaw.state.phase==='preparation'?undefined:buildFor(p,c),mode);
+  const preparing=towerRaw.state.phase==='preparation';
+  let frozen:FrozenEncounter|null=null;
+  if(enabled){
+    if(modern){
+      if(preparing)check(raw.encounterGrowth===null,'preparation frozen growth');
+      else frozen=validateFrozen(raw.encounterGrowth,p);
+    }else if(!preparing)frozen=freeze(p,'legacy');
+  }
+  const run=TowerRun.restoreCheckpoint(raw.run,preparing?undefined:buildFor(p,c,frozen??undefined),mode);
   const s=run.snapshot();
   check(s.highestCleared===p.highestCleared&&p.deathCount<=s.runNumber-(s.phase==='defeated'?0:1)&&(s.phase!=='defeated'||p.deathCount>=1),'profile/run record mismatch');
   const reached=s.phase==='defeated'?0:s.ascentCleared;
@@ -87,7 +116,8 @@ function validated(raw:unknown,c:ProfileContent,mode:ArenaSearchMode){
   check(led.activeKillIds.every(k=>typeof k==='string'&&allowed.has(k)),'kill receipt identity');
   check(safeInt(led.retiredKills,0,Number.MAX_SAFE_INTEGER-s.ownedKills),'retired kills');
   check(Array.isArray(led.firstClearIds)&&canonical(led.firstClearIds)===canonical(firstClears(raw.profileId,p.highestCleared)),'first clear receipts');
-  return {save:{...raw,schemaVersion:PROFILE_SCHEMA_VERSION,survival:{cycle:p.deathCount+1,frontier}} as unknown as ProfileSave,run};
+  const saved={...raw,schemaVersion:enabled?3:2,survival:{cycle:p.deathCount+1,frontier},...(enabled?{experienceVersion:EXPERIENCE_RULE_VERSION,encounterGrowth:frozen}:{})} as unknown as ProfileSave;
+  return {save:saved,run};
 }
 export function createProfile(profileId:string,seed:number,assets:StarterAssets,c:ProfileContent):ProfileSave{
   check(id(profileId),'profile identity');
@@ -107,12 +137,13 @@ export function profileTowerSnapshot(save:ProfileSave,c:ProfileContent,mode:Aren
   return validated(save,c,mode).run.snapshot();
 }
 /** Reference pure transaction: caller must atomically compare/store revision and publish only after commit.
- * No storage I/O, no arbitrary external reward events, no XP/loot payouts in this batch.
+ * No storage I/O or external reward events; XP is settled only under trusted enabled content.
  * Full validation per command is a correctness-first path, not a realtime performance claim. */
 export function prepareProfileTransaction(current:ProfileSave,expectedRevision:number,action:ProfileAction,c:ProfileContent,mode:ArenaSearchMode='grid'):ProfileCandidate{
   const {save,run}=validated(current,c,mode);
   check(expectedRevision===save.revision&&save.revision<Number.MAX_SAFE_INTEGER,'stale or exhausted revision');
   let profile=save.profile,survival=save.survival,ledger=save.ledger;
+  const enabled=experienceEnabled(c);let frozen=save.encounterGrowth??null;
   let extracted=false;
   const receipts:Receipt[]=[];const settlementFacts:SettlementFact[]=[];
   const before=run.snapshot();
@@ -122,7 +153,7 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
       check(before.phase==='preparation','configuration requires preparation');
       profile=configureProfile(profile,action,c);break;
     }
-    case 'start': run.startFloor(buildFor(profile,c));break;
+    case 'start': if(enabled)frozen=freeze(profile,'scaled');run.startFloor(buildFor(profile,c,frozen??undefined));break;
     case 'begin-extraction':exact(action,'kind');run.beginExtraction();break;
     case 'cancel-extraction':exact(action,'kind');run.cancelExtraction();break;
     case 'step':{
@@ -142,6 +173,8 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
         profile={...profile,highestCleared:s.highestCleared};
         ledger={...ledger,firstClearIds:firstClears(save.profileId,profile.highestCleared)};
       }
+      // Every kill on this tick uses the committed pre-tick level and momentum, even if it levels or clears.
+      if(enabled&&settlementFacts.length){const award=evaluateKillExperience(save.profile,save.survival,settlementFacts);profile={...profile,...award.growth};}
       if(!before.replay&&(s.phase==='floor-cleared'||s.phase==='completed'))survival=qualifySurvivalClear(survival,s.floor);
       if(s.extractionOutcome==='completed'){extracted=true;receipts.push({kind:'retreat',id:save.profileId+'/'+before.runNumber+'/retreat'});}
       if(s.phase==='defeated'){
@@ -162,6 +195,7 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
     const retiredKills=ledger.retiredKills+ledger.activeKillIds.length;check(safeInt(retiredKills,0,Number.MAX_SAFE_INTEGER),'kill count overflow');
     ledger={...ledger,retiredKills,activeKillIds:[]};
   }
-  const next:ProfileSave={...save,revision:save.revision+1,profile,survival,run:run.exportCheckpoint(),ledger};
+  if(run.snapshot().phase==='preparation')frozen=null;
+  const next:ProfileSave={...save,revision:save.revision+1,profile,survival,run:run.exportCheckpoint(),ledger,...(enabled?{encounterGrowth:frozen}:{})};
   return {save:restoreProfile(exportProfile(next,c),c,mode),receipts:detach(receipts),settlementFacts:detach(settlementFacts)};
 }

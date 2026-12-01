@@ -127,3 +127,6 @@ Actions 46646695396: 348 core +10 guard=358/358, 20 TS strict typecheck. Exact t
 
 ## LOG-0056 — actual XP candidate pending
 Staged trusted content-enabled XP payouts inside authoritative candidate, profile/journal v3, frozen level/earned/base mode, v1/v2 compatible path and 10 tests. Expected368 pending CI; no runtime integration yet. P05-01a remains DOING.
+
+## LOG-0057 — actual XP transaction integrated
+Actions 46648469786: 358 core +10 guard=368/368, strict typecheck; exact three tested blobs integrated. Trusted enabled v3 XP settlement and frozen encounter growth, legacy compatibility and fault retry verified. P05-01a DOING; cross-lifecycle acceptance next.

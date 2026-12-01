@@ -48,3 +48,6 @@ xp-prototype-v1 policy and growth helper tested (358/358), provisional only. Act
 
 ## LOG-0056 — candidate actual XP transaction
 Trusted experienceRules=xp-prototype-v1 enables v3 and same-step authoritative kill payout; omitted rules retain V0.4 compatibility. Frozen encounter growth/base mode preserves active Build while permanent level and points rise; new encounter uses scaled base. No first-clear/loot/mastery payouts. Legacy migration never retroactively grants or truncates XP; incompatible old XP counters reject without overwrite. Numeric tuning provisional. Pending CI and further lifecycle acceptance.
+
+## LOG-0057 — XP settlement verified
+Actual same-tick kill XP and permanent level/point awards, frozen encounter Build, v3 profile/journal and compatible legacy path integrated. Full368/368. Cross-lifecycle tier/extraction/cap/migration acceptance next; no loot/mastery/first-clear payout or final balance.

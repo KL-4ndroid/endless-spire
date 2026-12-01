@@ -63,3 +63,6 @@ Pure XP policy and frozen level/earned input helper only. No profile/journal sch
 
 ## LOG-0056 — candidate v3 growth persistence boundary
 Enabled profile/journal v3 stores rule identity and frozen encounter level/earned/base mode, null in preparation. Recompile trusted frozen Build; v1/v2 conversion preserves legal growth and old arena through legacy base mode, no historical kill grant, no silent truncation of incompatible legacy XP. CAS commits XP/profile/ledger/checkpoint together, historical acknowledgement is not new payout. Legacy mode remains v2 without trusted enablement; durable backup and migration policy still P05-02. Pending CI.
+
+## LOG-0057 — actual XP v3 boundary verified
+XP, ledger and checkpoint commit together; latest acknowledgement is historical, not a new grant. Frozen encounter growth preserves active/terminal Build. Explicit trusted rule selection, legal legacy conversion and fail-closed incompatible legacy XP. Full368/368; durable storage, backup and lossless handling of out-of-range legacy XP remain open.
