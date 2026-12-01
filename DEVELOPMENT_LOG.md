@@ -307,3 +307,9 @@
 - Profile / Survival State / Run / Ledger 四邏輯區塊同一原子交易；不預先限定四個實體表。生存週期跨撤退保留、死亡才重置；經驗、掉落四維、技能石獨立、工坊與生存精通依序整合。新增 XP/資源每分鐘與卡關恢復/高塔突破風險驗收，保留殺怪爽感、內容/實機/CI gate。數字、技能與傳奇樣例、稀有度權重、經濟參數均暫定，非實測。
 - 本批規格與計畫更新，無 runtime/測試/存檔 schema 變更；未執行 npm run typecheck/test/test:push-docs，265/265 為 LOG-0031 最近實測，不代表本次重跑。正式程式批次須取得完整 checkout、核對基底並跑全部回歸。未合併 main。
 - 下一步 P04-02a：版本化塔 checkpoint，覆蓋準備/戰鬥/清場/死亡/完成及可信 Build/seed/arena/最高通關；再 P04-02b 永久 Profile 與交易、P04-03 生存狀態機。
+
+## 2026-12-01｜V0.4 / LOG-0034｜P04-02a 基底審查與執行環境阻塞
+- 分支 feature/v0.1-core，PR #2；基底 46955d76f317569afe0bae396a1bf0e8f6542854。GitHub compare 與 LOG-0031 遠端 9ed2d131ed14ac50f0d88fb59f2d6866ec7563a5 間只有 2 個文件提交、15 個 .md 路徑，無程式/測試/設定修改。完整 recursive tree 未截斷，15 TS、14 core tests。核對 tower.ts 468435a3b6ca95a14d874857eaabeb9858e923c2、arena.ts d4990285f136fd6893122e82db9bc7271f647c24、tower.test.mjs e146b08cce43748c5df610fd718c4ad9aca04402 與最後已測基底一致。遠端檔案可以透過 GitHub API 讀取。
+- 本次執行環境 /mnt/data 無前次 spire-gems checkout、專案附件列表空；Node 22.16.0、全域 tsc 5.8.3、Git 2.47.3 可用。實際執行 GIT_TERMINAL_PROMPT=0 timeout 12 git ls-remote https://github.com/KL-4ndroid/endless-spire.git refs/heads/feature/v0.1-core 失敗：Could not resolve host: github.com。未取得完整測試基底，未執行 npm run typecheck/npm run test/npm run test:push-docs；265/265 是 LOG-0031 最後實測，不是本次結果。
+- 審查 TowerRun 五 phase、generateTowerFloor、PackArena.exportCheckpoint/restoreCheckpoint、共用 canonical/parseCheckpoint/safeInt；確認可使用既有可信 Build/seed/arena 身份驗證，不須重寫 combat。補實作契約與驗收矩陣至 TOWER_SYSTEM.md：phase/arena/ownedKills/highest/runNumber、內容版本、準備期 null、終止一致性、grid/scan replay、大小/錯誤拒絕、最高保留、未來 replay/extraction 版本邊界；僅規格，未修改任何 runtime 或測試。
+- P04-02a BLOCKED（環境）；P04-02b/P04-03及P05仍 TODO。依完整回歸規則不推送未測核心，不跳過依賴工作，不合併main。解除條件：取得該基底完整 checkout（本機 Codex 或上傳完整 Git 原始碼），核對實際 Git HEAD 與所有 source/test/config/tool blob；先跑 npm run typecheck、npm run test（255 core）、npm run test:push-docs（10 tooling），全過後實作並完整回歸加新增測試。

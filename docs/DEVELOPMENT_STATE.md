@@ -58,3 +58,6 @@ Survival Momentum, voluntary retreat, backtracking and permanent Survival Master
 
 ## LOG-0033 — progression plan 2.0 approved
 Current next implementation P04-02a (tower checkpoint), then P04-02b (profile/transaction), P04-03 (survival lifecycle). Eleven work packages and four logical save components now specified in PROGRESSION_PLAN_V2.md / plan rev 32. Documentation only; last actual regression remains 265/265 (LOG-0031).
+
+## LOG-0034 — environment blocker, no runtime change
+P04-02a blocked in current execution environment: previous checkout absent; GitHub DNS failure for local git ls-remote. Remote API confirms all code/test blobs unchanged from last tested LOG-0031 (265/265); current run has not executed the tests. Tower checkpoint validation contract and matrix refined, no core change. Resume with complete checkout and full baseline before coding.

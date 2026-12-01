@@ -12,3 +12,6 @@ See [SURVIVAL_SYSTEM](SURVIVAL_SYSTEM.md): versioned death statistics/mastery ID
 
 ## LOG-0033 — four logical save components (approved design)
 Profile, Survival State, Run and Ledger are distinct lifecycle components under the same versioned atomic envelope. Survival State lives across retreat and resets only on death, stores cycle identity and qualifying frontier/count with tier derived. Run is replaced on retreat/death; profile remains. Store consistent revision and stable encounter/reward IDs; never independently acknowledge persistence of components. Physical IndexedDB table layout TBD. See PROGRESSION_PLAN_V2.md; implementation pending.
+
+## LOG-0034 — tower checkpoint boundary (planned)
+P04-02a first restores the in-memory tower wrapper from trusted same-floor compiled Build plus generated content and nested PackArena checkpoint. No derived-build trust from imported text, no claim of durable profile or reward settlement. See TOWER_SYSTEM.md validation matrix. P04-02b/P04-03 later integrate profile and survival state with versioned atomic persistence.
