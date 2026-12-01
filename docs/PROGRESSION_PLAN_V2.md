@@ -39,3 +39,6 @@ P04-02a/b pure-core subitems completed (306/306 regression); actual economy payo
 
 ## LOG-0053 — survival core acceptance
 P04-03 pure-core complete, 348/348. P05-01a now next. Keep pre-reward snapshot and same-candidate payout; introduce verified frozen encounter build inputs for level changes and compatible save evolution. Economic numbers provisional until integrated balance; original durability/device/performance gates remain.
+
+## LOG-0054 — provisional XP policy candidate
+xp-prototype-v1 uses current-level XP; next-level cost 100+35(L-1)+5(L-1)^2, carry excess, one point per level, cap1000 and no extra credit at cap. Monster level 2F-1; normal base10+2(F-1), elite×3, boss×6. Overlevel ≤2 (including lower player level):100%, 3–5:85%, 6–9:50%, ≥10:15%. Highest survival tier +5/10/15/20/25%, single integer floor per kill using pre-tick context. No mastery or first-clear payout yet. Provisional +4 life/+2 mana per level, frozen growth input helper; actual profile payout and versioned frozen Build integration next. All values require XP/min and multi-build balance; no final tuning claims.

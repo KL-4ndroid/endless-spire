@@ -102,3 +102,6 @@ Stage five integrated survival lifecycle acceptance tests. No runtime changes; c
 
 ## 2026-12-01 — LOG-0053
 Tests: five integrated survival lifecycle cases accepted, full348/348. P04-03 pure core complete. No runtime changes; V0.5 progression next.
+
+## 2026-12-01 — LOG-0054 (candidate only)
+Stage provisional XP/level/talent rules, same-tick kill-fact evaluation and frozen growth helpers, 10 tests. No runtime payout or schema change.

@@ -54,3 +54,6 @@ Tower v3 adds ascentCleared/replay/replaySerial, restores v1/v2 as nonreplay wit
 
 ## LOG-0051 — tower v3 replay implemented
 Current-ascent frontier/replay cursor/serial, deterministic replay seed, legacy normal identities and v1/v2 conversion. Profile/journal v2 shape unchanged, replay kill IDs and settlement facts include encounter scope. Full343/343; actual durability/migration backup and economic payout remain P05. Add cross-test for final replay tick kill acknowledgement before lifecycle acceptance.
+
+## LOG-0054 — candidate growth boundary
+Pure XP policy and frozen level/earned input helper only. No profile/journal schema change or actual payout yet. Next store verified encounter growth inputs with checkpoint, recompile from trusted content and preserve active build across permanent level/point increases; apply XP within same candidate and CAS, not from historical ack. Future in-combat gem growth requires extending frozen inputs. Legacy arbitrary growth counters must not be silently discarded.

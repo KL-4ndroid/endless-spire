@@ -118,3 +118,6 @@ Staged five cross-lifecycle tests, no runtime changes: tier/retreat/replay retur
 
 ## LOG-0053 — integrated survival core accepted
 P04-03 DONE (pure core). Actions 46645203498: 338 core +10 guard=348/348, strict typecheck, all five cross-lifecycle tests passed. Exact test blob integrated, no runtime changes. Next P05-01a XP/level/talent rewards, frozen encounter build and compatible save evolution. Parent P04-02 and durable/economy/performance/device gates remain open.
+
+## LOG-0054 — XP policy candidate
+P05-01a DOING. Staged provisional XP curve, level/talent-point math, floor/enemy-rank and pre-reward survival/level-difference factors, pure kill-fact evaluation and frozen growth helper, 10 tests. Pending isolated CI (358 expected). No active profile payouts or schema changes yet. Next integrate into same CAS candidate and preserve frozen combat Build.
