@@ -120,3 +120,13 @@
 - 實測：Node 22.16.0 / tsc 5.8.3；在保留的最小 workspace 執行 tsc -p packages/core/tsconfig.json PASS；node --experimental-strip-types --test packages/core/tests/*.test.mjs 24 pass / 0 fail（原12＋新增12）；node --test scripts/check-push-docs.test.mjs 10 pass / 0 fail。補上重複轉換與0機率異常測試斷言後重跑仍通過。本次34項通過；累計98個案例（88 core +10 tooling），原64戰鬥測試仍未取得完整 checkout 重跑。局部型別檢查不是完整 repo gate。Node strip-types 實驗警告仍存在。遠端新三檔比對已測 Git blob，並依雙文件規則核對候選 commit 後更新 ref。
 - 重要限制：本次沒有修改 CombatWorld；5種純函式效果未接上正式 Build Compiler/資源扣除/技能冷卻/異常施加/護盾生成等戰鬥契約。召喚死亡尚需動態實體、範圍攻擊及事件保護。capability 檢查是提供給未來編譯/戰鬥整合的 API，尚非現有世界自動檢查；不可宣稱6關鍵天賦已可實際遊玩。普通詞綴中的移速/召喚等仍需未來系統消費。無平衡、全套回歸、UI、存檔遷移、npm/browser/CI。
 - 下一步：P02-02 主動/輔助技能石、插槽圖及連線相容性，先2+3，P02-03 Build Compiler 接入天賦/關鍵天賦/技能石/裝備；P03-01 實作動態召喚與死亡爆炸、能力檢查及戰鬥驗證，完成 P02-01 剩餘驗收。取得完整 checkout 後重跑98項；環境 gates 依已確認順序延後。
+
+## 2026-12-01｜V0.2 / LOG-0012｜殺怪爽感共識與技能石連線核心
+- 分支 feature/v0.1-core；PR #2；基底 31e28f2acf6c2a4bba9d54d91badc80cbcb47f3d。P02-02 由 TODO 改 DOING，P02-01/03 與 V0.1 正式 gates 未提前完成。
+- 使用者確認：殺怪是目的，Build 是手段，掉落是回饋，高塔是挑戰。高密度怪群、快速清場、技能質變、低層成長有感、精英/Boss 機制威脅；獎勵強力合法構築，不為單機數值齊平而扼殺爽感。防無限循環、進程漏洞、存檔損失及崩潰。正式記入 AGENTS、GDD、COMBAT_RULES、SKILL_SYSTEM、TOWER_SYSTEM、BALANCE_RULES、UI_UX、ROADMAP、雙交接文件；保留既有死亡/養成/無跳層規則與環境延後。
+- 新增 packages/core/src/gems.ts、packages/core/tests/gems.test.mjs、./gems export。2主動 piercing-shot/storm-bolt 與3輔助 scatter(+2投射物)、pierce(+2穿透)、chain(+2跳躍)。每個技能輸出 required 能力、基礎傷害/成本及選擇/停用輔助；requireGemCapabilities 在整合呼叫端拒絕未支援效果。現有 CombatWorld 不修改，尚無真正投射物、命中多目標、爆炸、連鎖選目標或空間碰撞。
+- 插槽圖無向 connected components，空插槽可連通，每物品暫限4插槽/6邊、最多9物品；跨物品禁止共享群組，gem instance 全局唯一鑲嵌。白 gem/socket 通配，顏色與角色等級驗證；同群多主動共用相容輔助，重複定義或同類行為按最高等級、ID 穩定擇一，停用原因可查。資料輸入不變，編譯拒絕無效配置。沒有實際裝備交換/鑲嵌交易/背包/存檔。
+- 暫定 gem 等級1–20、品質0–20、XP門檻100*level，滿級 XP0；主動每級基礎傷害增加8%（相對Lv1）及每品質0.5%，輔助等級僅用於需求與擇優，品質尚未消費；成本與傷害倍率乘算、魔力向上取整一次。角色需求 minLevel+gemLevel-1。實際 XP/升級、屬性需求與正式數值待完成。
+- 實測：本輪容器 /mnt/data 為空，沒有前次 checkout；Node v22.16.0、tsc5.8.3、Git2.47.3。在 /mnt/data/spire-gems 重建與先前同內容 strict tsconfig，tsc -p packages/core/tsconfig.json PASS（僅新 gems.ts），node --experimental-strip-types --test packages/core/tests/gems.test.mjs 12 pass/0 fail；git hash-object 新兩檔，遠端候選須與已測 SHA 一致。Node strip-types 實驗警告。本次未重跑原98項（88 core+10 tooling）；累計110項案例，不是全套通過。未做 npm/Phaser/瀏覽器/CI 或真實遊玩。
+- 驗收補強：每主要原型流派至少2種可觀察質變，pack clear time、kills/cast、kills/s、distinct targets/cast、first-kill latency、chain length、資源、精英/Boss TTK、低層重返對照、p95 sim/frame；數值與密度只是暫定提案。先 headless 實際空間戰鬥，視覺環境後再驗證打擊感與可讀性；模擬不能證明好玩。
+- 下一步 P02-02 裝備欄位/原子切換與詞綴、插槽保存，擴充行為支持與 P02-03 Build Compiler 整合天賦/技能/裝備/能力；P03-01 優先真實散射/穿透/連鎖與群怪、範圍/擊殺事件防重複、召喚。原8+16內容目標保留，逐步實作；完整 checkout 後重跑110項並修正回歸，所有延後 gate 保留。
