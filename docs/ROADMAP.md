@@ -41,3 +41,5 @@ LOG-0019: actual player kill/critical area triggers, bounded FIFO execution and 
 LOG-0020: arena ignite/bleed/poison, shared per-target stack rules, opt-in lethal DOT triggers and area reapplication, preserving ancestry. 8 new tests; 132 local passes. Next dynamic entities/control ailments and formal Build config, arena restore and worst-case performance; no complete version or device gate.
 
 LOG-0021: all six prototype ailment kinds now execute in arena, with chill pursuit/cooldown, freeze cancellation and recovery, Boss conversion, shock direct/DOT amplification. Six new cases; 138 local passes. Next dynamic entities/summons, formal Build configuration and versioned arena restore. All remaining content and device gates retained.
+
+LOG-0022: prototype dynamic summons, minion stats, enemy target locks and actual summon-death keystone burst implemented. Seven new tests; 145 locally available passes. Next formal Build content, dynamic enemy generation and checkpoint, ownership and performance. Retain all original gates.

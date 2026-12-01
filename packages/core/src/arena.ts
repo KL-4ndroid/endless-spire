@@ -13,12 +13,14 @@ type Skill=CompiledBuild['skills'][number];
 type Shot={castId:number;skillId:string;x:number;y:number;dx:number;dy:number;remaining:number;pierces:number;chained:boolean};
 type Cast={id:number;rootId:number;hitIds:string[]};
 type ArenaDot=Ailment&{castId:number};
-type State={freezeReady:Record<string,number>;dots:Record<string,ArenaDot[]>;tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
+type Minion={id:string;castId:number;x:number;y:number;life:number;endTick:number;ready:number};
+export type SummonSpec=Readonly<{id:string;manaCost:number;cooldownTicks:number;count:number;durationTicks:number;life:number;moveSpeed:number;range:number;attackTicks:number;damage:number;deathBurst?:Readonly<{radius:number;damage:number}>}>;
+type State={minions:Minion[];windupTargets:Record<string,string>;freezeReady:Record<string,number>;dots:Record<string,ArenaDot[]>;tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
 export type ArenaCommand=Readonly<{skillId:string;aim:Vec}>;
-export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area'|'dot';damage:number;critical:boolean;defeated:boolean}>;
+export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area'|'dot'|'minion'|'minion-burst';damage:number;critical:boolean;defeated:boolean}>;
 export type EnemyAction=Readonly<{enemyId:string;kind:'windup'|'hit'|'miss';damage:number;shieldLost:number;lifeLost:number}>;
 export type AreaSkill=Readonly<{id:string;radius:number;maxTargets:number;hit:HitInput}>;
-export type ArenaTriggers=Readonly<{rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
+export type ArenaTriggers=Readonly<{summon?:SummonSpec;rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
 export type ArenaBurst=Readonly<{ruleId:string;rootCastId:string;skillId:string;center:Vec;targets:number}>;
 export type ArenaSearchMode='grid'|'scan';
 const CELL_SIZE=64;
@@ -55,10 +57,10 @@ class EnemyGrid {
 const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 /** Spatial prototype with optional enemy pursuit and windup attacks. */
 export class PackArena {
-  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();
+  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers){
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
-    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
+    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(triggers?.summon?['minion-stats' as const]:[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
     for(const k of ['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const)check(valid(this.stats[k],k==='maxLife'?1:0,1e9),'resource stat');
@@ -76,9 +78,17 @@ export class PackArena {
         this.dots.set(entry.skillId,specs);
       }
     }
+    if(triggers?.summon){const a=triggers.summon;
+      check(/^[A-Za-z0-9_-]{1,80}$/.test(a.id)&&!this.skills.has(a.id)&&!this.areas.has(a.id)&&valid(a.manaCost,0,1e9)&&integer(a.cooldownTicks,1,1000000)&&integer(a.count,1,16)&&integer(a.durationTicks,1,18000)&&valid(a.life,1,1e9)&&valid(a.moveSpeed,0,3000)&&valid(a.range,1,240)&&integer(a.attackTicks,1,1000000)&&valid(a.damage,0,1e9),'summon spec');
+      if(a.deathBurst)check(valid(a.deathBurst.radius,1,240)&&valid(a.deathBurst.damage,0,1e9),'summon burst');
+      const tags=['minion'],speed=resolveStat(1,'minionAttackSpeed',build.modifiers,tags);
+      const life=resolveStat(a.life,'minionLife',build.modifiers,tags),damage=resolveStat(a.damage,'damage',build.modifiers,[...tags,'physical']);
+      const attackTicks=Math.max(1,Math.ceil(a.attackTicks/speed));check(valid(life,1,1e9)&&valid(damage,0,1e9)&&integer(attackTicks,1,1000000),'summon stats');
+      this.summon={...copy(a),life,damage,attackTicks,manaCost:build.keystones.lifeCost?0:a.manaCost};this.summonLifeCost=build.keystones.lifeCost?a.manaCost:0;this.summonBurst=build.keystones.summonBurst;
+    }
     const ids=new Set<string>();
     for(const e of enemies){check(/^[A-Za-z0-9_-]{1,80}$/.test(e.id)&&!ids.has(e.id)&&point(e)&&valid(e.radius,.1,100)&&valid(e.life,1,1e9)&&valid(e.shield,0,1e9)&&valid(e.armor,0,1e9),'enemy definition');resolveHit({base:{}},e,new SeededRng(0));if(e.ai){const a=e.ai;check(valid(a.moveSpeed,0,3000)&&valid(a.attackRange,.1,1000)&&valid(a.damage,0,1e9)&&integer(a.windupTicks,1,10000)&&integer(a.cooldownTicks,1,1000000),'enemy AI');}check(e.boss===undefined||typeof e.boss==='boolean','boss flag');ids.add(e.id);}
-    this.state={freezeReady:{},dots:{},tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
+    this.state={minions:[],windupTargets:{},freezeReady:{},dots:{},tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
   }
   snapshot(){return {...copy(this.state),scheduler:this.scheduler?.snapshot()??null};}
   step(command?:ArenaCommand,movement?:Vec):{tick:number;castId:number|null;rejected:string|null;impacts:ArenaImpact[];enemyActions:EnemyAction[];events:CombatEvent[];bursts:ArenaBurst[];suppressed:TriggerResult['suppressed'];playerDefeated:boolean;remainingEnemies:number}{
@@ -94,12 +104,19 @@ export class PackArena {
     if(movement){const scale=this.stats.moveSpeed/TICKS_PER_SECOND/Math.max(1,Math.hypot(movement.x,movement.y));s.player={x:clamp(s.player.x+movement.x*scale),y:clamp(s.player.y+movement.y*scale)};}
     const status=(key:string,kind:AilmentKind)=>s.dots[key]?.find(a=>a.kind===kind&&a.endTick>=s.tick)?.magnitude??0;
     const defense=(e:Enemy):Defense=>{const shock=status('enemy:'+e.id,'shock');return shock?{...e,damageTakenMultiplier:(e.damageTakenMultiplier??1)*(1+shock)}:e;};
+    s.minions=s.minions.filter(m=>m.endTick>=s.tick&&m.life>0);
+    const targetFor=(e:Enemy)=>{let best:Vec=s.player,id='player',distance=(e.x-best.x)**2+(e.y-best.y)**2;for(const m of s.minions){if(m.life<=0)continue;const d=(e.x-m.x)**2+(e.y-m.y)**2;if(d<distance){best=m;id=m.id;distance=d;}}return {position:best,id};};
     // Enemy positions are advanced before the projectile sweep; windup locks movement.
     for(const e of s.enemies){const a=e.ai,key='enemy:'+e.id;if(!a||e.life===0||s.windups[key]!==undefined||status(key,'freeze'))continue;
-      const dx=s.player.x-e.x,dy=s.player.y-e.y,d=Math.hypot(dx,dy);
+      const target=targetFor(e).position,dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);
       if(d>a.attackRange){const step=Math.min(d-a.attackRange,a.moveSpeed/TICKS_PER_SECOND*(1-status(key,'chill')));e.x+=dx/d*step;e.y+=dy/d*step;}
     }
-    if(command){
+    if(command&&this.summon?.id===command.skillId){const a=this.summon,key='skill:'+a.id;
+      if(!point(command.aim))rejected='invalid aim';else if(s.ready[key]!==undefined)rejected='cooldown';else if(s.minions.length+a.count>16)rejected='summon capacity';else if(s.mana<a.manaCost)rejected='mana';else if(!canPayKeystoneCost(s.life,s.mana,{manaCost:a.manaCost,lifeCost:this.summonLifeCost}))rejected='life';else {
+        castId=s.nextCastId++;s.mana-=a.manaCost;s.life-=this.summonLifeCost;s.ready[key]=s.tick+a.cooldownTicks;
+        for(let i=0;i<a.count;i++)s.minions.push({id:'minion:'+ids.allocate(),castId,x:s.player.x,y:s.player.y,life:a.life,endTick:s.tick+a.durationTicks,ready:s.tick+1});
+      }
+    }else if(command){
       const skill=this.skills.get(command.skillId);
       const x=command.aim.x-s.player.x,y=command.aim.y-s.player.y,length=Math.hypot(x,y);
       const key='skill:'+command.skillId;
@@ -118,7 +135,7 @@ export class PackArena {
         const active=s.dots[key]??(s.dots[key]=[]);
         const duration=kind==='freeze'?Math.min(15,spec.durationTicks):spec.durationTicks;
         const dot:ArenaDot={id:ids.allocate(),castId,sourceId:'player',targetId:key,skillId,kind,magnitude:spec.magnitude,startTick:s.tick,endTick:s.tick+duration,rulePath:[...rulePath]};
-        if(addAilment(active,dot)&&kind==='freeze'){s.freezeReady[key]=dot.endTick+16;delete s.windups[key];}}
+        if(addAilment(active,dot)&&kind==='freeze'){s.freezeReady[key]=dot.endTick+16;delete s.windups[key];delete s.windupTargets[key];}}
     };
     const apply=(shot:Shot,cast:Cast,e:Enemy,via:ArenaImpact['via'])=>{
       cast.hitIds.push(e.id);const skill=this.skills.get(shot.skillId)!;const hit=resolveHit(skill.hit,defense(e),rng);e.life=hit.nextLife;e.shield=hit.nextShield;
@@ -126,7 +143,7 @@ export class PackArena {
       impacts.push({castId:cast.id,skillId:shot.skillId,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});applyAilments(shot.skillId,cast.id,e,[]);
     };
     const survivors:Shot[]=[];
-    const grid=this.searchMode==='grid'&&(s.shots.length||Object.keys(s.dots).length)?new EnemyGrid(s.enemies):null;
+    const grid=this.searchMode==='grid'&&(s.shots.length||Object.keys(s.dots).length||s.minions.length)?new EnemyGrid(s.enemies):null;
     const candidates=(x1:number,y1:number,x2:number,y2:number)=>grid?grid.query(x1,y1,x2,y2):s.enemies;
     const casts=new Map(s.casts.map(c=>[c.id,c]));
     const hitSets=new Map(s.casts.map(c=>[c.id,new Set(c.hitIds)]));
@@ -174,22 +191,37 @@ export class PackArena {
       if(!stopped){shot.x+=shot.dx*distance;shot.y+=shot.dy*distance;shot.remaining-=distance;if(shot.remaining>0)survivors.push(shot);}
     }
     runTriggers(events.slice(directStart),new Map(s.casts.map(c=>[String(c.rootId),c.id])));
+    // Owned minion hits have their own source IDs; player-only proc rules do not consume them.
+    const minionHit=(m:Minion,e:Enemy,damage:number,via:'minion'|'minion-burst',root:number)=>{
+      const tags=via==='minion'?['minion','physical']:['minion','fire','area'];
+      const hit=resolveHit({base:via==='minion'?{physical:damage}:{fire:damage},tags},defense(e),rng);e.life=hit.nextLife;e.shield=hit.nextShield;
+      events.push(...contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(root),sourceId:m.id,targetId:'enemy:'+e.id,skillId:this.summon!.id,cause:'direct',rulePath:[],tags},ids));
+      impacts.push({castId:m.castId,skillId:this.summon!.id,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});
+    };
+    const nearest=(m:Minion,radius:number)=>candidates(m.x-radius,m.y-radius,m.x+radius,m.y+radius).filter(e=>e.life>0).map(e=>({e,d:(e.x-m.x)**2+(e.y-m.y)**2})).filter(v=>v.d<=radius**2).sort((a,b)=>a.d-b.d||cmp(a.e.id,b.e.id));
+    if(this.summon)for(const m of s.minions){const a=this.summon;if(m.ready>s.tick)continue;const target=nearest(m,240)[0];if(!target)continue;const d=Math.sqrt(target.d);if(d>a.range){const step=Math.min(d-a.range,a.moveSpeed/TICKS_PER_SECOND);m.x+=(target.e.x-m.x)/d*step;m.y+=(target.e.y-m.y)/d*step;}
+      if(Math.hypot(target.e.x-m.x,target.e.y-m.y)<=a.range+1e-9){minionHit(m,target.e,a.damage,'minion',ids.allocate());m.ready=s.tick+a.attackTicks;}
+    }
     // Only surviving enemies act; a completed windup rechecks distance and consumes its cooldown even on a miss.
-    for(const e of s.enemies){const a=e.ai,key='enemy:'+e.id;if(!a||e.life===0){delete s.windups[key];delete s.enemyReady[key];continue;}
+    for(const e of s.enemies){const a=e.ai,key='enemy:'+e.id;if(!a||e.life===0){delete s.windups[key];delete s.windupTargets[key];delete s.enemyReady[key];continue;}
       if(s.life===0)break;
       if(status(key,'freeze'))continue;
-      const inRange=Math.hypot(s.player.x-e.x,s.player.y-e.y)<=a.attackRange+1e-9;
-      const until=s.windups[key];
-      if(until!==undefined){if(s.tick<until)continue;delete s.windups[key];s.enemyReady[key]=s.tick+Math.ceil(a.cooldownTicks/(1-status(key,'chill')));
+      const until=s.windups[key],locked=s.windupTargets[key]??'player';
+      const chosen=until===undefined?targetFor(e):{id:locked,position:locked==='player'?s.player:s.minions.find(m=>m.id===locked&&m.life>0)};
+      const inRange=chosen.position!==undefined&&Math.hypot(chosen.position.x-e.x,chosen.position.y-e.y)<=a.attackRange+1e-9;
+      if(until!==undefined){if(s.tick<until)continue;delete s.windups[key];delete s.windupTargets[key];s.enemyReady[key]=s.tick+Math.ceil(a.cooldownTicks/(1-status(key,'chill')));
         if(!inRange){enemyActions.push({enemyId:e.id,kind:'miss',damage:0,shieldLost:0,lifeLost:0});continue;}
-        const hit=resolveHit({base:{physical:a.damage}},{life:s.life,shield:s.shield,armor:this.stats.armor},rng);s.life=hit.nextLife;s.shield=hit.nextShield;
-        events.push(...contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(ids.allocate()),sourceId:'enemy:'+e.id,targetId:'player',skillId:'melee',cause:'direct',rulePath:[],tags:['attack','physical']},ids));
+        const minion=chosen.id==='player'?undefined:s.minions.find(m=>m.id===chosen.id)!;
+        const hit=resolveHit({base:{physical:a.damage}},minion?{life:minion.life,shield:0,armor:0}:{life:s.life,shield:s.shield,armor:this.stats.armor},rng);if(minion)minion.life=hit.nextLife;else {s.life=hit.nextLife;s.shield=hit.nextShield;}
+        events.push(...contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(ids.allocate()),sourceId:'enemy:'+e.id,targetId:chosen.id,skillId:'melee',cause:'direct',rulePath:[],tags:['attack','physical']},ids));
         enemyActions.push({enemyId:e.id,kind:'hit',damage:hit.lifeLost+hit.shieldLost,shieldLost:hit.shieldLost,lifeLost:hit.lifeLost});
-      }else if(inRange&&(s.enemyReady[key]??0)<=s.tick){s.windups[key]=s.tick+a.windupTicks;enemyActions.push({enemyId:e.id,kind:'windup',damage:0,shieldLost:0,lifeLost:0});}
+        if(minion&&minion.life===0&&this.summonBurst&&this.summon?.deathBurst){const burst=this.summon.deathBurst,root=ids.allocate();for(const {e:target} of nearest(minion,burst.radius).slice(0,16))minionHit(minion,target,burst.damage,'minion-burst',root);}
+      }else if(inRange&&(s.enemyReady[key]??0)<=s.tick){s.windups[key]=s.tick+a.windupTicks;s.windupTargets[key]=chosen.id;enemyActions.push({enemyId:e.id,kind:'windup',damage:0,shieldLost:0,lifeLost:0});}
     }
     for(const key of Object.keys(s.dots)){const active=s.dots[key]!.filter(a=>a.endTick>s.tick);if(enemies.get(key)!.life===0||!active.length)delete s.dots[key];else s.dots[key]=active;}
     for(const key of Object.keys(s.freezeReady))if(s.freezeReady[key]!<=s.tick||enemies.get(key)!.life===0)delete s.freezeReady[key];
-    if(s.life===0){s.freezeReady={};s.dots={};survivors.length=0;s.windups={};s.enemyReady={};}
+    s.minions=s.minions.filter(m=>m.life>0);
+    if(s.life===0){s.minions=[];s.windupTargets={};s.freezeReady={};s.dots={};survivors.length=0;s.windups={};s.enemyReady={};}
     s.shots=survivors;const pending=new Set(survivors.map(p=>p.castId));s.casts=s.casts.filter(c=>{if(pending.has(c.id))return true;scheduler?.closeRoot(String(c.rootId));return false;});s.rng=rng.snapshot();s.nextEventId=ids.snapshot();this.state=s;this.scheduler=scheduler??null;
     return {tick:s.tick,castId,rejected,impacts,enemyActions,events,bursts,suppressed,playerDefeated:s.life===0,remainingEnemies:s.enemies.filter(e=>e.life>0).length};
   }

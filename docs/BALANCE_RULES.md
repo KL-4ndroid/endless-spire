@@ -69,3 +69,15 @@ Run node --experimental-strip-types scripts/benchmark-arena.mjs --controls (incl
 |500|scan|2.279|3.250|5.131|6.272|180800|174811|100|
 |500|grid|1.606|2.383|3.154|6.738|180800|174811|100|
 Counts equal. Independent 100 moving enemy/80 tick test compares exact outputs and snapshots. Not equal-workload cross-version benchmark, worst-case stacks, moving AI timing, memory soak, browser or device FPS. Grid max at500 was higher than scan. Preserve provisional limits and repeat on representative hardware.
+
+## LOG-0022 — summon plus mixed ailment benchmark
+Run node --experimental-strip-types scripts/benchmark-arena.mjs --controls --summons. Every 61 ticks summon16 for60 ticks (zero cost synthetic), other ticks high-frequency scatter/chain projectiles. Static high-life enemies, mixed ailments and single crit area trigger; 100 warmup+600 measured ticks, one container run per mode. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | minion hits | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.724|1.131|1.919|5.993|14965|13593|640|53|
+|100|grid|0.593|1.014|1.822|3.118|14965|13593|640|53|
+|300|scan|2.170|3.166|4.284|9.597|153143|144911|3152|99|
+|300|grid|1.715|3.184|4.157|6.726|153143|144911|3152|99|
+|500|scan|2.845|3.830|5.030|6.973|181486|172426|3152|100|
+|500|grid|2.085|3.297|3.932|4.954|181486|172426|3152|100|
+Counts match; independent 500-enemy 16-minion replay exact. Grid slightly slower at 300 p95; profile nearest candidate sorting. No enemy attack/death-burst timing, worst-case stacks, controlled cross-version comparison, rendering, mobile FPS or soak evidence.

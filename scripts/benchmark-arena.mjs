@@ -12,18 +12,20 @@ const original=compileBuild({tree,talents:tree.empty(),budget:{level:10,earned:0
 const withTriggers=process.argv.includes('--triggers');
 const withControls=process.argv.includes('--controls');
 const withDots=process.argv.includes('--dots')||withControls;
-const triggers=withTriggers||withDots?{rules:[{id:'crit-nova',sourceId:'player',on:'critical',skillId:'nova'}],skills:[{id:'nova',radius:70,maxTargets:16,hit:{base:{fire:20},tags:['fire','area']}}],...(withDots?{ailments:[{skillId:'g0',specs:[{kind:'poison',magnitude:1,durationTicks:30},...(withControls?[{kind:'shock',magnitude:.3,durationTicks:30},{kind:'chill',magnitude:.25,durationTicks:30},{kind:'freeze',magnitude:.5,durationTicks:15}]:[])]},{skillId:'nova',specs:[{kind:'ignite',magnitude:1,durationTicks:30}]}]}:{})}:undefined;
+const withSummons=process.argv.includes('--summons');
+const baseTriggers=withTriggers||withDots?{rules:[{id:'crit-nova',sourceId:'player',on:'critical',skillId:'nova'}],skills:[{id:'nova',radius:70,maxTargets:16,hit:{base:{fire:20},tags:['fire','area']}}],...(withDots?{ailments:[{skillId:'g0',specs:[{kind:'poison',magnitude:1,durationTicks:30},...(withControls?[{kind:'shock',magnitude:.3,durationTicks:30},{kind:'chill',magnitude:.25,durationTicks:30},{kind:'freeze',magnitude:.5,durationTicks:15}]:[])]},{skillId:'nova',specs:[{kind:'ignite',magnitude:1,durationTicks:30}]}]}:{})}:undefined;
+const triggers=withSummons?{...(baseTriggers??{rules:[],skills:[]}),summon:{id:'wisp',manaCost:0,cooldownTicks:1,count:16,durationTicks:60,life:100,moveSpeed:120,range:6,attackTicks:3,damage:8}}:baseTriggers;
 const build={...original,skills:original.skills.map(s=>({...s,cooldownTicks:1,hit:{...s.hit,critChance:withTriggers||withDots?1:s.hit.critChance}}))};
 const percentile=(sorted,p)=>sorted[Math.ceil(sorted.length*p)-1];
 function run(count,mode){
   const enemies=Array.from({length:count},(_,i)=>({id:'e'+i,x:(i%25)*32-384,y:Math.floor(i/25)*32-304,radius:4,life:1e9,shield:0,armor:0}));
-  const arena=new PackArena(build,{x:0,y:0},enemies,42,mode,triggers),times=[];let impacts=0,bursts=0,dotPulses=0;
+  const arena=new PackArena(build,{x:0,y:0},enemies,42,mode,triggers),times=[];let impacts=0,bursts=0,dotPulses=0,minionHits=0;
   for(let i=0;i<700;i++){
-    const angle=i*2.399963229728653;const command={skillId:'g0',aim:{x:Math.cos(angle)*200,y:Math.sin(angle)*200}};
+    const angle=i*2.399963229728653;const command=withSummons&&i%61===0?{skillId:'wisp',aim:{x:0,y:0}}:{skillId:'g0',aim:{x:Math.cos(angle)*200,y:Math.sin(angle)*200}};
     const start=performance.now();const result=arena.step(command);const elapsed=performance.now()-start;
-    if(i>=100){times.push(elapsed);impacts+=result.impacts.length;bursts+=result.bursts.length;dotPulses+=result.impacts.filter(i=>i.via==='dot').length;}
+    if(i>=100){times.push(elapsed);impacts+=result.impacts.length;bursts+=result.bursts.length;dotPulses+=result.impacts.filter(i=>i.via==='dot').length;minionHits+=result.impacts.filter(i=>i.via==='minion').length;}
   }
   times.sort((a,b)=>a-b);
-  return {count,mode,withTriggers,withDots,withControls,ticks:times.length,impacts,bursts,dotPulses,p50:+percentile(times,.5).toFixed(3),p95:+percentile(times,.95).toFixed(3),p99:+percentile(times,.99).toFixed(3),max:+times.at(-1).toFixed(3)};
+  return {count,mode,withTriggers,withDots,withControls,withSummons,ticks:times.length,impacts,bursts,dotPulses,minionHits,p50:+percentile(times,.5).toFixed(3),p95:+percentile(times,.95).toFixed(3),p99:+percentile(times,.99).toFixed(3),max:+times.at(-1).toFixed(3)};
 }
 for(const count of [100,300,500])for(const mode of ['scan','grid'])console.log(JSON.stringify(run(count,mode)));
