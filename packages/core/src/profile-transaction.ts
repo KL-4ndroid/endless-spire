@@ -1,6 +1,8 @@
 import { canonical, object, parseCheckpoint, safeInt } from './checkpoint.ts';
 import { exportProfile, restoreProfile, prepareProfileTransaction, profileTowerSnapshot, MAX_PROFILE_CHARS, type ProfileSave, type ProfileAction, type ProfileContent, type Receipt } from './profile.ts';
 
+import { parseConfigurationAction } from './profile-config.ts';
+
 export const JOURNAL_SCHEMA_VERSION=1;
 export const MAX_JOURNAL_CHARS=2*MAX_PROFILE_CHARS+32_768;
 type LastCommit=Readonly<{revision:number;action:string;receipts:readonly Receipt[]}>;
@@ -27,7 +29,7 @@ function actionText(action:unknown):string{
       if(action.movement!==undefined)point(action.movement);
       break;
     }
-    default:throw new RangeError('Profile transaction: unknown action');
+    default:return canonical(parseConfigurationAction(action));
   }
   const text=canonical(action);check(text.length<=4096,'action size');return text;
 }

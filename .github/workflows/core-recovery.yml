@@ -38,20 +38,3 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Stage isolated configuration candidate
-        run: |
-          for path in profile.ts profile-transaction.ts profile-config.ts; do
-            cp ".github/recovery/$path.txt" "packages/core/src/$path"
-            test "$(git hash-object "packages/core/src/$path")" = "$(git rev-parse "HEAD:.github/recovery/$path.txt")"
-            git hash-object "packages/core/src/$path"
-          done
-          cp .github/recovery/profile-config.test.mjs.txt packages/core/tests/profile-config.test.mjs
-          test "$(git hash-object packages/core/tests/profile-config.test.mjs)" = "$(git rev-parse HEAD:.github/recovery/profile-config.test.mjs.txt)"
-          git hash-object packages/core/tests/profile-config.test.mjs
-          git diff --check
-      - name: Candidate typecheck
-        run: npm run typecheck
-      - name: Candidate full core regression
-        run: npm run test
-      - name: Candidate push guard regression
-        run: npm run test:push-docs

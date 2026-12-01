@@ -88,3 +88,6 @@ P04-02b DOING. Journal schema1 and trusted CAS reference adapter, latest-command
 
 ## LOG-0043 — safe configuration and settlement facts candidate
 Official d8ec99c 294/294 confirmed. Four staged candidate files for preparation-only talents/equipment/socket changes, explicit two-handed displacement confirmation, conservation, same-step settlement facts and 12 tests including a 120-tick reference diagnostic. Candidate CI pending; no runtime changes or payouts. P04-02b DOING.
+
+## LOG-0044 — safe configuration and settlement foundation integrated
+P04-02b pure-core subtask DONE, parent P04-02 remains DOING. Exact tested configuration/profile/journal/test blobs integrated. Actions 46629240792: 296 core +10 guard=306/306, strict typecheck 18 TS. Preparation-only explicit configuration, item/gem/resource conservation and combat-derived same-step settlement facts; no actual economy grants or persistence. 120 idle floor1 tick diagnostic: direct p95 0.122ms, reference prepare p95 3.944ms, identical snapshots; not full CAS or FPS evidence. Realtime path must separate trusted active simulation from necessary atomic settlement/checkpoint boundaries before browser/device gates. Next P04-03 survival lifecycle/retreat/replay; all original gates retained.

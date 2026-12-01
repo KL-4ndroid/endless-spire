@@ -72,3 +72,6 @@ Core: atomic profile journal, exact-record CAS memory reference, idempotent late
 
 ## 2026-12-01 — LOG-0043 (candidate only)
 Stage safe character configuration, asset conservation and combat-derived settlement facts plus 12 tests. Official294/294 baseline confirmed; candidate not yet verified or integrated.
+
+## 2026-12-01 — LOG-0044
+Core: preparation-only talent/equipment/socket actions, explicit offhand displacement confirmation, asset conservation, combat-derived settlement facts and 12 new tests. Full306/306 regression. Reference transaction performance diagnostic exposes serialization overhead; actual payouts, durable storage, optimized realtime path and device gates remain.

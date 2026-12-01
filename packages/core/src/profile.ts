@@ -5,6 +5,7 @@ import type { ArenaCommand, ArenaSearchMode } from './arena.ts';
 import type { TalentState } from './talents.ts';
 import type { EquipmentState } from './equipment.ts';
 import type { Gem } from './gems.ts';
+import { configureProfile, type ConfigurationAction } from './profile-config.ts';
 
 export const PROFILE_SCHEMA_VERSION=1;
 export const MAX_PROFILE_CHARS=72_000_000;
@@ -21,13 +22,15 @@ export type ProfileSave=Readonly<{
   schemaVersion:1;contentVersion:string;profileId:string;revision:number;
   profile:PermanentProfile;survival:SurvivalState;run:string;ledger:RewardLedger;
 }>;
-export type ProfileAction=
+export type ProfileAction= ConfigurationAction
   | Readonly<{kind:'start'}>
   | Readonly<{kind:'step';command?:ArenaCommand;movement?:Readonly<{x:number;y:number}>}>
   | Readonly<{kind:'advance'}>
   | Readonly<{kind:'restart';seed:number}>;
 export type Receipt=Readonly<{kind:'kill'|'first-clear'|'death';id:string}>;
-export type ProfileCandidate=Readonly<{save:ProfileSave;receipts:readonly Receipt[]}>;
+/** Read-only same-step facts for future trusted economic policy; not a payout or claim API. */
+export type SettlementFact=Readonly<{receiptId:string;kind:'kill'|'first-clear';runNumber:number;runSeed:number;floor:number;preLevel:number;preCycle:number;preFrontier:number;enemyId?:string;sourceId?:string}>;
+export type ProfileCandidate=Readonly<{save:ProfileSave;receipts:readonly Receipt[];settlementFacts:readonly SettlementFact[]}>;
 type StarterAssets=Pick<PermanentProfile,'equipment'|'gems'|'resources'>;
 function check(ok:unknown,message:string):asserts ok{if(!ok)throw new RangeError('Profile: '+message);}
 function exact(v:unknown,keys:string):asserts v is Record<string,unknown>{
@@ -99,9 +102,14 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
   const {save,run}=validated(current,c,mode);
   check(expectedRevision===save.revision&&save.revision<Number.MAX_SAFE_INTEGER,'stale or exhausted revision');
   let profile=save.profile,survival=save.survival,ledger=save.ledger;
-  const receipts:Receipt[]=[];
+  const receipts:Receipt[]=[];const settlementFacts:SettlementFact[]=[];
   const before=run.snapshot();
+  const context={runNumber:before.runNumber,runSeed:before.runSeed,floor:before.floor,preLevel:profile.level,preCycle:survival.cycle,preFrontier:survival.frontier};
   switch(action.kind){
+    case 'talent-change':case 'talent-reset':case 'equip':case 'unequip':case 'socket':{
+      check(before.phase==='preparation','configuration requires preparation');
+      profile=configureProfile(profile,action,c);break;
+    }
     case 'start': run.startFloor(buildFor(profile,c));break;
     case 'step':{
       const s=run.step(action.command,action.movement);
@@ -110,11 +118,13 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
         if(event.kind!=='kill'||!event.targetId.startsWith('enemy:')||!(event.sourceId==='player'||event.sourceId.startsWith('minion:')))continue;
         const k=killId(save.profileId,s.runNumber,s.floor,event.targetId);
         check(!active.has(k),'duplicate kill event');active.add(k);receipts.push({kind:'kill',id:k});
+        settlementFacts.push({...context,kind:'kill',receiptId:k,enemyId:event.targetId.slice('enemy:'.length),sourceId:event.sourceId});
       }
       ledger={...ledger,activeKillIds:[...active].sort()};
       if(s.highestCleared>profile.highestCleared){
         check(s.highestCleared===profile.highestCleared+1,'nonsequential first clear');
-        receipts.push({kind:'first-clear',id:firstClearId(save.profileId,s.highestCleared)});
+        const receiptId=firstClearId(save.profileId,s.highestCleared);
+        receipts.push({kind:'first-clear',id:receiptId});settlementFacts.push({...context,kind:'first-clear',receiptId});
         profile={...profile,highestCleared:s.highestCleared};
         ledger={...ledger,firstClearIds:firstClears(save.profileId,profile.highestCleared)};
       }
@@ -135,5 +145,5 @@ export function prepareProfileTransaction(current:ProfileSave,expectedRevision:n
     ledger={...ledger,retiredKills,activeKillIds:[]};
   }
   const next:ProfileSave={...save,revision:save.revision+1,profile,survival,run:run.exportCheckpoint(),ledger};
-  return {save:restoreProfile(exportProfile(next,c),c,mode),receipts:detach(receipts)};
+  return {save:restoreProfile(exportProfile(next,c),c,mode),receipts:detach(receipts),settlementFacts:detach(settlementFacts)};
 }

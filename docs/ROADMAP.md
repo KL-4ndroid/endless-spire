@@ -71,3 +71,5 @@ LOG-0038: tower wrapper checkpoint schema1 complete (P04-02a), nine new tests, f
 LOG-0040: P04-02b first profile/receipt reference core implemented, 10 new tests, full284/284. Next atomic commit/ack/retry and repeat-ascent validation before survival lifecycle; no XP/loot payouts, storage or balance/device gate.
 
 LOG-0042: P04-02b second stage atomic journal/CAS/ack reference and repeat-ascent validation integrated, 10 new tests, full294/294. Safe configuration, trusted settlement and performance boundary next; browser durable storage, economic payouts, survival lifecycle and original gates remain.
+
+LOG-0044: P04-02b pure-core foundation DONE (safe configuration/conservation and same-tick reward facts integrated, 12 new tests, full306/306). Parent P04-02 remains DOING; P04-03 survival lifecycle next. Reference transaction p95 3.944ms vs direct 0.122ms in one 120-idle-tick floor1 headless diagnostic, equivalent snapshots; realtime transaction separation, actual economy/durable storage and all original performance/device gates remain.
