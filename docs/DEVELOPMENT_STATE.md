@@ -148,3 +148,6 @@ New branch baseline CI 46654162922 exact 2efbc1c, 374/374, strict typecheck. P05
 
 ## LOG-0063 — deterministic loot policy verified and integrated
 Actions 46655823445 exact base 0216c345, 374 baseline and 386 candidate tests passed, strict typecheck; two exact tested blobs moved into core. P05-01b.1 pure planning verified, P05-01b DOING. No item instantiation, actual payout, persistence or final economy. Next confirm official integration CI, then b.2 equipment instances and genuine legendary Build behavior. All gates remain.
+
+## LOG-0064 — equipment instance candidate
+Official b.1 CI46659633327 386/386, exact 7b80286. b.2a staged profile-scoped reversible IDs, complete receipt mapping, collision rejection, sorted level-eligible base pool and affix feasibility, independent base/affix RNG, non-legendary detached instances with empty graphs. 12 tests pending isolated CI (398 expected). No payout, ownership or runtime changes; b.2b sockets, b.2c/d legendary definition/actual behavior, b.2e acceptance and all original gates remain.

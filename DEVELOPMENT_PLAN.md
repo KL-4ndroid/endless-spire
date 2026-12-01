@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：62（LOG-0063）  
-目前里程碑：V0.5 第二階段 P05-01b.1 確定性掉落政策已驗證386/386，整合exact tested blobs。  
+計畫修訂：63（LOG-0064）  
+目前里程碑：V0.5 P05-01b.1 正式386/386；b.2a裝備實例/詞綴隔離候選。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：核對b.1正式整合CI 386/386，再進入P05-01b.2裝備實例（先普通/魔法/稀有及插槽，再傳奇真實Build效果）；b.3–b.5及原gate保留。
+下一個任務：b.2a隔離CI（預期398）驗證及exact blob整合；後續b.2b插槽/連線、b.2c傳奇定義與資格、b.2d實際Build效果、b.2e相容性驗收；b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -167,3 +167,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 61 / LOG-0062：新分支正式 CI 46654162922 exact checkout 2efbc1c，364 core+10 guard=374/374、strict typecheck。容器 DNS 仍無法 checkout，沿用只讀隔離候選 CI。b.1 暫定 loot-prototype-v1、獨立數量/權重/ilvl/特殊資格、receipt domain RNG、affix count，12 新測試，預期386；候選尚未測/整合。b.2–b.5 依交接原驗收，父項與耐久/經濟/實機 gate 保留。
 
 - rev 62 / LOG-0063：Actions 46655823445/job 142671864537 exact checkout 0216c345，baseline374/374、candidate376 core+10 guard=386/386，strict typecheck、zero fail/cancelled/skipped/todo。整合兩個exact tested blobs，移除隔離候選和專屬CI步驟。P05-01b DOING；下一步正式整合CI核對及b.2裝備實例/傳奇質變，原gate不移除。
+
+- rev 63 / LOG-0064：正式7b80286 Actions46659633327 386/386、strict typecheck、兩b.1 blob一致。b.2a隔離候選：角色檔案內可逆base36 item ID、完整drop receipt對應、occupied ID拒絕碰撞、排序基底及全pool詞綴可行性、獨立子seed、普通/魔法/稀有實例；12新測試預期398，待CI，不改runtime。b.2b–e及所有原gate保留。
