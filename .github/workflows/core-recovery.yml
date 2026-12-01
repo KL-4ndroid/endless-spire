@@ -38,17 +38,3 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Stage isolated experience policy candidate
-        run: |
-          cp .github/recovery/experience.ts.txt packages/core/src/experience.ts
-          cp .github/recovery/experience.test.mjs.txt packages/core/tests/experience.test.mjs
-          test "$(git hash-object packages/core/src/experience.ts)" = "$(git rev-parse HEAD:.github/recovery/experience.ts.txt)"
-          test "$(git hash-object packages/core/tests/experience.test.mjs)" = "$(git rev-parse HEAD:.github/recovery/experience.test.mjs.txt)"
-          git hash-object packages/core/src/experience.ts packages/core/tests/experience.test.mjs
-          git diff --check
-      - name: Candidate typecheck
-        run: npm run typecheck
-      - name: Candidate full core regression
-        run: npm run test
-      - name: Candidate push guard regression
-        run: npm run test:push-docs

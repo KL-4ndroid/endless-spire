@@ -121,3 +121,6 @@ P04-03 DONE (pure core). Actions 46645203498: 338 core +10 guard=348/348, strict
 
 ## LOG-0054 — XP policy candidate
 P05-01a DOING. Staged provisional XP curve, level/talent-point math, floor/enemy-rank and pre-reward survival/level-difference factors, pure kill-fact evaluation and frozen growth helper, 10 tests. Pending isolated CI (358 expected). No active profile payouts or schema changes yet. Next integrate into same CAS candidate and preserve frozen combat Build.
+
+## LOG-0055 — experience policy integrated
+Actions 46646695396: 348 core +10 guard=358/358, 20 TS strict typecheck. Exact tested policy and test blobs integrated. P05-01a DOING; actual payout, frozen encounter Build, save compatibility and fault tests next.

@@ -105,3 +105,6 @@ Tests: five integrated survival lifecycle cases accepted, full348/348. P04-03 pu
 
 ## 2026-12-01 — LOG-0054 (candidate only)
 Stage provisional XP/level/talent rules, same-tick kill-fact evaluation and frozen growth helpers, 10 tests. No runtime payout or schema change.
+
+## 2026-12-01 — LOG-0055
+Core: verified provisional experience policy and frozen growth helper, 10 tests, full358/358. Actual profile payout remains pending.

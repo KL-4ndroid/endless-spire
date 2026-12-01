@@ -57,3 +57,6 @@ Current-ascent frontier/replay cursor/serial, deterministic replay seed, legacy 
 
 ## LOG-0054 — candidate growth boundary
 Pure XP policy and frozen level/earned input helper only. No profile/journal schema change or actual payout yet. Next store verified encounter growth inputs with checkpoint, recompile from trusted content and preserve active build across permanent level/point increases; apply XP within same candidate and CAS, not from historical ack. Future in-combat gem growth requires extending frozen inputs. Legacy arbitrary growth counters must not be silently discarded.
+
+## LOG-0055 — growth policy verified
+358/358. No active profile payout yet; frozen encounter state and actual atomic reward transaction next.

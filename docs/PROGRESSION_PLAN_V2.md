@@ -42,3 +42,6 @@ P04-03 pure-core complete, 348/348. P05-01a now next. Keep pre-reward snapshot a
 
 ## LOG-0054 — provisional XP policy candidate
 xp-prototype-v1 uses current-level XP; next-level cost 100+35(L-1)+5(L-1)^2, carry excess, one point per level, cap1000 and no extra credit at cap. Monster level 2F-1; normal base10+2(F-1), elite×3, boss×6. Overlevel ≤2 (including lower player level):100%, 3–5:85%, 6–9:50%, ≥10:15%. Highest survival tier +5/10/15/20/25%, single integer floor per kill using pre-tick context. No mastery or first-clear payout yet. Provisional +4 life/+2 mana per level, frozen growth input helper; actual profile payout and versioned frozen Build integration next. All values require XP/min and multi-build balance; no final tuning claims.
+
+## LOG-0055 — experience policy verified
+xp-prototype-v1 policy and growth helper tested (358/358), provisional only. Actual same-candidate payout and frozen encounter Build integration next.
