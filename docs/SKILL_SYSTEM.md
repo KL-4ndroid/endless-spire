@@ -52,3 +52,6 @@ Full438/438 candidate regression verifies next-tick poison application, exact ra
 
 ## LOG-0076 — natural summon expiry candidate
 Optional summon-expiry-burst capability only with equipped soul-ember and active summon. Existing endTick<s.tick removal, capture living minions, resolve at end of enemy actions if owner alive/encounter active; each uses compiled fire burst once, nearest16, minion-expiry impact and summon-expiry tag. No repeated modifiers or player-only proc, preserve ownership, clean killed enemy warnings. Existing death burst and ordinary checkpoint shape retained, pending448 CI.
+
+## LOG-0077 — death versus expiry fixture boundary
+Initial isolated case246 expected a minion death but received none. Static analysis of first lock and 100-life owner indicates owner cleanup before death. Test-only owner life10000 and explicit first hit, source, owner survival, death tick4, duration3/12 and policy on/off checks; preserve one death, expected death burst hits and zero expiry. Runtime unchanged, full448 pending.

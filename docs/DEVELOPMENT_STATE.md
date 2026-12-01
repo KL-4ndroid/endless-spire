@@ -187,3 +187,6 @@ Actions46687363422 exact ed268d23, baseline428/428 and corrected candidate438/43
 
 ## LOG-0076 — Soul Ember natural expiry candidate
 Official d.2 CI46693464630 exact7d8fe490 438/438. Staged trusted amulet and equipped summon-only capability, capture living natural expirations at original removal boundary, one fire area burst per minion after enemy actions if owner alive and encounter active, compiled burst radius/damage and nearest16, no death/terminal/replacement duplication. Existing checkpoint shape; ten tests pending448 candidate CI. No payout; remaining definition disabled, P05-01b DOING.
+
+## LOG-0077 — Soul Ember death fixture correction
+Actions46695519302 exact8c76c035 baseline438/438; isolated strict typecheck passed, 437/438 core, death case expected1 actual0, candidate guard not run. Static root cause: initial enemy lock targets player and 100 damage defeats 100-life owner before minion death. Correct only fixture maxLife10000, retain all assertions and add explicit lock/hit/owner survival/source/death tick and final living tick coverage with both policies. No runtime or active core changes; full448 candidate revalidation pending.

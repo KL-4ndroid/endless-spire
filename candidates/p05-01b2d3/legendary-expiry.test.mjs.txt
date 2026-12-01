@@ -52,10 +52,24 @@ test('expiry uses fire resistance and shields, with no second modifier applicati
   const r=untilExpiry(w),damage=b.arenaEffects.summon.deathBurst.damage*.5;assert.equal(expiry(r)[0].damage,damage);assert.equal(w.snapshot().enemies[0].life,1000-(damage-5));assert.equal(w.snapshot().enemies[0].shield,0);
 });
 test('death before expiry never becomes natural expiry with or without death keystone',()=>{
-  for(const policy of [false,true]){
-    const b=build({policy,spec:{durationTicks:12}}),w=arena(b,[mobile('a',6,1000),enemy('b',20,0,1000)]);w.step(cmd);
-    let deaths=0,bursts=0;for(let i=0;i<18;i++){const r=w.step(undefined,{x:-1,y:0});deaths+=r.events.filter(x=>x.kind==='kill'&&x.targetId.startsWith('minion:')).length;bursts+=r.impacts.filter(x=>x.via==='minion-burst').length;assert.deepEqual(expiry(r),[]);}
-    assert.equal(deaths,1);assert.equal(bursts,policy?2:0);
+  for(const policy of [false,true])for(const durationTicks of [3,12]){
+    // The first windup locks the player (equal starting distance). Keep the owner alive,
+    // then retreat so the next windup locks the stationary minion instead.
+    const b=build({policy,spec:{durationTicks},stats:{maxLife:10000}}),w=arena(b,[mobile('a',6,1000),enemy('b',20,0,1000)]);w.step(cmd);
+    const m=w.snapshot().minions[0];assert.equal(w.snapshot().windupTargets['enemy:a'],'player');
+    const first=w.step(undefined,{x:-1,y:0});assert.equal(first.playerDefeated,false);
+    assert.ok(first.enemyActions.some(a=>a.kind==='hit'&&a.targetId==='player'&&a.lifeLost>0));
+    assert.equal(w.snapshot().minions[0].id,m.id);assert.deepEqual(expiry(first),[]);
+    let deaths=0,bursts=0,deathTick=0;
+    for(let i=0;i<18;i++){
+      const r=w.step(undefined,{x:-1,y:0});assert.equal(r.playerDefeated,false);
+      const killed=r.events.filter(x=>x.kind==='kill'&&x.targetId.startsWith('minion:'));
+      for(const k of killed){assert.equal(k.targetId,m.id);assert.equal(k.sourceId,'enemy:a');deathTick=r.tick;}
+      deaths+=killed.length;bursts+=r.impacts.filter(x=>x.via==='minion-burst').length;assert.deepEqual(expiry(r),[]);
+    }
+    assert.equal(deaths,1);assert.equal(deathTick,4);assert.ok(deathTick<=m.endTick);
+    if(durationTicks===3)assert.equal(deathTick,m.endTick);
+    assert.equal(bursts,policy?2:0);assert.deepEqual(w.snapshot().minions,[]);
   }
 });
 test('owner defeated on expiry tick cancels expiry; prior owner defeat clears minions',()=>{

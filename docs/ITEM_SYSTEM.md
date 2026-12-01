@@ -62,3 +62,6 @@ Corrected candidate438/438 full regression and strict typecheck; six exact teste
 
 ## LOG-0076 — Soul Ember candidate
 Trusted soul-ember amulet ilvl39, equipped with summon active only; one natural expiry burst per living minion removed at original endTick boundary. After enemy actions if owner alive and encounter not cleared. Reuse resolved fire-area deathBurst spec (prototype35 radius/30 base damage), nearest16 stable ID tie, preserve minion attribution and cast, distinct impact/tag. Death/terminal cleanup cannot trigger expiry; summon capacity unchanged, no replacement introduced. No new save fields, no payout, pending448 candidate CI.
+
+## LOG-0077 — Soul Ember death fixture correction
+Initial candidate passed437/438 core with one death scenario failure; first lock targets player and original fixture owner dies before minion. Increase test-only owner life, preserve death/expiry assertions, cover last living tick and both keystone policies. No item or combat rule change; candidate guard not run, full448 pending.
