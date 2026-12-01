@@ -90,3 +90,6 @@ Record failed extraction candidate regression (319/320 core, guard not run); cor
 
 ## 2026-12-01 — LOG-0049
 Core: interruptible combat extraction, provisional 90 ticks, damage/input cancellation, death/clear priority, atomic retreat with final-tick kill retirement and tower v2 compatibility; 13 new tests, full331/331. Replay, economy and durable storage pending.
+
+## 2026-12-01 — LOG-0050 (candidate only)
+Stage tower replay lifecycle, encounter identity and v3 migration with 12 tests; official331/331 confirmed. Runtime unchanged pending CI.

@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：48（LOG-0049）  
+計畫修訂：49（LOG-0050）  
 目前里程碑：V0.4 第七批第二階段戰鬥撤離核心完成；331/331 完整回歸；回溯及原gate待完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-03 第三階段高塔回溯：當前ascent frontier、replay cursor、獨立encounter ID、逐層返回/no-skip、獎勵與生存去重及死亡/撤離驗收；331基準＋新增完整回歸。
+下一個任務：P04-03 第三階段回溯候選隔離CI預期343項；驗證實際回溯、逐層返回、ID/seed及舊存檔、死亡/撤離/CAS；通過後整合，再做整體生命週期驗收。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -139,3 +139,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 47 / LOG-0048：首次候選CI 46633343264：原318全過，候選typecheck PASS、319/320 core（1 fail，死亡同tick fixture等待500ticks超時）、候選guard未跑。延長搜尋並改真實90tick channel，新增最後tick真實擊殺退休/ack測試；候選runtime未改，13新測試待完整331回歸，不跳過失敗。
 
 - rev 48 / LOG-0049：修正後 Actions 46633890230 完整成功，321 core+10 guard=331/331，19 TS strict typecheck；13新增測試、五個exact tested blobs整合。保留首次失敗記錄LOG-0048；真正90tick死亡優先與final tick擊殺退休/ack已驗證。P04-03 DOING，下一步回溯，經濟/實機/持久化gate保留。
+
+- rev 49 / LOG-0050：正式793e5e1 CI 331/331確認；回溯候選ascentCleared/replay/replaySerial、獨立seed與kill IDs、逐層返回、tower v3相容v1/v2；12新測試待CI，候選runtime未整合，P04-03 DOING。

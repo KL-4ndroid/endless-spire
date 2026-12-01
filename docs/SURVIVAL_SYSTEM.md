@@ -33,3 +33,6 @@ First candidate run failed the exact-completion death test because its distant-p
 
 ## LOG-0049 — interruptible combat extraction implemented
 90 fixed ticks (3 seconds at 30Hz, provisional), begin/cancel, actual player damage including shield or active input cancels, no invulnerability, death > normal clear > damage > input > completion. Successful extraction atomically returns to fresh 1F run, preserves streak/assets, records one retreat and retires all owned kills including final tick. Actual lethal 90-tick channel and synthetic valid boundary with actual clear/final-tick projectile kill events verified; first candidate fixture timeout corrected and retained in log. Full331/331 passed; tower v2 restores v1 with null channel. Replay next, actual economic bonus and durable storage pending.
+
+## LOG-0050 — backtracking candidate
+Only safe-phase previously cleared floors in current ascent at/below cursor; no same-floor reselect during preparation, no forward jump. Each replay encounter gets a monotonic serial and deterministic fresh seed, ordinary original encounter stream unchanged. Replay never increments ascent/streak/best or first-clear receipts. Advance sequentially through replay path to frontier+1. Death/reset/retreat clear ascent and serial, preserve appropriate permanent records and streak. Pending CI; scaled XP/loot remains P05.

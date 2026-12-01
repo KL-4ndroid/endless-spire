@@ -48,3 +48,6 @@ Tower v2 stores extractionStartedTick; v1 accepted with null, phase/tick bounds 
 
 ## LOG-0049 — extraction checkpoint implemented
 Tower v2 nullable extractionStartedTick with v1 null conversion; validated phase, tick and counter bounds, no wall-clock progress. Outer profile/journal v2 unchanged shape, new begin/cancel and step-retreat acknowledgement. Completion retires old arena and all owned kills, including final-tick kills, with old-run generated floor scope validation. Actual CAS fault/retry and latest acknowledgement verified, 331/331. No historical authenticity guarantee or durable browser persistence; replay next.
+
+## LOG-0050 — candidate tower v3
+Tower v3 adds ascentCleared/replay/replaySerial, restores v1/v2 as nonreplay with inferred ascent, preserves old encounter identity and v2 channel. Outer profile/journal v2 unchanged; replay kill IDs add /replay-N/, settlement facts include serial/seed/replay, CAS backtrack and final-tick replay kill validation. No actual reward grants or durable storage yet.

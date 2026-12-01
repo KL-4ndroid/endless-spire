@@ -50,3 +50,6 @@ Tower checkpoint v2 includes nullable extractionStartedTick; v1 restore null. Be
 
 ## LOG-0049 — combat extraction implemented
 Tower v2 checkpoint with nullable extractionStartedTick and v1 compatibility; explicit begin/cancel, 90 fixed ticks provisional; death/clear/damage/input precede completion. New run at 1F on successful exit, no instant combat escape. Full331/331; actual 90-tick lethal case and synthetic valid channel boundary with real clear/final projectile kill case verified. Replay and explicit future schema evolution next.
+
+## LOG-0050 — candidate replay lifecycle
+Current ascent frontier distinct from permanent record; safe backtrack at/below cursor and within cleared frontier. Replay serial monotonic until run reset; new deterministic seed, sequential return through cleared floors. v3 checkpoint with legacy v1/v2 migration. Pending full CI.

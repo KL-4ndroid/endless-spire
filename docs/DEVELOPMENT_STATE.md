@@ -106,3 +106,6 @@ Run 46633343264 failed: baseline318 passed, candidate typecheck passed, 319/320 
 
 ## LOG-0049 — interruptible combat extraction integrated
 P04-03 DOING. Corrected candidate Actions 46633890230: 321 core +10 guard=331/331, strict typecheck 19 TS, exact five tested blobs integrated. Prior failed fixture timeout retained in LOG-0048. Actual 90-tick successful and lethal channels, life/shield damage, input cancellation, reload and CAS fault/ack passed; synthetic valid channel boundary with actual combat ticks covers clear priority and final-tick retired kills. Tower v2 reads v1 with no channel; profile/journal v2 shape unchanged. No economy payout or browser persistence. Next replay/ascent frontier, fresh encounter identity and no-skip tests.
+
+## LOG-0050 — replay candidate pending
+Official793e5e1 331/331 confirmed. Staged current-ascent frontier, replay cursor/serial, fresh deterministic encounter seed/IDs, sequential return, replay-aware ledger and tower v3 migration, 12 new tests. Pending isolated CI; P04-03 DOING.
