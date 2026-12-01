@@ -196,3 +196,6 @@ Actions46696844891 exact6c48b8c9 baseline438/438, candidate437/438 core and stri
 
 ## LOG-0079 — Soul Ember action contract and tick diagnostics
 Actions46698512656 exact64e3db8b baseline438/438, candidate437/438 core and strict typecheck passed. Case246 miss assertion expected optional targetId absent from ordinary melee action summaries. Use prior lock, enemy ID, zero-damage miss and unchanged life/no player damage; preserve all actual death, expiry, and guardian checks. Add bounded per-tick diagnostic with before/after lifecycle, locks, actions/events/impacts; failure prints current full scenario then rethrows. Candidate test only, full448 pending.
+
+## LOG-0080 — Soul Ember verified and integrated
+Actions46701779728 exact bc765e32, baseline438/438 and corrected candidate448/448, strict typecheck; six exact tested blobs integrated, isolation removed. Six tick traces verify melee tick8 and guardian tick31 actual minion death, both keystone states and last living tick, no expiry duplication. Normal expiry, mitigation, capacity, terminal cleanup and checkpoint/grid/scan verified. No actual payout; thunder-end disabled. Official integration CI first, then d.4; P05-01b DOING.

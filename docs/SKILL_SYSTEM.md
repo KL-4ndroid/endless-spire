@@ -61,3 +61,6 @@ Second isolated run 437/438 core; first hit assertion failed. Use existing teste
 
 ## LOG-0079 — ordinary melee action contract
 Ordinary melee hit/miss summaries omit targetId; actual lock is in windupTargets and damage/kill attribution in CombatEvent. Candidate assertion corrected without changing engine output. Bounded tick diagnostics preserve actual lifecycle/locks/actions/events/impacts for failure investigation; existing death versus expiry checks retained. Candidate437/438 core before correction, full448 pending.
+
+## LOG-0080 — natural summon expiry verified
+Full448/448 candidate regression; actual melee death tick8 and guardian death tick31 (duration30/120, both policy states), owner survives, one minion kill each and zero expiry; death policy gives two/one hits respectively. Separate natural expiry, target cap, mitigation, capacity, terminal cleanup and checkpoint/grid/scan verified. Test diagnostics retained; runtime unchanged since LOG-0076. Exact blobs integrated, official CI pending. Next chain finale must preserve local scope, actual chain jump, cast dedupe and bounded nonrecursive burst.

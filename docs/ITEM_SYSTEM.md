@@ -71,3 +71,6 @@ Second candidate run failed first-hit assertion, not a demonstrated runtime expi
 
 ## LOG-0079 — Soul Ember validation correction
 Third isolated run failed ordinary miss assertion because ordinary melee EnemyAction summaries omit optional targetId. Verify prior player lock, enemy ID, zero damage, unchanged owner life and event attribution; keep guardian target IDs and all death/expiry requirements. Add trace diagnostics without runtime or item changes; pending448.
+
+## LOG-0080 — Soul Ember verified
+Corrected candidate448/448 and strict typecheck; six exact tested blobs integrated. Equipped soul-ember with summon uses compiled fire burst at natural removal boundary once, nearest16, owner alive/encounter active only. Six actual tick traces verify no expiry on death, including final living tick and both death policies. Only three trusted core items enabled; no generation/payout, thunder-end remains disabled. Official integration CI pending; d.4–5 and b.2e required.

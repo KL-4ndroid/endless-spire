@@ -24,7 +24,7 @@ function fire(b,e=pack(),seed=42,mode='grid'){const w=new PackArena(b,{x:0,y:0},
 test('trusted splitfeather item enabled; remaining unsupported definitions stay preview-only',()=>{
   const bow=item();assert.doesNotThrow(()=>catalog.validateItem(bow));assert.equal(enabledLegendaryDefinition('splitfeather').effect.kind,'attack-volley');
   const copy=enabledLegendaryDefinition('splitfeather');copy.effect.projectiles=99;assert.equal(enabledLegendaryDefinition('splitfeather').effect.projectiles,3);
-  for(const id of ['soul-ember','thunder-end','fake']){assert.throws(()=>enabledLegendaryDefinition(id));if(id!=='fake'){const d=legendaryDefinition(id);assert.throws(()=>catalog.validateItem({...bow,baseId:d.baseId,itemLevel:39,legendaryId:id}));}}
+  for(const id of ['thunder-end','fake']){assert.throws(()=>enabledLegendaryDefinition(id));if(id!=='fake'){const d=legendaryDefinition(id);assert.throws(()=>catalog.validateItem({...bow,baseId:d.baseId,itemLevel:39,legendaryId:id}));}}
 });
 test('legendary validation rejects missing/foreign ID, extra payload, mismatched base or ilvl and random affixes',()=>{
   const bow=item();
