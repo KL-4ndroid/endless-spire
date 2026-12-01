@@ -50,3 +50,6 @@ Approved permanent progression plan 2.0, eleven work packages, four logical save
 
 ## 2026-12-01 — LOG-0036 (tooling only)
 Attempt private-repo core regression workflow to recover testing environment; not a release or tested core change.
+
+## 2026-12-01 — LOG-0037 (tooling only)
+Full 265-test baseline recovered on GitHub Actions; stage checkpoint candidate for isolated regression and short-lived private source recovery archive. No runtime changes.

@@ -67,3 +67,6 @@ P04-02a candidate patch (tower.ts +9 new tests) prepared locally against byte-id
 
 ## LOG-0036 — core recovery workflow attempt
 A limited read-only PR workflow attempts exact checkout and all three core regression commands on GitHub Actions. No runtime change or verified CI result at commit time; P04-02a remains blocked until actual baseline passes and candidate regression is verified. Local partial recovery remains 20/37. All browser and full CI gates retained.
+
+## LOG-0037 — complete baseline recovered on GitHub Actions
+Run 46615071303 success, 37/37 tracked source/test/tool blobs, strict typecheck, 255 core +10 guard all passed (zero skipped/fail). Local workspace still 20/37/DNS unresolved; use GitHub Actions for candidate validation. P04-02a DOING, staged patch not active source, candidate tests pending. Seven-day private source archive requested; full browser/CI release gates retained.

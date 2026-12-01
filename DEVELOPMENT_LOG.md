@@ -326,3 +326,9 @@
 - 基底 97d13d1baa8a898c0b897dc588dc9a58d6d4901a；feature/v0.1-core，PR #2。確認遠端 head 未變、本地恢復資料及候選補丁仍存在，20/37 byte-identical、17 缺、0 不符；前次局部51/51通過非本批重跑。DNS getent hosts github.com 無結果。
 - 增加 .github/workflows/core-recovery.yml：僅同 repo feature/v0.1-core PR 對 main，checkout 精確 head SHA、contents:read、persist-credentials:false、Node22.16.0 與既有 package.json pin TypeScript5.8.3，執行 typecheck/core/push guard。無部署、無 secrets 或寫入 repository、無其他服務轉存；使用 GitHub Actions 額度。僅工具環境變更，不改 runtime、測試或存檔。不預先宣稱 workflow 已跑或保護已建立；以實際 run/log 驗證。
 - P04-02a 仍 BLOCKED，完整265項及候選9項待執行；保留 P01-03b 原瀏覽器/CI/推送範圍及 lockfile 驗收，暫不合併 main。若 workflow 無權建立或無法執行，恢復完整私有工作區後再推進。
+
+## 2026-12-01｜V0.4 / LOG-0037｜核心基準完整恢復與候選驗證
+- 基底 48e281464851977bca1c6c13ca65c65b6c106af2；GitHub Actions run 46615071303 / job 142529902587 結束 success。從實際 job logs 核對 checkout 精確 48e281464851977bca1c6c13ca65c65b6c106af2，37/37 source/test/config/tool blob SHA 全符（15 TS、14 core tests）。npm run typecheck PASS；npm run test 255/255；npm run test:push-docs 10/10；各 fail/skipped/cancelled/todo=0，完整265。Node22.16.0 setup、TS依package pin；runner Git2.56.1。actions checkout/setup-node v4 Node20 runtime 被 runner 強制改24的警告；非 core 執行 Node 版本變更，後續 pin/action 升級審查，非完整 CI/browser gate。
+- 本地20/37已驗證原始檔仍在，重新執行選定41 core+10 guard皆通過；17缺檔，DNS未修復。不再因本地下載問題阻塞完整驗證，改用私有 repo Actions。新增以git archive 封存本次精確 tracked source（不含 .git、node_modules、未追蹤資料），私有 workflow artifact 保存7天，供恢復；非公開部署、非完整git歷史。未確認 artifact 或本地傳輸成功。
+- 將 LOG-0035 候選補丁置於 .github/recovery/P04-02a-tower-checkpoint.patch（僅資料，非 runtime），workflow 在基準全過後以 SHA256 06307624825fbe48657a58c11f14f8f9323014811a1e7727365da3dcb15b206b 驗證、git apply --check、套用至 runner 工作樹、檢查實際blob SHA、重跑三套指令。所有候選測試尚待跑；不將候選 runtime 推至正式分支、無自動提交。候選通過後才移入 runtime 並移除暫存補丁。P04-02a DOING；未完成P04-02b/03；不合併 main。
+
