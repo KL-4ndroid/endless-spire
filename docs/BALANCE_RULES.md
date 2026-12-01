@@ -21,3 +21,15 @@ Synthetic high-frequency storm-bolt scatter+chain with cooldown 1, stationary 10
 |500|scan|0.999|1.806|2.875|4.124|4689|
 |500|grid|0.562|0.864|1.585|4.292|4689|
 Different modes tested sequentially; timing affected by JIT/GC/host load. Some max spikes remain; no guarantee of improvement in every workload. Four tests independently compare exact results and state (not just impact count). Future use repeated alternating runs, clustered and moving packs, full runtime effects, named reference devices and frame/latency/memory measurements.
+
+## LOG-0018 — event adapter headless regression
+Same benchmark script and synthetic workload as LOG-0017, now includes actual event allocation. Single container run per mode, 100 warmup +600 measured ticks. Values ms:
+| enemies | mode | p50 | p95 | p99 | max | measured impacts |
+|---:|---|---:|---:|---:|---:|---:|
+|100|scan|0.463|0.722|1.087|2.351|231|
+|100|grid|0.239|0.408|0.537|0.678|231|
+|300|scan|0.658|1.359|1.753|3.057|3921|
+|300|grid|0.386|0.617|0.805|1.261|3921|
+|500|scan|0.902|1.277|1.484|1.701|4689|
+|500|grid|0.543|0.761|0.962|1.249|4689|
+Equal impacts across scan/grid; existing exact-state equivalence tests pass including events. Not a controlled cross-version performance improvement claim; no scheduler execution, DOT, rendering, 1,000-shot stress, 10-minute memory soak or real-device frame measurements. Repeat as runtime grows.

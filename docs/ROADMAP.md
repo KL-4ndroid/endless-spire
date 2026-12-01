@@ -33,3 +33,5 @@ LOG-0015: P03-01 started with static PackArena projectile travel, swept collisio
 LOG-0016: player movement and optional pursuit/windup melee AI, dodge by movement, armor/shield damage and terminal player defeat implemented in PackArena. Next spatial index and dense-pack measurements, then unified state/events/DOT/checkpoint. No full V0.3 or game release gate passed.
 
 LOG-0017: dense-pack smoothness owner-confirmed release requirement. Grid broad phase and scan equivalence tests, initial 100/300/500 enemy headless benchmark implemented. Next unified combat events/state/checkpoint and stress regressions with DOT/triggers, later actual browser device tests and cosmetic quality budgets. Preserve 1,000-projectile/10-minute soak gates and document device-specific targets; no FPS claim from headless data.
+
+LOG-0018: shared CombatEvent/StableIds, cross-tick roots, live life costs and external scheduler intent compatibility implemented. Next actual bounded scheduler/area trigger execution and dense-event safety, then DOT/dynamic entities/checkpoint. 117 local cases pass, 52 older cases not rerun. No complete V0.3 gate; retain performance and device requirements.

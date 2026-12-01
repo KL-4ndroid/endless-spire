@@ -1,6 +1,8 @@
 import { SeededRng, TICKS_PER_SECOND } from './index.ts';
 import { resolveHit, type Defense } from './damage.ts';
 import { requireBuildCapabilities, type CompiledBuild } from './build.ts';
+import { StableIds, contextualizeEvents, type CombatEvent } from './events.ts';
+import { canPayKeystoneCost } from './keystones.ts';
 
 type Vec=Readonly<{x:number;y:number}>;
 export type EnemyAI=Readonly<{moveSpeed:number;attackRange:number;damage:number;windupTicks:number;cooldownTicks:number}>;
@@ -8,8 +10,8 @@ export type ArenaEnemy=Readonly<Defense&Vec&{id:string;radius:number;ai?:EnemyAI
 type Enemy=Omit<ArenaEnemy,'life'|'shield'|'x'|'y'>&{life:number;shield:number;x:number;y:number};
 type Skill=CompiledBuild['skills'][number];
 type Shot={castId:number;skillId:string;x:number;y:number;dx:number;dy:number;remaining:number;pierces:number;chained:boolean};
-type Cast={id:number;hitIds:string[]};
-type State={tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
+type Cast={id:number;rootId:number;hitIds:string[]};
+type State={tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
 export type ArenaCommand=Readonly<{skillId:string;aim:Vec}>;
 export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain';damage:number;critical:boolean;defeated:boolean}>;
 export type EnemyAction=Readonly<{enemyId:string;kind:'windup'|'hit'|'miss';damage:number;shieldLost:number;lifeLost:number}>;
@@ -51,21 +53,21 @@ export class PackArena {
   private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid'){
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
-    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement']);
+    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost']);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
     for(const k of ['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const)check(valid(this.stats[k],k==='maxLife'?1:0,1e9),'resource stat');
-    for(const s of build.skills){check(/^[A-Za-z0-9_-]{1,80}$/.test(s.id)&&!this.skills.has(s.id)&&[1,3].includes(s.projectiles)&&integer(s.pierces,0,2)&&integer(s.chains,0,2)&&valid(s.manaCost,0,1e9)&&s.lifeCost===0&&integer(s.cooldownTicks,1,1000000),'skill contract');resolveHit(s.hit,{life:1,shield:0,armor:0},new SeededRng(0));this.skills.set(s.id,copy(s));}
+    for(const s of build.skills){check(/^[A-Za-z0-9_-]{1,80}$/.test(s.id)&&!this.skills.has(s.id)&&[1,3].includes(s.projectiles)&&integer(s.pierces,0,2)&&integer(s.chains,0,2)&&valid(s.manaCost,0,1e9)&&valid(s.lifeCost,0,1e9)&&integer(s.cooldownTicks,1,1000000),'skill contract');resolveHit(s.hit,{life:1,shield:0,armor:0},new SeededRng(0));this.skills.set(s.id,copy(s));}
     const ids=new Set<string>();
     for(const e of enemies){check(/^[A-Za-z0-9_-]{1,80}$/.test(e.id)&&!ids.has(e.id)&&point(e)&&valid(e.radius,.1,100)&&valid(e.life,1,1e9)&&valid(e.shield,0,1e9)&&valid(e.armor,0,1e9),'enemy definition');resolveHit({base:{}},e,new SeededRng(0));if(e.ai){const a=e.ai;check(valid(a.moveSpeed,0,3000)&&valid(a.attackRange,.1,1000)&&valid(a.damage,0,1e9)&&integer(a.windupTicks,1,10000)&&integer(a.cooldownTicks,1,1000000),'enemy AI');}ids.add(e.id);}
-    this.state={tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
+    this.state={tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
   }
   snapshot(){return copy(this.state);}
-  step(command?:ArenaCommand,movement?:Vec):{tick:number;castId:number|null;rejected:string|null;impacts:ArenaImpact[];enemyActions:EnemyAction[];playerDefeated:boolean;remainingEnemies:number}{
+  step(command?:ArenaCommand,movement?:Vec):{tick:number;castId:number|null;rejected:string|null;impacts:ArenaImpact[];enemyActions:EnemyAction[];events:CombatEvent[];playerDefeated:boolean;remainingEnemies:number}{
     if(movement)check(valid(movement.x,-1,1)&&valid(movement.y,-1,1),'movement input');
-    if(this.state.life===0)return {tick:this.state.tick,castId:null,rejected:command?'player defeated':null,impacts:[],enemyActions:[],playerDefeated:true,remainingEnemies:this.state.enemies.filter(e=>e.life>0).length};
+    if(this.state.life===0)return {tick:this.state.tick,castId:null,rejected:command?'player defeated':null,impacts:[],enemyActions:[],events:[],playerDefeated:true,remainingEnemies:this.state.enemies.filter(e=>e.life>0).length};
     const s=copy(this.state);check(s.tick<1e9,'tick limit');s.tick++;
-    const rng=new SeededRng(s.rng),impacts:ArenaImpact[]=[],enemyActions:EnemyAction[]=[];let castId:number|null=null,rejected:string|null=null;
+    const rng=new SeededRng(s.rng),ids=new StableIds(s.nextEventId),impacts:ArenaImpact[]=[],enemyActions:EnemyAction[]=[],events:CombatEvent[]=[];let castId:number|null=null,rejected:string|null=null;
     s.mana=Math.min(this.stats.maxMana,s.mana+this.stats.manaRegen/TICKS_PER_SECOND);
     s.life=Math.min(this.stats.maxLife,s.life+this.stats.lifeRegen/TICKS_PER_SECOND);
     for(const key of Object.keys(s.ready))if(s.ready[key]!<=s.tick)delete s.ready[key];
@@ -79,13 +81,14 @@ export class PackArena {
       const skill=this.skills.get(command.skillId);
       const x=command.aim.x-s.player.x,y=command.aim.y-s.player.y,length=Math.hypot(x,y);
       const key='skill:'+command.skillId;
-      if(!skill)rejected='unknown skill';else if(!point(command.aim)||!Number.isFinite(length)||length===0)rejected='invalid aim';else if(s.ready[key]!==undefined)rejected='cooldown';else if(s.mana<skill.manaCost)rejected='mana';else if(s.shots.length+skill.projectiles>MAX_SHOTS)rejected='projectile capacity';else {
-        castId=s.nextCastId++;s.casts.push({id:castId,hitIds:[]});s.mana-=skill.manaCost;s.ready[key]=s.tick+skill.cooldownTicks;
+      if(!skill)rejected='unknown skill';else if(!point(command.aim)||!Number.isFinite(length)||length===0)rejected='invalid aim';else if(s.ready[key]!==undefined)rejected='cooldown';else if(s.mana<skill.manaCost)rejected='mana';else if(!canPayKeystoneCost(s.life,s.mana,skill))rejected='life';else if(s.shots.length+skill.projectiles>MAX_SHOTS)rejected='projectile capacity';else {
+        castId=s.nextCastId++;s.casts.push({id:castId,rootId:ids.allocate(),hitIds:[]});s.mana-=skill.manaCost;s.life-=skill.lifeCost;s.ready[key]=s.tick+skill.cooldownTicks;
         const angle=Math.atan2(y,x);for(const offset of skill.projectiles===3?[0,-Math.PI/9,Math.PI/9]:[0])s.shots.push({castId,skillId:skill.id,x:s.player.x,y:s.player.y,dx:Math.cos(angle+offset),dy:Math.sin(angle+offset),remaining:RANGE,pierces:skill.pierces,chained:false});
       }
     }
     const apply=(shot:Shot,cast:Cast,e:Enemy,via:ArenaImpact['via'])=>{
-      cast.hitIds.push(e.id);const hit=resolveHit(this.skills.get(shot.skillId)!.hit,e,rng);e.life=hit.nextLife;e.shield=hit.nextShield;
+      cast.hitIds.push(e.id);const skill=this.skills.get(shot.skillId)!;const hit=resolveHit(skill.hit,e,rng);e.life=hit.nextLife;e.shield=hit.nextShield;
+      events.push(...contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(cast.rootId),sourceId:'player',targetId:'enemy:'+e.id,skillId:shot.skillId,cause:'direct',rulePath:[],tags:skill.hit.tags??[]},ids));
       impacts.push({castId:cast.id,skillId:shot.skillId,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});
     };
     const survivors:Shot[]=[];
@@ -119,11 +122,12 @@ export class PackArena {
       if(until!==undefined){if(s.tick<until)continue;delete s.windups[key];s.enemyReady[key]=s.tick+a.cooldownTicks;
         if(!inRange){enemyActions.push({enemyId:e.id,kind:'miss',damage:0,shieldLost:0,lifeLost:0});continue;}
         const hit=resolveHit({base:{physical:a.damage}},{life:s.life,shield:s.shield,armor:this.stats.armor},rng);s.life=hit.nextLife;s.shield=hit.nextShield;
+        events.push(...contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(ids.allocate()),sourceId:'enemy:'+e.id,targetId:'player',skillId:'melee',cause:'direct',rulePath:[],tags:['attack','physical']},ids));
         enemyActions.push({enemyId:e.id,kind:'hit',damage:hit.lifeLost+hit.shieldLost,shieldLost:hit.shieldLost,lifeLost:hit.lifeLost});
       }else if(inRange&&(s.enemyReady[key]??0)<=s.tick){s.windups[key]=s.tick+a.windupTicks;enemyActions.push({enemyId:e.id,kind:'windup',damage:0,shieldLost:0,lifeLost:0});}
     }
     if(s.life===0){survivors.length=0;s.windups={};s.enemyReady={};}
-    s.shots=survivors;const pending=new Set(survivors.map(p=>p.castId));s.casts=s.casts.filter(c=>pending.has(c.id));s.rng=rng.snapshot();this.state=s;
-    return {tick:s.tick,castId,rejected,impacts,enemyActions,playerDefeated:s.life===0,remainingEnemies:s.enemies.filter(e=>e.life>0).length};
+    s.shots=survivors;const pending=new Set(survivors.map(p=>p.castId));s.casts=s.casts.filter(c=>pending.has(c.id));s.rng=rng.snapshot();s.nextEventId=ids.snapshot();this.state=s;
+    return {tick:s.tick,castId,rejected,impacts,enemyActions,events,playerDefeated:s.life===0,remainingEnemies:s.enemies.filter(e=>e.life>0).length};
   }
 }
