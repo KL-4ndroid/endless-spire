@@ -25,3 +25,5 @@ GitHub 為規格及程式唯一版本來源。ChatGPT 規劃與審查，Codex �
 LOG-0009：V0.2 天賦核心第一批（19節點含免費起點、配置/退點、版本化 JSON、詞綴輸出）。12項新增測試及局部 strict typecheck 通過；上批64項未在本批重跑。完整回歸、關鍵天賦、Build編譯及瀏覽器仍待完成。詳見計畫 Rev.8。
 
 LOG-0010：本地 Git pre-push 雙文件檢查已實作，10項測試通過（含真實本地 push）。請依 [安裝與規則](docs/PUSH_GUARD.md) 在每個 clone 啟用，GitHub API 與 CI 尚非自動強制。12項天賦測試重跑通過，舊64項待完整 checkout 回歸。計畫 Rev.9。
+
+LOG-0011：prototype-v1 天賦60可配置節點＋免費起點（含6關鍵），5種純函式效果及召喚死亡能力契約；未接 CombatWorld，尚非可遊玩關鍵天賦。24項天賦及10項工具測試通過，舊64項未重跑；詳見計畫 Rev.10。

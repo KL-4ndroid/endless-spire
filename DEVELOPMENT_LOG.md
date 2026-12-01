@@ -111,3 +111,12 @@
 - 本地保留上一批 minimal workspace；git hash-object 比對 index.ts、talents.ts、talent-content.ts、talents.test.mjs、tsconfig.json 與 GitHub 一致。tsc -p packages/core/tsconfig.json 局部 PASS；node --experimental-strip-types --test packages/core/tests/talents.test.mjs 12 pass/0 fail（重跑）。本批22項實際通過（10 tooling+12 talent）。原64項核心測試最後於 LOG-0008 通過，完整 checkout 未取得，尚未重跑；累計86個測試案例不能標全套通過。未執行 npm/browser/CI gates。
 - 本地 Hook 需每個 clone 安裝（先檢查既有 hooks，不擅自覆蓋），已於臨時倉庫驗證，不代表使用者電腦或 GitHub 已啟用。GitHub API ref 更新不執行本地 hook；本次以候選 commit 的 GitHub 檔案、雙文件差異、LOG/REV 及已測 blob SHA 手動核對。CI/P01-03b 尚未配置，不宣稱伺服器端強制。
 - 下一步：P02-01 關鍵天賦/內容、P02-02 技能石/插槽/連線；完整 checkout 後重跑64既有+12天賦與10工具測試（86），不讓環境受阻妨礙獨立 core；原始 V0.1 gates 仍保留，P01-03a 程式/本地測試 DONE，P01-03b DEFERRED。
+
+## 2026-12-01｜V0.2 / LOG-0011｜原型天賦內容與關鍵天賦政策
+- 分支 feature/v0.1-core；PR #2；基底 39569f03488e447511ce44f6a269b18f91a23d30。P02-01 仍 DOING（內容目標與純函式政策已建立，實際戰鬥整合未完成）。
+- 新增 packages/core/src/prototype-talents.ts、keystones.ts、tests/prototype-talents.test.mjs；core exports 新增 ./prototype-talents、./keystones。同步雙交接文件、TALENT_SYSTEM、DEVELOPMENT_STATE、README、CHANGELOG。
+- 原型 prototype-v1 採60可配置節點（含6關鍵）＋免費起點，共61節點；在19節點舊圖新增42節點，六方向各10點、兩處菱形分岔、相鄰區域第6節點環狀橋接。第10節點需Lv10及第9節點；數值、名稱、等級暫定。保留 starter-v1 原始定義，不將舊配置靜默重置或視為新版；尚無跨版本遷移。
+- compileKeystones 驗證配置、輸出六種政策及必要 capability；requireKeystoneCapabilities 在呼叫端檢查缺失能力並拒絕。純函式 transformKeystoneSkill：血之契約 manaCost 轉等額 lifeCost，canPay 拒絕致死成本；無相之力爆擊率0、已配置且非0機率異常改為100%（仍須符合命中、免疫等實際條件）；疾風之心 attack 冷卻除1.3向上取整，直接傷害 less20%；元素共鳴直接傷害 less35%、燃燒/中毒/流血 magnitude x1.5（不增加控制強度）；不滅壁壘最大生命約半轉等量最大護盾，最低1生命；亡魂餘燼僅明確 summon-death capability，不實作爆炸。可組合效果採既有詞綴乘算；技能轉換標記防重複。
+- 實測：Node 22.16.0 / tsc 5.8.3；在保留的最小 workspace 執行 tsc -p packages/core/tsconfig.json PASS；node --experimental-strip-types --test packages/core/tests/*.test.mjs 24 pass / 0 fail（原12＋新增12）；node --test scripts/check-push-docs.test.mjs 10 pass / 0 fail。補上重複轉換與0機率異常測試斷言後重跑仍通過。本次34項通過；累計98個案例（88 core +10 tooling），原64戰鬥測試仍未取得完整 checkout 重跑。局部型別檢查不是完整 repo gate。Node strip-types 實驗警告仍存在。遠端新三檔比對已測 Git blob，並依雙文件規則核對候選 commit 後更新 ref。
+- 重要限制：本次沒有修改 CombatWorld；5種純函式效果未接上正式 Build Compiler/資源扣除/技能冷卻/異常施加/護盾生成等戰鬥契約。召喚死亡尚需動態實體、範圍攻擊及事件保護。capability 檢查是提供給未來編譯/戰鬥整合的 API，尚非現有世界自動檢查；不可宣稱6關鍵天賦已可實際遊玩。普通詞綴中的移速/召喚等仍需未來系統消費。無平衡、全套回歸、UI、存檔遷移、npm/browser/CI。
+- 下一步：P02-02 主動/輔助技能石、插槽圖及連線相容性，先2+3，P02-03 Build Compiler 接入天賦/關鍵天賦/技能石/裝備；P03-01 實作動態召喚與死亡爆炸、能力檢查及戰鬥驗證，完成 P02-01 剩餘驗收。取得完整 checkout 後重跑98項；環境 gates 依已確認順序延後。
