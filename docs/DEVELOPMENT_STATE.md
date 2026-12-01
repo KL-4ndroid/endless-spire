@@ -91,3 +91,6 @@ Official d8ec99c 294/294 confirmed. Four staged candidate files for preparation-
 
 ## LOG-0044 — safe configuration and settlement foundation integrated
 P04-02b pure-core subtask DONE, parent P04-02 remains DOING. Exact tested configuration/profile/journal/test blobs integrated. Actions 46629240792: 296 core +10 guard=306/306, strict typecheck 18 TS. Preparation-only explicit configuration, item/gem/resource conservation and combat-derived same-step settlement facts; no actual economy grants or persistence. 120 idle floor1 tick diagnostic: direct p95 0.122ms, reference prepare p95 3.944ms, identical snapshots; not full CAS or FPS evidence. Realtime path must separate trusted active simulation from necessary atomic settlement/checkpoint boundaries before browser/device gates. Next P04-03 survival lifecycle/retreat/replay; all original gates retained.
+
+## LOG-0045 — survival and safe retreat candidate
+Official 94cdfc2 306/306 confirmed. Staged momentum frontier/tier, death reset, safe retreat, same-transaction receipt and profile/journal v2 migration from v1; 12 new tests, two unknown-version fixture literals updated. Pending isolated CI, no active runtime change. P04-03 DOING; combat extraction and replay pending.

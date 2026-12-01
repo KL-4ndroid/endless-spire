@@ -75,3 +75,6 @@ Stage safe character configuration, asset conservation and combat-derived settle
 
 ## 2026-12-01 — LOG-0044
 Core: preparation-only talent/equipment/socket actions, explicit offhand displacement confirmation, asset conservation, combat-derived settlement facts and 12 new tests. Full306/306 regression. Reference transaction performance diagnostic exposes serialization overhead; actual payouts, durable storage, optimized realtime path and device gates remain.
+
+## 2026-12-01 — LOG-0045 (candidate only)
+Stage survival frontier/tier, safe retreat and v1-to-v2 profile/journal migration, 12 tests; official 306/306 confirmed. Runtime unchanged pending CI.

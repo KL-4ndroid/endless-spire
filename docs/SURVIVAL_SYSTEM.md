@@ -18,3 +18,6 @@ Tests: death 1F including replay/extraction; retreat no death and streak retenti
 
 ## LOG-0033 — progression integration
 Survival State is logically distinct from Run and Profile, but commits with both and Ledger atomically. Implement lifecycle in P04-03 after P04-02a/b; economic effects in P05-01a/b, permanent mastery in P05-01f, durability P05-02, multi-strategy economic acceptance P05-03. See PROGRESSION_PLAN_V2.md; numerical values remain provisional.
+
+## LOG-0045 — first lifecycle candidate (pending CI)
+Derived momentum count=frontier, tiers 5/10/20/35/50; actual sequential clears only, death resets, safe retreat preserves. Retreat from preparation/clear/completed creates new run ID and deterministic seed, returns 1F, retains committed assets, retires active kills and produces one old-run retreat receipt. Profile/journal v2 accepts v1 with reserved frontier zero, derives only verified current ascent clears (zero if defeated); no economic payout or mastery. Combat extraction and replay remain pending.
