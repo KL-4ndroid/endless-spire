@@ -202,3 +202,6 @@ Actions46701779728 exact bc765e32, baseline438/438 and corrected candidate448/44
 
 ## LOG-0081 — Thunder End chain finale candidate
 Official d.3 CI46709081363 exact1221b42e 448/448. Staged trusted wand, socket-local lightning projectile chain, first actual chain path finale once per cast, radius35 nearest6 fresh cast targets, half resolved lightning, no crit/ailment/linked proc, owned events and cross-pellet dedupe. Optional enabled cast flag persists on checkpoint; ten new tests pending458 candidate CI. No legendary generation/payout; P05-01b DOING.
+
+## LOG-0082 — Thunder End verified and integrated
+Actions46710104641 exact4da69e13, baseline448/448 and candidate458/458, strict typecheck; six exact tested blobs integrated, isolation removed. Actual chain finale, once-per-cast shared hit dedupe, owned events, mitigation, linked proc isolation and checkpoint/grid/scan verified. All four trusted core effects implemented, no actual legendary generation/payout. Official integration CI first, then d.5 combined effects, lawful instantiation and serialization compatibility. P05-01b DOING.

@@ -28,7 +28,7 @@ export function legendaryDefinition(id:string):LegendaryDefinition{
 /** Runtime activation is explicit; the other definitions remain preview-only.
  * No caller-supplied effect or enable flag is accepted. */
 export function enabledLegendaryDefinition(id:string):LegendaryDefinition{
-  const d=legendaryDefinition(id);check(d.id==='splitfeather'||d.id==='rotbreath'||d.id==='soul-ember','effect not implemented');return d;
+  const d=legendaryDefinition(id);check(d.id==='splitfeather'||d.id==='rotbreath'||d.id==='soul-ember'||d.id==='thunder-end','effect not implemented');return d;
 }
 /** Fixed content validation; missing or mismatched bases reject instead of silently
  * reducing the pool. Existing equipment catalog need not accept legendary rarity yet. */

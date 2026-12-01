@@ -77,3 +77,6 @@ Corrected candidate448/448 and strict typecheck; six exact tested blobs integrat
 
 ## LOG-0081 — Thunder End candidate
 Trusted thunder-end wand ilvl39, socket-local lightning projectile with actual chain support. First successful chain path endpoint triggers once per cast, radius35 nearest6 not previously hit, half resolved lightning damage, no crit, ailment or linked proc. Cast flag preserves budget in checkpoint, original ordinary shape unchanged. Tuning provisional; four trusted definitions only in candidate, no actual legendary generation/payout. Pending458 CI.
+
+## LOG-0082 — Thunder End verified
+Candidate458/458 and strict typecheck; six exact tested blobs integrated. Trusted thunder-end local lightning chain finale once per cast, nearest6 fresh targets within35, half resolved lightning, no crit/linked proc/ailment, attribution and in-flight flag verified. All four trusted definitions now have real core effects. No actual generation or payout, no profile migration. Official integration CI pending; d.5 lawful generation, legal combined builds and serialization validation required.

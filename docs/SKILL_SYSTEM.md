@@ -67,3 +67,6 @@ Full448/448 candidate regression; actual melee death tick8 and guardian death ti
 
 ## LOG-0081 — chain finale candidate
 Optional socket-local chainFinale skill flag and capability. First actual chain jump sequence per cast, explode at last target, nearest6 fresh cast targets within35, share hitIds and hitSet across pellets; half resolved lightning, normal mitigation, no crit/ailment or linked trigger scheduling, player/original cast attribution and separate impact/burst tag. Optional enabled cast boolean persists at checkpoint; no ordinary shape change. Pending458 candidate CI.
+
+## LOG-0082 — chain finale verified
+Full458/458 candidate regression verifies actual two jumps, extra12 lightning at the last target, no jump/no finale, zero-target consumed burst, radius/6/tie, mitigation and no crit, local skill, shared cast dedupe, independent casts, owned kill and no linked/venom proc, grid/scan and in-flight checkpoint restore. Exact tested blobs integrated, official CI pending. All four core effects implemented; combined legal builds and serialization gates remain.

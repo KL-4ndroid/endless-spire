@@ -136,7 +136,11 @@ export class EquipmentInventory {
     });
     const poisonSpread=items.some(i=>i.rarity==='legendary'&&enabledLegendaryDefinition(i.legendaryId!).effect.kind==='poison-spread');
     const summonExpiryBurst=items.some(i=>i.rarity==='legendary'&&enabledLegendaryDefinition(i.legendaryId!).effect.kind==='summon-expiry-burst');
-    return {modifiers:items.flatMap(i=>this.catalog.modifiers(i)).sort((a,b)=>cmp(a.id,b.id)),skills,...(poisonSpread?{poisonSpread:true as const}:{}),...(summonExpiryBurst?{summonExpiryBurst:true as const}:{})};
+    const chainFinaleIds=skills.filter(g=>{
+      const item=byId.get(g.itemId)!;
+      return item.rarity==='legendary'&&enabledLegendaryDefinition(item.legendaryId!).effect.kind==='chain-finale'&&!g.summon&&g.tags.includes('projectile')&&g.damageType==='lightning'&&g.chains>0;
+    }).map(g=>g.gemId).sort(cmp);
+    return {modifiers:items.flatMap(i=>this.catalog.modifiers(i)).sort((a,b)=>cmp(a.id,b.id)),skills,...(poisonSpread?{poisonSpread:true as const}:{}),...(summonExpiryBurst?{summonExpiryBurst:true as const}:{}),...(chainFinaleIds.length?{chainFinaleIds}:{})};
   }
 }
 

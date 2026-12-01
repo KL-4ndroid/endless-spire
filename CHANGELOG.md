@@ -166,3 +166,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.3: integrated exact tested Soul Ember natural expiry after corrected full448/448 candidate regression, six tick traces verify actual death and expiry mutual exclusion; normal expiry and checkpoint replay verified (LOG-0080). No legendary payout.
 
 - P05-01b.2d.4: staged Thunder End real bounded chain finale and ten tests; official d.3 448/448 verified. Candidate only, no legendary generation or payout (LOG-0081).
+
+- P05-01b.2d.4: integrated exact tested Thunder End chain finale after first full458/458 candidate regression. Actual chain endpoint, bounded fresh targets, per-cast dedupe, attribution and checkpoint replay verified (LOG-0082). No legendary generation or payout.

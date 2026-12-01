@@ -21,10 +21,10 @@ const enemy=(id,x,y=0,life=10,radius=3)=>({id,x,y,life,radius,armor:0,shield:0})
 const pack=()=>[enemy('a',50),enemy('b',47,17),enemy('c',47,-17)];
 const aim={skillId:'g0',aim:{x:200,y:0}};
 function fire(b,e=pack(),seed=42,mode='grid'){const w=new PackArena(b,{x:0,y:0},e,seed,mode),hits=[...w.step(aim).impacts];for(let i=0;i<20;i++)hits.push(...w.step().impacts);return {w,hits};}
-test('trusted splitfeather item enabled; remaining unsupported definitions stay preview-only',()=>{
+test('trusted splitfeather item enabled; unknown definition remains rejected',()=>{
   const bow=item();assert.doesNotThrow(()=>catalog.validateItem(bow));assert.equal(enabledLegendaryDefinition('splitfeather').effect.kind,'attack-volley');
   const copy=enabledLegendaryDefinition('splitfeather');copy.effect.projectiles=99;assert.equal(enabledLegendaryDefinition('splitfeather').effect.projectiles,3);
-  for(const id of ['thunder-end','fake']){assert.throws(()=>enabledLegendaryDefinition(id));if(id!=='fake'){const d=legendaryDefinition(id);assert.throws(()=>catalog.validateItem({...bow,baseId:d.baseId,itemLevel:39,legendaryId:id}));}}
+  assert.throws(()=>enabledLegendaryDefinition('fake'));assert.throws(()=>catalog.validateItem({...bow,baseId:'storm-wand',itemLevel:19,legendaryId:'thunder-end'}));
 });
 test('legendary validation rejects missing/foreign ID, extra payload, mismatched base or ilvl and random affixes',()=>{
   const bow=item();
