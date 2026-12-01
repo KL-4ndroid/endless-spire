@@ -96,3 +96,6 @@ Stage tower replay lifecycle, encounter identity and v3 migration with 12 tests;
 
 ## 2026-12-01 — LOG-0051
 Core: tower replay, current-ascent frontier, deterministic encounter identities, sequential return, replay-aware receipts and tower v3 compatibility. Twelve new tests, full343/343. Integrated lifecycle acceptance, actual economic payout and durable storage pending.
+
+## 2026-12-01 — LOG-0052 (candidate tests only)
+Stage five integrated survival lifecycle acceptance tests. No runtime changes; candidate pending full CI.

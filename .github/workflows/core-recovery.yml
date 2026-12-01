@@ -38,3 +38,15 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Stage isolated survival lifecycle acceptance
+        run: |
+          cp .github/recovery/survival-lifecycle.test.mjs.txt packages/core/tests/survival-lifecycle.test.mjs
+          test "$(git hash-object packages/core/tests/survival-lifecycle.test.mjs)" = "$(git rev-parse HEAD:.github/recovery/survival-lifecycle.test.mjs.txt)"
+          git hash-object packages/core/tests/survival-lifecycle.test.mjs
+          git diff --check
+      - name: Candidate typecheck
+        run: npm run typecheck
+      - name: Candidate full core regression
+        run: npm run test
+      - name: Candidate push guard regression
+        run: npm run test:push-docs

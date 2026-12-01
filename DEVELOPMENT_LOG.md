@@ -413,3 +413,8 @@
 - Tower v3分離ascentCleared/replay/replaySerial；只可safe回到本次已清且不高於cursor樓層，preparation不許同層重選，clear可重戰。逐層清回到frontier+1恢復normal stream；每個replay有確定性新seed及serial，normal舊kill ID保持。實際3F→1F→2F→3F→4F、同層3次60獨立kills、首次clear僅一次、生存不膨脹、replay死亡/撤退/extraction、partial reload grid/scan、CAS fault/ack、序號耗盡與不合法狀態均通過。settlement facts含replay/encounterSerial/encounterSeed，尚無經濟支付。強fixture非平衡。
 - Tower v3讀取v1/v2推導當前ascent與原stream，保留v2 channel；profile/journal v2外層形狀不變，舊測試更新遷移欄位及版本預期，未刪測試。回溯末tick擊殺的retired scope已擴充，但需交叉案例加強；非歷史真實性保證。真實持久化與備份P05-02。
 - P04-03 DOING，下一步整體生命週期交叉驗收（含突破tier、跨run撤退、回溯、死亡、新cycle及replay final-tick kill acknowledgement）；所有原平衡、耐久、效能/實機gate保留，未合併main。343證據為相同候選blob，正式提交後額外CI需核對。
+
+## 2026-12-01｜V0.4 / LOG-0052｜生存系統整體交叉驗收候選
+- 基底 ba82c9a39ac63c247faed687f1956b758376e0e8，feature/v0.1-core、PR #2；LOG-0051 五個runtime/test blobs與已通過343項的Actions 46635459518完全一致；正式整合CI 46644832599已啟動，須核對結果。未先宣稱正式分支新CI成功。
+- 僅新增隔離 survival-lifecycle.test.mjs 候選（5項），不改runtime：實際突破5F tier1、退至1F重爬、回溯4F/5F及返回6F，核對pre-frontier、首次clear/kill ID與retired+active總守恆；跨撤退/回溯死亡/重開新cycle保留best，60個實際獨立擊殺；回溯最後tick真實在途投射物部分擊殺（合成合法channel邊界）退休及CAS最新ack、拒絕非法replay-0；舊tower v2 active channel與journal ack相容，下一tick輸出v3且原輸入未改；實際20F完成後回溯19F→20F再重開，禁止21F與歷史best回溯。
+- 以既有已測合成高傷害fixture驗證生命週期，不代表正常遊戲難度、實機或經濟。預期338 core+10 guard=348，19 TS；隔離CI先跑全343原測，再加入5測及重跑完整gate。候選尚未執行；P04-03仍DOING，通過後整合、才可進入P05-01a；不減少原gate，不合併main。

@@ -112,3 +112,6 @@ Official793e5e1 331/331 confirmed. Staged current-ascent frontier, replay cursor
 
 ## LOG-0051 — tower replay integrated
 P04-03 DOING. Actions 46635459518: 333 core +10 guard=343/343, strict typecheck, exact five tested blobs integrated. Current ascent frontier, deterministic replay serial/seed/kill identities, sequential return, death/retreat/extraction and v1/v2 tower migration verified. No economy payouts or durable storage. Next cross-lifecycle acceptance, including replay final-tick kill acknowledgement.
+
+## LOG-0052 — integrated survival acceptance candidate
+Staged five cross-lifecycle tests, no runtime changes: tier/retreat/replay return, death/new cycle, final replay tick kill and latest acknowledgement, active v2 channel migration, actual terminal 20F replay/restart. Expected348 total, pending isolated CI. P04-03 DOING; economy/device/durable gates remain.

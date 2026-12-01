@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：50（LOG-0051）  
+計畫修訂：51（LOG-0052）  
 目前里程碑：V0.4 第七批第三階段高塔回溯核心完成；343/343 完整回歸；整體生命週期及原gate待驗收。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-03 第四階段整體生命週期驗收：突破、重爬、回溯、撤離末tick擊殺、死亡/重開、舊存檔及CAS交叉驗證；343基準＋新增完整回歸。
+下一個任務：P04-03 第四階段跨生命週期5項候選隔離驗收，預期348項；確認全過及blob一致後完成P04-03，才進入P05-01a。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -143,3 +143,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 49 / LOG-0050：正式793e5e1 CI 331/331確認；回溯候選ascentCleared/replay/replaySerial、獨立seed與kill IDs、逐層返回、tower v3相容v1/v2；12新測試待CI，候選runtime未整合，P04-03 DOING。
 
 - rev 50 / LOG-0051：Actions 46635459518 完整成功，333 core+10 guard=343/343，19 TS strict typecheck；五個 exact tested blobs 整合。回溯、逐層返回、獨立encounter、死亡/撤離及v1/v2相容已驗證。P04-03 DOING，下一步整體生命週期與final-tick replay kill ack交叉驗收；未提前進入V0.5。
+
+- rev 51 / LOG-0052：已測五檔正式整合ba82c9a；跨生命週期5項候選測試（tier、跨run/replay/death、final replay tick receipt、v2 active channel ack、20F terminal replay）待CI，runtime不改。P04-03 DOING，P05-01a仍TODO。

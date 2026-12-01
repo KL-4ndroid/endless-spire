@@ -39,3 +39,6 @@ Only safe-phase previously cleared floors in current ascent at/below cursor; no 
 
 ## LOG-0051 — backtracking implemented
 Safe-phase current-ascent replay, distinct encounter serial/seed, sequential return and no forward skips, no repeated momentum/first-clear receipts; real 3F→1F→2F→3F→4F and 60 unique same-floor kill IDs verified. Death/retreat/extraction, reload and CAS tests passed, full343/343. Cross-lifecycle acceptance next; scaled economy/mastery and durable storage remain.
+
+## LOG-0052 — cross-lifecycle acceptance candidate
+Five integrated tests stage real threshold ascent/reclimb/replay, death/new cycle, replay final-tick kill retirement/ack (synthetic channel boundary with real combat tick), v2 channel migration/ack and terminal 20F replay/restart. No runtime change; pending full348 gate before closing P04-03.
