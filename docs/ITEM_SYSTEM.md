@@ -41,3 +41,6 @@ legendary-preview-v1: splitfeather/裂羽之弓 wind-bow at10F: local socketed a
 
 ## LOG-0069 — legendary preview verified
 legendary-preview-v1 exact tested definition and preview blobs integrated after full418/418 candidate regression. No change to actual rarity, inventory or combat. Next official CI then b.2d.1 trusted legendary item model and local attack volley, d.2 poison spread, d.3 summon natural expiry, d.4 chain finale, d.5 combined activation/generation gate. Unsupported definitions must not become equippable or drop; no arbitrary effect payloads. Full b.2e and later atomic ownership remain required; provisional 2/4% tuning unchanged.
+
+## LOG-0070 — splitfeather candidate
+Separate ItemRarity from ordinary Rarity; legendary item exactly id/baseId/itemLevel/rarity/legendaryId/affixes/graph, zero random affixes, itemLevel19 or39 subject to minFloor, trusted base/kind/minLevel and two-handed wind-bow, graph ownership, existing inventory checks. Only splitfeather currently enabled in pure candidate fixtures; other three definitions remain rejected. Equipped local socketed attack projectile only, replace count with3; scatter cost/damage and all other skill contracts retained. No actual drop, arbitrary effects, migration or ownership grant. Pending 428 candidate regression; d.2–5 and b.2e required.

@@ -31,3 +31,6 @@ Generated empty sockets use the existing five colors and adjacent undirected lin
 
 ## LOG-0067 — generated graph verified
 Full408/408 candidate regression verifies generated linked sockets through existing inventory/socket/equip/Build compilation: projectile count3 with scatter and1 after removal, mana7/5, disconnected groups and legacy four-node six-edge graph accepted. Exact tested code integrated, official CI pending. No gem ownership/XP or crafting changes.
+
+## LOG-0070 — legendary local volley candidate
+EquipmentInventory.compile applies fixed splitfeather effect only to local attack projectile (not spell, summon or other item), replaces projectiles with3 and adds existing multi-projectile capability, preserving linked scatter costs/damage and support identity. Existing arena cast angles, dedupe, pierce/chain bounds and checkpoint format unchanged. New actual pack/restore tests pending. No active legendary payout.

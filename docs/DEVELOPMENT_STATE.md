@@ -166,3 +166,6 @@ Official b.2b CI46672946385 exact809df03 408/408. Staged legendary-preview-v1 tr
 
 ## LOG-0069 — legendary definitions verified and integrated
 Actions46674413056 exact d022d2b, 408 baseline and 418 candidate tests passed, strict typecheck; two exact tested blobs integrated, isolation removed. Legendary preview only, no enabled Item/effect or payout. P05-01b DOING; official integration CI first, then b.2d.1 trusted item model and actual local attack volley, d.2 poison spread, d.3 natural summon expiry, d.4 chain finale, d.5 combined generation/effect gate; b.2e and all original gates remain.
+
+## LOG-0070 — splitfeather item and local volley candidate
+Official b.2c CI46677534305 exact4acbadef 418/418. Staged trusted legendary item model, only splitfeather enabled for pure core fixtures, exact fixed definition/level/base/no random affix validation, equipped local attack projectile replacement to3 using existing inventory/Build/arena path. No payout, other three definitions disabled. 10 tests incl real pack clear and checkpoint parity pending isolated428 CI. P05-01b DOING, d.2–5 and original gates retained.

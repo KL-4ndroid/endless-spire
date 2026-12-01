@@ -142,3 +142,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2c: staged fixed legendary definitions, boss-only preview eligibility and ten tests; official b.2b 408/408 verified. Preview only, no active legendary item, effect or reward (LOG-0068).
 
 - P05-01b.2c: integrated exact tested legendary definitions and boss eligibility preview after full418/418 candidate regression and strict typecheck (LOG-0069). No enabled legendary item, effect or payout.
+
+- P05-01b.2d.1: staged trusted legendary item validation and local attack volley via existing combat path, ten new tests; official b.2c 418/418 verified. Candidate only, no actual legendary drop (LOG-0070).
