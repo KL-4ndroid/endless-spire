@@ -126,3 +126,5 @@ Infrastructure: prepare authorized checkpoint merge, main/new-feature core CI an
 
 ## 2026-12-01 — LOG-0061
 Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-checkpoint.1, next-stage branch handoff. No gameplay changes; remove completed one-shot tag job from next branch.
+
+- P05-01b.1: verified 374/374 new branch baseline; staged isolated deterministic loot planning policy and 12 tests, candidate verification pending. No active gameplay, inventory, payout or final economy changes (LOG-0062).
