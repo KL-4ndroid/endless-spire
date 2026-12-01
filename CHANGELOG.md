@@ -53,3 +53,7 @@ Attempt private-repo core regression workflow to recover testing environment; no
 
 ## 2026-12-01 — LOG-0037 (tooling only)
 Full 265-test baseline recovered on GitHub Actions; stage checkpoint candidate for isolated regression and short-lived private source recovery archive. No runtime changes.
+
+## 2026-12-01 — LOG-0038
+- Core: versioned TowerRun checkpoint export/restore for preparation, fighting, floor-cleared, defeated and completed states, using trusted Build and regenerated content; 9 new regression tests.
+- Full 274-test candidate gate passed on GitHub Actions; verified blobs integrated. Keep private source recovery archive and core PR verification. Browser storage and reward ledger not implemented.

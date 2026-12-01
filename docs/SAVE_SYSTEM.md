@@ -15,3 +15,6 @@ Profile, Survival State, Run and Ledger are distinct lifecycle components under 
 
 ## LOG-0034 — tower checkpoint boundary (planned)
 P04-02a first restores the in-memory tower wrapper from trusted same-floor compiled Build plus generated content and nested PackArena checkpoint. No derived-build trust from imported text, no claim of durable profile or reward settlement. See TOWER_SYSTEM.md validation matrix. P04-02b/P04-03 later integrate profile and survival state with versioned atomic persistence.
+
+## LOG-0038 — tower checkpoint core available
+P04-02a implements a versioned tower wrapper around arena checkpoints; restores into a new TowerRun, with caller-supplied trusted same-floor compiled Build. 9 new tests and full 274/274 regression in GitHub Actions. P04-02b must provide trusted profile-to-build resolution, stable encounter and kill reward IDs, unified revision and atomic candidate transactions; subsequent P05-02 provides IndexedDB and migration/durable retries. Tower checkpoint alone is not a permanent profile or a reward ledger.

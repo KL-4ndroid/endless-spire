@@ -70,3 +70,6 @@ A limited read-only PR workflow attempts exact checkout and all three core regre
 
 ## LOG-0037 — complete baseline recovered on GitHub Actions
 Run 46615071303 success, 37/37 tracked source/test/tool blobs, strict typecheck, 255 core +10 guard all passed (zero skipped/fail). Local workspace still 20/37/DNS unresolved; use GitHub Actions for candidate validation. P04-02a DOING, staged patch not active source, candidate tests pending. Seven-day private source archive requested; full browser/CI release gates retained.
+
+## LOG-0038 — tower checkpoint core implemented
+P04-02a DONE on the feature branch: TowerRun schema1 checkpoint with trusted same-floor compiled build and regenerated encounter, all five existing phases, independent restore, strict bounds/identity/phase checks. Tested candidate exact blobs in Actions 46615592732: 264 core +10 guard =274/274, all typecheck pass. Private source artifact 15471115217 contains pre-integration tree and candidate patch, expires 2026-12-08. Next P04-02b pure core permanent profile and reward transactions; P04-02 parent remains DOING. No durable browser save, economy, survival mechanics, device gates yet.

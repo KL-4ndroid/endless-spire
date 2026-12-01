@@ -53,3 +53,6 @@ Implement SURVIVAL_SYSTEM.md after checkpoint/profile/ledger foundation. Death r
 
 ## Owner-approved progression plan 2.0 (LOG-0033)
 Read docs/PROGRESSION_PLAN_V2.md before P04/P05 work. Follow eleven work packages in DEVELOPMENT_PLAN; retain parent task gates. Four logical save components Profile/Survival State/Run/Ledger update atomically. Separate rarity, quantity, item level and eligibility; validate economy in actual simulated resources per minute. Preserve no-skip, combat-first, no mandatory grind and all existing regressions/device gates. Numerical examples remain provisional.
+
+## Verified remote core recovery (LOG-0038)
+When local DNS or checkout is unavailable, use the repository's read-only GitHub Actions core-recovery workflow to run all three core gates on the exact baseline and isolated candidate patch before integrating code. Verify actual test counts, exact checkout and all touched blob SHAs from logs, and reject incomplete or failed results; never trust a patch name or green status alone. Preserve source archives in the private repository (7-day retention), not as an alternative source of truth. Remove temporary patch validation when integrated. This is not full release CI, required branch protection or browser readiness; original gates remain.

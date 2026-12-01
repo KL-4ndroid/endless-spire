@@ -38,18 +38,3 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Validate and apply isolated checkpoint candidate
-        run: |
-          echo '06307624825fbe48657a58c11f14f8f9323014811a1e7727365da3dcb15b206b  .github/recovery/P04-02a-tower-checkpoint.patch' | sha256sum -c -
-          git apply --check .github/recovery/P04-02a-tower-checkpoint.patch
-          git apply .github/recovery/P04-02a-tower-checkpoint.patch
-          git diff --check
-          test "$(git hash-object packages/core/src/tower.ts)" = 5b937300931882ca37e6bd1008576eb98737388a
-          test "$(git hash-object packages/core/tests/tower-checkpoint.test.mjs)" = a88cbeb8d9c8773f5cb614bb80de447c3a5745b9
-          git hash-object packages/core/src/tower.ts packages/core/tests/tower-checkpoint.test.mjs
-      - name: Candidate typecheck
-        run: npm run typecheck
-      - name: Candidate full core regression
-        run: npm run test
-      - name: Candidate push guard regression
-        run: npm run test:push-docs

@@ -65,3 +65,5 @@ LOG-0031: two elite kits and opt-in safe wave warning/admission, tower-v4, condi
 LOG-0032: V0.4 gains P04-03 safe retreat/backtracking/streak state; V0.5 integrates economic rewards/mastery and atomic persistence. V0.6 simulation and V0.7 UI add corresponding gates. All four systems approved; implementation pending. See SURVIVAL_SYSTEM.md.
 
 LOG-0033: owner approved PROGRESSION_PLAN_V2.md (11 work packages): V0.4 batches 5–7, V0.5 batches 1–8 including mastery and separate economy acceptance P05-03. No original milestones or release gates removed; P06-01 full build lab follows integrated acceptance.
+
+LOG-0038: tower wrapper checkpoint schema1 complete (P04-02a), nine new tests, full274/274 verified on exact candidate blobs. Next P04-02b pure core profile/transaction foundation; original tower balance, persistence, content and device gates remain.

@@ -1,9 +1,13 @@
 import { SeededRng } from './index.ts';
 import { PackArena, type ArenaCommand, type ArenaEnemy, type ArenaSearchMode, type ArenaWavePlan } from './arena.ts';
 import type { CompiledBuild } from './build.ts';
+import { canonical, object, parseCheckpoint, safeInt } from './checkpoint.ts';
 
 export const TOWER_FLOORS=20;
 export const TOWER_CONTENT_VERSION='tower-prototype-v4';
+export const TOWER_CHECKPOINT_VERSION=1;
+// Nested arena JSON is at most 16M characters. JSON-string escaping can double it.
+export const MAX_TOWER_CHECKPOINT_CHARS=32_001_024;
 type Point=Readonly<{x:number;y:number}>;
 export type FloorKind='normal'|'elite'|'boss';
 export type TowerFloor=Readonly<{floor:number;kind:FloorKind;combatSeed:number;origin:Point;plan:ArenaWavePlan;total:number}>;
@@ -40,7 +44,7 @@ export function generateTowerFloor(runSeed:number,floor:number):TowerFloor{
   return {floor,kind,combatSeed,origin:{x:0,y:0},total,plan:{maxAlive,waves,spawnSafety:{minDistance:48,warningTicks:9}}};
 }
 export type TowerPhase='preparation'|'fighting'|'floor-cleared'|'defeated'|'completed';
-/** In-memory run lifecycle; only the arena decides encounter outcomes. No rewards are granted here. */
+/** In-memory run lifecycle and explicit checkpoint boundary; no storage or reward payout. */
 export class TowerRun{
   private seed:number;private runNumber=1;private floor=1;private highest=0;private phase:TowerPhase='preparation';
   private arena:PackArena|null=null;private ownedKills=0;private readonly searchMode:ArenaSearchMode;
@@ -49,6 +53,44 @@ export class TowerRun{
   }
   private status(){return {runNumber:this.runNumber,runSeed:this.seed,floor:this.floor,highestCleared:this.highest,phase:this.phase,ownedKills:this.ownedKills};}
   snapshot(){return {...this.status(),arena:this.arena?.snapshot()??null};}
+  /** Explicit, completed-tick snapshot; storage and transaction ownership are external. */
+  exportCheckpoint():string{
+    const text=canonical({schemaVersion:TOWER_CHECKPOINT_VERSION,kind:'tower-run',contentVersion:TOWER_CONTENT_VERSION,state:this.status(),arenaCheckpoint:this.arena?.exportCheckpoint(TOWER_CONTENT_VERSION)??null});
+    check(text.length<=MAX_TOWER_CHECKPOINT_CHARS,'checkpoint size');
+    return text;
+  }
+  /** Restore into a new run using the trusted build for the saved floor, not imported stats. */
+  static restoreCheckpoint(text:string,build?:CompiledBuild,searchMode:ArenaSearchMode='grid'):TowerRun{
+    const raw=parseCheckpoint(text,MAX_TOWER_CHECKPOINT_CHARS);
+    check(canonical(Object.keys(raw).sort())===canonical(['arenaCheckpoint','contentVersion','kind','schemaVersion','state']),'checkpoint envelope shape');
+    check(raw.schemaVersion===TOWER_CHECKPOINT_VERSION&&raw.kind==='tower-run'&&raw.contentVersion===TOWER_CONTENT_VERSION,'checkpoint version');
+    check(object(raw.state),'checkpoint state');
+    const state=raw.state;
+    check(canonical(Object.keys(state).sort())===canonical(['floor','highestCleared','ownedKills','phase','runNumber','runSeed']),'checkpoint state shape');
+    const {runSeed,runNumber,floor,highestCleared,phase,ownedKills}=state;
+    check(safeInt(runSeed,0,0xffffffff)&&safeInt(runNumber,1,Number.MAX_SAFE_INTEGER)&&safeInt(floor,1,TOWER_FLOORS)&&safeInt(highestCleared,0,TOWER_FLOORS)&&safeInt(ownedKills,0,Number.MAX_SAFE_INTEGER),'checkpoint counters');
+    check(phase==='preparation'||phase==='fighting'||phase==='floor-cleared'||phase==='defeated'||phase==='completed','checkpoint phase');
+    check(phase!=='completed'||floor===TOWER_FLOORS,'checkpoint completed floor');
+    check(phase!=='floor-cleared'||floor<TOWER_FLOORS,'checkpoint cleared floor');
+    const cleared=phase==='floor-cleared'||phase==='completed';
+    const reached=cleared?floor:floor-1;
+    check(highestCleared>=reached&&(runNumber!==1||highestCleared===reached),'checkpoint highest cleared');
+    const candidate=new TowerRun(runSeed,searchMode);
+    if(phase==='preparation'){
+      check(raw.arenaCheckpoint===null&&ownedKills===0&&build===undefined,'checkpoint preparation');
+    }else{
+      check(typeof raw.arenaCheckpoint==='string'&&build!==undefined,'checkpoint arena/build required');
+      const f=generateTowerFloor(runSeed,floor);
+      const arena=PackArena.restoreCheckpoint(raw.arenaCheckpoint,TOWER_CONTENT_VERSION,build,f.origin,[],f.combatSeed,searchMode,undefined,f.plan);
+      const progress=arena.snapshot().waveProgress;
+      check(progress!==null&&progress.phase===(cleared?'cleared':phase),'checkpoint arena phase');
+      check(ownedKills<=progress.defeated,'checkpoint owned kills');
+      candidate.arena=arena;
+    }
+    candidate.runNumber=runNumber;candidate.floor=floor;candidate.highest=highestCleared;
+    candidate.phase=phase;candidate.ownedKills=ownedKills;
+    return candidate;
+  }
   startFloor(build:CompiledBuild){
     check(this.phase==='preparation','not in preparation');
     const f=generateTowerFloor(this.seed,this.floor);
