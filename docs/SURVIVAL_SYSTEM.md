@@ -27,3 +27,6 @@ Sequential frontier and derived tiers, death reset and safe retreat are now impl
 
 ## LOG-0047 — interruptible extraction candidate
 Prototype 90 fixed ticks (3 seconds at 30Hz), explicit begin/cancel; new cast or nonzero movement cancels and executes ordinary combat, existing effects continue. Actual positive damage event to player including shield cancels, not damage to summons. Death > normal clear > damage > input > completion. Success atomically returns to fresh run at 1F, preserves streak/assets, retires all kills including last tick, records retreat; no grant or free in-fight recovery. Save exact start tick in tower v2, v1 defaults null. Pending verification; duration provisional.
+
+## LOG-0048 — extraction verification correction
+First candidate run failed the exact-completion death test because its distant-player fixture did not receive damage within 500 ticks. Eleven other new tests passed; no integration. Retry with deterministic actual 90-tick lethal channel and added final-tick partial-kill retirement/ack case; runtime policy unchanged.

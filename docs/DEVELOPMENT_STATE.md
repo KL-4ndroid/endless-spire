@@ -100,3 +100,6 @@ P04-03 DOING. Actions 46630484891 verified 308 core +10 guard=318/318, 19 TS str
 
 ## LOG-0047 — combat extraction candidate pending
 Official dd22b78 318/318 confirmed. Staged begin/cancel, 90 fixed-tick channel, real damage/input cancellation, death/clear precedence, atomic retreat and tower v2 compatibility, 12 new tests pending isolated CI. P04-03 DOING; replay pending.
+
+## LOG-0048 — extraction candidate failure retained
+Run 46633343264 failed: baseline318 passed, candidate typecheck passed, 319/320 core (one fixture timeout), candidate guard not executed. Extend damage search and execute actual 90-tick lethal channel; add final-tick real projectile kill retirement/ack test. No candidate runtime change. 13 new tests, expected331, full CI pending.

@@ -390,3 +390,8 @@
 - 明確begin/cancel，90 fixed ticks（30Hz=3秒，暫定），不靠wall time，不給無敵。移動非零或施放新技能取消channel並正常執行該tick；既有投射物/召喚照常。實際targetId=player的正傷害event取消（含盾傷、非淨生命差，召喚物受傷不取消）。死亡>正常清場>傷害>輸入>完成，清場保留正常結算。成功在同tick返回新run 1F preparation、保留永久資產/streak、無死亡，退休全部舊擊殺含最後tick，舊run retreat receipt。未實作獎勵支付。journal對成功撤離最後tick的kill ack驗證舊run、同floor、生成enemy與retired count；非完整歷史真實性證明。
 - Tower checkpoint v2新增 extractionStartedTick，v1讀取無channel；fighting-only及tick範圍驗證，reload不快轉；profile/journal v2外層欄位不變，新增action與step retreat ack。未覆寫舊資料，durable migration/backup仍P05-02。既有未知tower版本fixture 2改99，保留拒絕測試。
 - 12新測試：明確開始取消、完整90tick撤離、輸入取消、實際生命/盾傷、致死、reload grid/scan、CAS fault/ack loss、開始取消ack、v1遷移/非法範圍、死亡與清場優先（後兩以結構合法合成channel邊界測試）。高強度/高移速fixture非難度平衡證據。預期320 core+10 guard=330，19 TS。候選尚未跑；通過核對blob才整合；回溯及全部原持久化/效能/經濟gate保留，不合併main。
+
+## 2026-12-01｜V0.4 / LOG-0048｜撤離候選首次回歸失敗與測試修正
+- 基底 7459e9fbc8979c90ccd1c5a81aa5cf184fe15f1f，feature/v0.1-core；Actions run 46633343264/job 142593325632 completed failure。原308 core+10 guard=318/318及typecheck全過，5候選blob核對、candidate strict typecheck PASS，候選320 core中319 pass/1 fail/0 skipped，candidate guard因前步失敗未執行。11/12新增測試通過；not ok 189 'death wins on exact channel completion tick' 錯誤 damage fixture timeout；高移速40ticks離敵過遠，500等待ticks內未發生傷害，不可當作死亡優先已驗證。正式runtime未改。
+- 修正候選test而非runtime：搜尋傷害上限1000ticks，利用同種子實際首次致死tick反推開始時間，從原合法狀態執行完整90tick channel，不再用合成死亡channel。清場優先測試名稱修正，仍為結構合法合成channel邊界+真實清場tick。新增真實在途投射物於idle tick擊殺（合成channel邊界），驗證成功撤離原run kill IDs全部退休、last ack重讀不重領。13新增test；預期321 core+10 guard=331；未實測。三候選runtime blobs及舊tower unknown-version fixture不變。
+- P04-03 DOING；待完整CI成功與blob核對才整合，保留原gate，main不變。

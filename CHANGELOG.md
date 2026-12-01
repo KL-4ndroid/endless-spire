@@ -84,3 +84,6 @@ Core: sequential survival frontier and derived tier, death reset, safe retreat t
 
 ## 2026-12-01 — LOG-0047 (candidate only)
 Stage interruptible combat extraction and tower checkpoint v2 compatibility, 12 tests pending. Official318/318 confirmed; runtime unchanged.
+
+## 2026-12-01 — LOG-0048 (candidate tests only)
+Record failed extraction candidate regression (319/320 core, guard not run); correct fixture and add final-tick kill acknowledgement coverage. Runtime unchanged.
