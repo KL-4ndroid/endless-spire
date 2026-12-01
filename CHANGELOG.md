@@ -123,3 +123,6 @@ Tests: six cross-lifecycle XP cases accepted, full374/374. P05-01a pure core com
 
 ## 2026-12-01 — LOG-0060
 Infrastructure: prepare authorized checkpoint merge, main/new-feature core CI and narrowly scoped one-time checkpoint tag after successful main tests. Gameplay unchanged; 374/374 prior official baseline confirmed.
+
+## 2026-12-01 — LOG-0061
+Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-checkpoint.1, next-stage branch handoff. No gameplay changes; remove completed one-shot tag job from next branch.

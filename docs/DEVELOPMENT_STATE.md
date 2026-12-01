@@ -139,3 +139,6 @@ P05-01a DONE (pure core). Actions 46649859352: baseline368/368, candidate364 cor
 
 ## LOG-0060 — authorized checkpoint merge preparation
 Official ea4c839 CI 46651029245 confirmed 374/374, exact checkout. Owner authorized merge/tag/main verification/new feature branch/handoff. Expand read-only core workflow to main push and same-repo core/loot PRs; one-shot scoped tag job only for merge from recorded old main after successful tests. Pending workflow validation and actual merge/tag. P05-01b TODO; no gameplay or release changes.
+
+## LOG-0061 — stable core merged and next-stage handoff
+PR #2 merged with full history; main fac952ec8479c768c36eab97be931fadff7d4619, tree identical to tested feature 89497da. Main Actions 46653456696: 374/374, strict typecheck; tag v0.5-core-checkpoint.1 verified at same SHA. Next branch feature/v0.5-loot from main with documentation-only handoff and removal of completed one-shot tag job. New branch CI to verify. P05-01b TODO; all original gates remain.

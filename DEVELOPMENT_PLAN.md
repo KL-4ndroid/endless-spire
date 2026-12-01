@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：59（LOG-0060）  
-目前里程碑：第一階段正式整合CI 374/374；使用者授權合併main與建立下一階段分支，結案流程待驗證。  
-目前分支：feature/v0.1-core（PR #2 合併準備）；main 原 V0.0；預計下一分支 feature/v0.5-loot。  
-下一個任務：先完成授權的PR #2 merge、main全回歸、checkpoint tag及feature/v0.5-loot交接；P05-01b仍TODO。
+計畫修訂：60（LOG-0061）  
+目前里程碑：第一階段已合併main、374/374、checkpoint tag已驗證；第二階段交接。  
+目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
+下一個任務：P05-01b（V0.5 第二批）裝備掉落、稀有度與隨機詞綴；新對話先讀 docs/HANDOFF_P05_01B.md、核對新分支CI，再分批實作。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -161,3 +161,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 58 / LOG-0059：Actions 46649859352 完整成功（364 core+10 guard=374/374），20 TS strict typecheck，6新增測試；精確整合 lifecycle test blob，無runtime變更。P05-01a純核心DONE，P05-01b仍TODO；建立第一階段交接點 docs/HANDOFF_P05_01B.md，下一對話先核對正式CI再開始掉落。父項及原gate維持，不合併main。
 
 - rev 59 / LOG-0060：正式ea4c839 Actions 46651029245 374/374已確認；使用者明確授權六步結案。CI擴充為main push與兩個同repo feature PR，保留原三gate/源碼archive；一次性checkpoint tag job僅在指定舊main的合併push且core gate成功時建立，不覆寫tag。先驗證此文件/CI提交再merge，保留歷史分支，未改runtime、未開發P05-01b；原gate維持。
+
+- rev 60 / LOG-0061：PR #2 merge commit fac952ec8479c768c36eab97be931fadff7d4619 已驗證tree與已測feature完全相同；main Actions 46653456696 374/374、strict typecheck、tag v0.5-core-checkpoint.1 指向同SHA。新feature/v0.5-loot由main直接子commit建立，交接文件同步；移除已完成的一次性tag job，新分支CI保留只讀三gate。P05-01b TODO，不改runtime；新分支CI待核對，原gate保留。

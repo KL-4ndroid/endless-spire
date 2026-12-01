@@ -1,11 +1,11 @@
 # 無盡之塔｜第一階段結案與 P05-01b 交接
 
-2026-12-01 · Rev.59 / LOG-0060 · feature/v0.1-core PR #2 merge preparation
+2026-12-01 · Rev.60 / LOG-0061 · feature/v0.5-loot · PR #2 merged
 GitHub: KL-4ndroid/endless-spire (private). GitHub is the source of truth; do not use old chat summaries to override current files. This document records the checkpoint, not the current head forever. Read the current branch SHA and plan/log on resume.
 
 ## 驗收證據與目前邊界
-- Prior candidate base: b6b626057c5be1330558485968b71e2d3d05f77d. Actions https://github.com/KL-4ndroid/endless-spire/actions/runs/46649859352, job 142650818194, success. Exact checkout/test blob fce1d90497044398893899a7c5cdc326a7ffa293. 364 core + 10 push guard = 374/374; strict typecheck 20 TS; no failures/skips/cancellations/todos. Candidate test integrated unchanged; 25 core test files after integration. Official integration CI 46651029245 succeeded 374/374 on ea4c839. Recheck actual merge/tag/main CI and new branch before continuing. No runtime changes in LOG-0059. 
-- P04-02a/b and P04-03 DONE as pure-core subitems; P05-01a DONE pure core. Parent P04-02/P05-01 remain DOING. P05-01b TODO. Owner authorized checkpoint merge in LOG-0060; actual merge/tag pending confirmation. No release claim.
+- Prior candidate base: b6b626057c5be1330558485968b71e2d3d05f77d. Actions https://github.com/KL-4ndroid/endless-spire/actions/runs/46649859352, job 142650818194, success. Exact checkout/test blob fce1d90497044398893899a7c5cdc326a7ffa293. 364 core + 10 push guard = 374/374; strict typecheck 20 TS; no failures/skips/cancellations/todos. Candidate test integrated unchanged; 25 core test files after integration. Official integration CI 46651029245 succeeded 374/374 on ea4c839. Main merge and tag verified in LOG-0061; verify latest new branch CI before continuing. No runtime changes in LOG-0059. 
+- P04-02a/b and P04-03 DONE as pure-core subitems; P05-01a DONE pure core. Parent P04-02/P05-01 remain DOING. P05-01b TODO. PR #2 merged; main and checkpoint tag verified in LOG-0061. No release claim.
 - Working core: deterministic fixed-tick combat, skills/talents/build/equipment validation, 1–20F tower, survival frontier/tier, safe retreat, interruptible extraction (90 ticks provisional), current-ascent replay and distinct encounter identities, death returns to 1F with permanent assets. Profile/journal v3 when trusted experienceRules=xp-prototype-v1 enabled; legacy path v2, tower v3, latest ack exact-record CAS memory reference. XP already paid atomically on actual owned kills, pre-tick level/tier, no first-clear XP payout. Frozen encounter level/earned/baseMode ensures active build unaffected by growth. 
 - Existing equipment.ts has nine slots, nine prototype base types, twelve affix templates, normal/magic/rare, min ilvl, exclusive group, prefix/suffix and feasible weighted roll. Not a loot generator. Legendary type/mechanics, expanded content, drops, pickup, overflow/stash, material economy and durable browser persistence are not implemented by this checkpoint.
 - Unresolved: old out-of-range legacy XP fail-closed, preserve source bytes, lossless migration policy later; no IndexedDB/backup/multi-tab proof; actual XP/min, drop/min and build balance pending. Reference transaction p95 3.944ms vs direct 0.122ms in one 120-idle-tick 1F diagnostic (not full CAS or FPS). Trusted active simulation/atomic necessary boundaries, deterministic replay, fault pause/retry and actual 100/300/500 enemies, 1000 projectiles, 10min memory and real devices remain required. Browser stack, CI protection/release gates remain deferred, not cancelled.
@@ -26,10 +26,15 @@ GitHub: KL-4ndroid/endless-spire (private). GitHub is the source of truth; do no
 
 ## 強制開發紀律
 Single-player combat-first; no mandatory quests/exploration/login/grind/paid progression. Pure strict TS authority, seeded RNG/fixed tick, no platform globals. Renderer/UI only dispatch/read. Death resets run/streak, preserves committed XP, items, gems, resources and best; safe retreat preserves streak; no floor skip. Maintain separate Profile/Survival State/Run/Ledger, same atomic transaction. No historical receipt as new payout. Never silently reset saves or modify player assets; versioned validated compatibility/backup. No force push/main merge without explicit approval. Every remote update MUST include substantive root DEVELOPMENT_PLAN.md and append DEVELOPMENT_LOG.md in same range, also update state/changelog/affected specs. Check base, scope, diff, old log prefix, revision/latest log, tested blobs, expected SHA non-force update, verify actual remote head and both documents. Candidate CI first, integrate only exact tested blobs. Never remove existing release gates or equate headless tests with actual FPS.
- 
+
+## LOG-0061｜正式交接點（以此為準）
+- main / Merge Commit: fac952ec8479c768c36eab97be931fadff7d4619
+- tag: v0.5-core-checkpoint.1（verified same SHA）
+- PR #2 merged; original feature/v0.1-core retained at 89497da4a046b2ee031be688eaf9a32749aab263.
+- Main CI https://github.com/KL-4ndroid/endless-spire/actions/runs/46653456696 : strict typecheck, 364 core +10 guard=374/374, zero failures/skips/cancellations/todos. Private exact source archive artifact 15490482253, retention 7 days.
+- New development branch: feature/v0.5-loot, direct child of verified main with handoff docs and read-only CI; new draft PR to main for CI. Verify actual branch SHA, PR and CI when resuming. No P05-01b implementation begun, no new economy tuning.
+- Removed completed one-shot tag job on new branch; preserve same-repo PR/core verification and main push tests. All original gates remain; no release claim.
+
 ## 新對話啟動指令
 在 Game2 專案開啟新對話，貼上：
-「接續 THE ENDLESS SPIRE｜無盡之塔 GitHub 專案 KL-4ndroid/endless-spire，feature/v0.1-core、PR #2。請先讀 AGENTS.md、DEVELOPMENT_PLAN.md、DEVELOPMENT_LOG.md 最新紀錄、docs/HANDOFF_P05_01B.md 及相關規格，核對實際遠端 SHA 與最新 CI。交接基準 Rev.58 / LOG-0059，374 項測試通過（相同候選內容）；先確認正式整合 CI。P05-01a 純核心已完成，從 P05-01b 裝備掉落、稀有度與隨機詞綴開始，依現有計畫分批實作、完整回歸與更新 GitHub，不重做已完成系統、不跳過原驗收、不合併 main。先處理任何真實阻塞。」
-
-## LOG-0060｜授權版本交接（優先於舊啟動指令）
-使用者已授權PR #2合併main、checkpoint tag v0.5-core-checkpoint.1、main完整驗證及從main建立feature/v0.5-loot。此提交是合併準備，尚非已完成的合併；以後續實際SHA、CI及LOG為準。下一對話只在新分支交接確認後開始P05-01b，保留原回歸與所有gate。
+「接續 THE ENDLESS SPIRE｜無盡之塔 GitHub 專案 KL-4ndroid/endless-spire，開發分支 feature/v0.5-loot。第一階段 PR #2 已合併 main，checkpoint tag v0.5-core-checkpoint.1 指向 fac952ec8479c768c36eab97be931fadff7d4619，main CI 374/374 通過。請先讀 AGENTS.md、DEVELOPMENT_PLAN.md、DEVELOPMENT_LOG.md 最新紀錄、docs/HANDOFF_P05_01B.md 及相關規格，核對實際新分支 SHA、PR 與最新 CI。交接基準 Rev.60 / LOG-0061。P05-01a 純核心已完成，從 P05-01b 裝備掉落、稀有度與隨機詞綴開始，依現有計畫分批實作、完整回歸與更新 GitHub，不重做已完成系統、不跳過原驗收、不擅自合併 main。先處理任何真實阻塞。」
