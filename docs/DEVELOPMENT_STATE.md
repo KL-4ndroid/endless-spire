@@ -163,3 +163,6 @@ Actions46671847362 exact3094bdc5, 398 baseline and 408 candidate tests passed, s
 
 ## LOG-0068 — legendary definition and eligibility candidate
 Official b.2b CI46672946385 exact809df03 408/408. Staged legendary-preview-v1 trusted four definitions and true10/20F boss draw0 eligibility, independent provisional2/4% chance, deterministic preview validation. No actual legendary Item/rarity/payout or effects. 10 new tests pending isolated418 CI. b.2d all four runtime effects, actual item and activation gates remain TODO, then b.2e/b.3–b.5. P05-01b DOING, all original gates retained.
+
+## LOG-0069 — legendary definitions verified and integrated
+Actions46674413056 exact d022d2b, 408 baseline and 418 candidate tests passed, strict typecheck; two exact tested blobs integrated, isolation removed. Legendary preview only, no enabled Item/effect or payout. P05-01b DOING; official integration CI first, then b.2d.1 trusted item model and actual local attack volley, d.2 poison spread, d.3 natural summon expiry, d.4 chain finale, d.5 combined generation/effect gate; b.2e and all original gates remain.

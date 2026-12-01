@@ -63,3 +63,6 @@ P05-01b.1 seed/rank/quantity/rarity/ilvl/eligibility planning passed full386/386
 
 ## LOG-0068 — legendary special eligibility preview
 b.2c candidate models independent boss-only special chance, one opportunity per actual 10/20F boss encounter at existing draw0; 2/4% provisional, no additional quantity or survival multiplier. Fixed definition pool and effect contracts in ITEM_SYSTEM.md. No active legendary payout until all real effects and valid Item support pass b.2d/e. P05-01b DOING, economy per minute and original gates retained.
+
+## LOG-0069 — legendary preview verified
+Full418/418 candidate regression and exact tested blobs integrated. P05-01b DOING; official integration CI then split b.2d into bounded individual real effects and combined generation/activation gates. No actual payout or final balance. b.2e, b.3–b.5 and original gates retained.
