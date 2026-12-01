@@ -79,3 +79,6 @@ Official checkpoint commit 351a40a CI 274/274 passed. P04-02b DOING: staged prof
 
 ## LOG-0040 — permanent profile and receipt foundation integrated
 P04-02b DOING. Tested candidate exact blobs now integrated as internal profile.ts and profile.test.mjs; 274 core +10 tooling =284/284 (Actions 46621725983), strict typecheck all16 TS. Pure candidate transaction, validated profile/build, active owner kill IDs, first-clear/death receipts; no actual storage acknowledgement, XP/loot payout, survival mechanics, replay or stash. Next CAS/ack/retry and repeat ascent verification, tighten terminal state invariants. All original gates remain.
+
+## LOG-0041 — atomic acknowledgement candidate pending
+Official 7615e07 CI 284/284 confirmed. Staged journal/CAS reference, last-commit exact command replay and defeated death invariant; 10 new tests pending isolated CI (expected 294). Memory adapter only; no durable storage or asset payout. P04-02b remains DOING; safe configuration and settlement follow.

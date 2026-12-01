@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：39（LOG-0040）  
+計畫修訂：40（LOG-0041）  
 目前里程碑：V0.4 第六批第一階段 Profile/receipt 純核心完成；284/284 完整回歸；交易提交介面及持久化待完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P04-02b 第二階段原子提交/確認與重試、防過期提交、重爬新 encounter/首次獎勵去重、profile/build 安全邊界；284 基準＋新增完整回歸。
+下一個任務：P04-02b 第二階段 CAS/ack/retry 候選隔離驗證，預期294項；通過才整合，接續安全配置與 reward settlement。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -121,3 +121,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 38 / LOG-0039：P04-02b 第一批候選 profile/四區塊、可信 Build、純 revision 候選交易與真實擊殺/首次清場/death receipt；10 新測試待 CI。既有正式351a40a已重新274/274 PASS。未提前發放XP/掉寶、未持久化；P04-02b仍 DOING，P04-03保持 TODO。
 
 - rev 39 / LOG-0040：profile.ts/10 tests 候選 CI run 46621725983 全過，284/284，16 TS typecheck；整合精確已測 blobs，移除暫存候選。P04-02b DOING，下一步 atomic compare/store/ack 及重爬與死亡驗收，不跳到 P04-03。
+
+- rev 40 / LOG-0041：上一正式 7615e07 的 CI 284/284 再確認；候選 ProfileAtomicStore/MemoryProfileStore、journal、revision/command 確認及 defeated death invariant，10新測試待隔離 CI，runtime未改。P04-02b仍 DOING；實際 IndexedDB 與效能驗收未提前。

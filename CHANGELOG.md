@@ -63,3 +63,6 @@ Stage pure profile/receipt foundation for isolated verification; runtime unchang
 
 ## 2026-12-01 — LOG-0040
 Core: permanent ProfileSave schema1, trusted profile-derived Build, pure revision transactions with combat-derived owner kill, first-clear and death receipts; 10 new tests, full284/284. Transaction acknowledgement, payouts and persistence not yet implemented.
+
+## 2026-12-01 — LOG-0041 (candidate only)
+Stage atomic journal and idempotent acknowledgement reference adapter, tighten defeated state; 10 new tests pending. Existing official 284/284 confirmed; runtime unchanged.
