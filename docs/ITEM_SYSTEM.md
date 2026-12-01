@@ -59,3 +59,6 @@ Initial candidate typecheck rejected direct literal castId in Ailment parameter.
 
 ## LOG-0075 — Rotbreath verified
 Corrected candidate438/438 full regression and strict typecheck; six exact tested blobs integrated. Trusted equipped rotbreath nonstacking poison spread to nearest6 within35, full resolved duration/magnitude, original player attribution, no recursion, normal mitigation and checkpoint provenance verified. Only splitfeather/rotbreath enabled as pure core items, no actual generation/payout. Official integration CI pending, d.3–5 and b.2e required.
+
+## LOG-0076 — Soul Ember candidate
+Trusted soul-ember amulet ilvl39, equipped with summon active only; one natural expiry burst per living minion removed at original endTick boundary. After enemy actions if owner alive and encounter not cleared. Reuse resolved fire-area deathBurst spec (prototype35 radius/30 base damage), nearest16 stable ID tie, preserve minion attribution and cast, distinct impact/tag. Death/terminal cleanup cannot trigger expiry; summon capacity unchanged, no replacement introduced. No new save fields, no payout, pending448 candidate CI.

@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：74（LOG-0075）  
-目前里程碑：V0.5 P05-01b.2d.2 腐息之環修正候選438/438，整合exact tested blobs（不發放）。  
+計畫修訂：75（LOG-0076）  
+目前里程碑：V0.5 P05-01b.2d.2 正式438/438；b.2d.3魂燼墜飾隔離候選（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：核對b.2d.2正式整合CI438/438，再d.3魂燼墜飾自然到期爆發；d.4–5、b.2e、b.3–b.5及原gate保留。
+下一個任務：b.2d.3隔離CI（預期448）與exact blob整合，再d.4雷殛之杖、d.5、b.2e、b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -191,3 +191,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev73 / LOG-0074：Actions46686493155/job142781771128 exact86fb3baf，基準418 core+10 guard=428/428、strict typecheck；六候選blob一致，隔離typecheck TS2353 arena.ts:335:48 excess property castId；候選core/guard未執行。依既有ArenaDot pattern先建立具名const spread:ArenaDot再交addAilment，保留castId、全部10新測試及原規則、不用any/type assertion、不改正式核心。待438重驗；P05-01b DOING。
 
 - rev74 / LOG-0075：Actions46687363422/job142784923839 exact ed268d23，基準428/428、修正候選428 core+10 guard=438/438、strict typecheck、zero fail/cancelled/skipped/todo；六exact tested blobs整合，移除隔離步驟。腐息之環實戰、非遞迴、來源/半徑/目標上限/雙戒/既有DOT及checkpoint parity通過。P05-01b DOING；正式CI後進d.3，無實際掉落。
+
+- rev75 / LOG-0076：正式7d8fe490 Actions46693464630 438/438。b.2d.3隔離候選可信soul-ember ilvl39；裝備且有召喚技能時能力啟用，自然到期原移除邊界捕獲存活minion、敵方行動後若owner存活且未clear才爆發，沿既有已編譯deathBurst火焰半徑/傷害，最近16、獨立minion source/expiry tag、無雙觸發及新save欄位。10新測試預期448，待CI；雷殛及掉落停用。P05-01b DOING。

@@ -49,3 +49,6 @@ TS2353 in isolated spread application corrected by assigning existing ArenaDot t
 
 ## LOG-0075 — poison spread verified
 Full438/438 candidate regression verifies next-tick poison application, exact radius and target bounds, unique owned kill event, no recursive or area poison spread, double-ring dedupe, existing resistance/shields, linked death-nova and grid/scan/restore. Exact tested blobs integrated, official CI pending. Next natural summon expiry must distinguish death, replacement and terminal cleanup; preserve source, bounded target selection and checkpoint consistency. No payout.
+
+## LOG-0076 — natural summon expiry candidate
+Optional summon-expiry-burst capability only with equipped soul-ember and active summon. Existing endTick<s.tick removal, capture living minions, resolve at end of enemy actions if owner alive/encounter active; each uses compiled fire burst once, nearest16, minion-expiry impact and summon-expiry tag. No repeated modifiers or player-only proc, preserve ownership, clean killed enemy warnings. Existing death burst and ordinary checkpoint shape retained, pending448 CI.

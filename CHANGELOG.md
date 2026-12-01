@@ -154,3 +154,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.2 candidate correction: retain cast provenance using typed ArenaDot local before addAilment after isolated TS2353 failure. Official428/428 baseline unchanged; all tests retained, candidate revalidation pending (LOG-0074).
 
 - P05-01b.2d.2: integrated exact tested Rotbreath real poison spread after corrected full438/438 candidate regression. Source/cast provenance, bounded nonrecursive spread, ordinary mitigation, linked effects and checkpoint replay verified (LOG-0075). No legendary payout.
+
+- P05-01b.2d.3: staged Soul Ember natural summon expiry and ten tests; official d.2 438/438 verified. Candidate only, no legendary payout (LOG-0076).

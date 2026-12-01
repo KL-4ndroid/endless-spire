@@ -184,3 +184,6 @@ Actions46686493155 exact86fb3baf baseline428/428; six isolated blobs matched, ca
 
 ## LOG-0075 — Rotbreath verified and integrated
 Actions46687363422 exact ed268d23, baseline428/428 and corrected candidate438/438, strict typecheck; six exact tested blobs integrated, isolation removed. Actual poison spread, cap/radius/order, ownership, no recursion, duplicate ring, linked effects and restore/grid/scan verified. No actual legendary payout; remaining two definitions disabled. Official integration CI first, then d.3 natural summon expiry burst; P05-01b DOING and all original gates retained.
+
+## LOG-0076 — Soul Ember natural expiry candidate
+Official d.2 CI46693464630 exact7d8fe490 438/438. Staged trusted amulet and equipped summon-only capability, capture living natural expirations at original removal boundary, one fire area burst per minion after enemy actions if owner alive and encounter active, compiled burst radius/damage and nearest16, no death/terminal/replacement duplication. Existing checkpoint shape; ten tests pending448 candidate CI. No payout; remaining definition disabled, P05-01b DOING.
