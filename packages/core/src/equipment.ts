@@ -1,13 +1,16 @@
 import { SeededRng, type Modifier } from './index.ts';
-import { compileGemLinks, type Gem, type GemDefinition, type SocketGraph } from './gems.ts';
+import { compileGemLinks, type Gem, type GemDefinition, type SocketGraph, type Behavior } from './gems.ts';
+import { enabledLegendaryDefinition } from './legendary.ts';
 export const SLOTS=['weapon','offhand','helmet','chest','gloves','boots','amulet','ring1','ring2'] as const;
 export type Slot=typeof SLOTS[number];
 export type ItemKind=Exclude<Slot,'ring1'|'ring2'>|'ring';
+/** Ordinary drop/affix rarity stays separate from special item rarity. */
 export type Rarity='normal'|'magic'|'rare';
+export type ItemRarity=Rarity|'legendary';
 export type Base=Readonly<{id:string;kind:ItemKind;minLevel:number;twoHanded?:boolean}>;
 export type Affix=Readonly<{id:string;side:'prefix'|'suffix';group:string;kinds:readonly ItemKind[];minItemLevel:number;weight:number;stat:string;operation:Modifier['operation'];min:number;max:number;tags?:readonly string[]}>;
 export type Roll=Readonly<{affixId:string;value:number}>;
-export type Item=Readonly<{id:string;baseId:string;itemLevel:number;rarity:Rarity;affixes:readonly Roll[];graph:SocketGraph}>;
+export type Item=Readonly<{id:string;baseId:string;itemLevel:number;rarity:ItemRarity;legendaryId?:string;affixes:readonly Roll[];graph:SocketGraph}>;
 export type EquipmentState=Readonly<{items:readonly Item[];bag:readonly string[];equipped:Readonly<Partial<Record<Slot,string>>>}>;
 const kinds:readonly ItemKind[]=['weapon','offhand','helmet','chest','gloves','boots','amulet','ring'];
 const bounds:Record<Rarity,readonly [number,number]>={normal:[0,0],magic:[1,2],rare:[3,6]};
@@ -47,7 +50,19 @@ export class EquipmentCatalog {
     return clone(bases);
   }
   validateItem(item:Item):void {
-    const b=this.base(item.baseId),range=bounds[item.rarity];
+    const b=this.base(item.baseId);
+    if(item.rarity==='legendary'){
+      const keys=['id','baseId','itemLevel','rarity','legendaryId','affixes','graph'];
+      check(Object.keys(item).length===keys.length&&keys.every(k=>Object.hasOwn(item,k)),'legendary item fields');
+      check(id(item.id)&&id(item.legendaryId)&&int(item.itemLevel,1,1000)&&Array.isArray(item.affixes)&&item.affixes.length===0,'legendary item');
+      const d=enabledLegendaryDefinition(item.legendaryId);
+      check(item.baseId===d.baseId&&b.kind===d.kind&&b.minLevel<=item.itemLevel&&item.itemLevel>=2*d.minFloor-1&&(item.itemLevel===19||item.itemLevel===39),'legendary base or level');
+      check(d.id!=='splitfeather'||b.twoHanded===true,'legendary bow base');
+      check(item.graph.itemId===item.id&&(!['ring','amulet'].includes(b.kind)||item.graph.sockets.length===0),'socket owner or jewelry sockets');
+      return;
+    }
+    check(!Object.hasOwn(item,'legendaryId'),'ordinary item has legendary definition');
+    const range=bounds[item.rarity];
     check(id(item.id)&&int(item.itemLevel,1,1000)&&Object.hasOwn(bounds,item.rarity)&&range&&item.affixes.length>=range[0]&&item.affixes.length<=range[1],'item rarity/level');
     check(item.graph.itemId===item.id&&(!['ring','amulet'].includes(b.kind)||item.graph.sockets.length===0),'socket owner or jewelry sockets');
     const groups=new Set<string>(),seen=new Set<string>();let pre=0,suf=0;
@@ -105,7 +120,22 @@ export class EquipmentInventory {
     const sockets=item.graph.sockets.map(s=>s.id===socketId?{id:s.id,color:s.color,...(gemId===undefined?{}:{gemId})}:s);
     return this.validate({...clean,items:clean.items.map(i=>i.id===itemId?{...i,graph:{...i.graph,sockets}}:i)});
   }
-  compile(state:EquipmentState){const clean=this.validate(state),items=Object.values(clean.equipped).map(i=>clean.items.find(x=>x.id===i)!);return {modifiers:items.flatMap(i=>this.catalog.modifiers(i)).sort((a,b)=>cmp(a.id,b.id)),skills:compileGemLinks(this.definitions,this.gems,items.map(i=>i.graph),this.level)};}
+  compile(state:EquipmentState){
+    const clean=this.validate(state),items=Object.values(clean.equipped).map(i=>clean.items.find(x=>x.id===i)!);
+    const byId=new Map(items.map(i=>[i.id,i]));
+    const skills=compileGemLinks(this.definitions,this.gems,items.map(i=>i.graph),this.level).map(g=>{
+      const item=byId.get(g.itemId)!;
+      if(item.rarity!=='legendary'||!g.tags.includes('attack')||!g.tags.includes('projectile')||g.summon)return g;
+      const effect=enabledLegendaryDefinition(item.legendaryId!).effect;
+      if(effect.kind!=='attack-volley')return g;
+      // Replacement, not addition: preserves scatter's existing cost/damage and shared cast dedupe.
+      if(g.projectiles===effect.projectiles&&g.required.includes('multi-projectile'))return g;
+      // Match compileGemLinks' canonical per-skill order: projectile, multi-projectile, then other effects.
+      const required:Behavior[]=g.required.includes('multi-projectile')?[...g.required]:[g.required[0]!,'multi-projectile',...g.required.slice(1)];
+      return {...g,projectiles:effect.projectiles,required};
+    });
+    return {modifiers:items.flatMap(i=>this.catalog.modifiers(i)).sort((a,b)=>cmp(a.id,b.id)),skills};
+  }
 }
 
 /** Original prototype bases and weighted affix templates; not final loot balance. */

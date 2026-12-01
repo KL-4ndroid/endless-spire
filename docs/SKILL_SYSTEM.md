@@ -37,3 +37,6 @@ EquipmentInventory.compile applies fixed splitfeather effect only to local attac
 
 ## LOG-0071 — capability order compatibility
 Per-skill required follows compileGemLinks order (projectile, multi-projectile, pierce, chain, linked effects), not alphabetical. Existing scatter build must remain exactly identical with splitfeather. Preserve original object when effect already satisfied; insert capability otherwise. Existing scatter exact comparison retained and extended to pierce/venom. Candidate417/418 core before correction; full428 pending.
+
+## LOG-0072 — local volley verified
+Corrected full428/428 candidate regression verifies canonical per-skill capability order and full scatter Build parity including pierce/venom; real pack 20 vs60 kills across 20 fixed-seed three-target fixtures, 5 mana per unlinked cast, shared-target dedupe, bounds, grid/scan and in-flight restore. Exact tested blobs integrated; official CI pending. No generalized performance claim. Next poison spread must preserve owned source, nonrecursive provenance, target cap, and checkpoint parity.

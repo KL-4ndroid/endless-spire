@@ -47,3 +47,6 @@ Separate ItemRarity from ordinary Rarity; legendary item exactly id/baseId/itemL
 
 ## LOG-0071 — splitfeather candidate correction
 Initial isolated CI passed417/418 core, one exact Build parity failure from required-array ordering; candidate push guard not run. Preserve original skill if already three projectiles with multi-projectile, otherwise insert capability in existing gem compiler order. No other effect, rarity or payout change. Candidate revalidation428 pending.
+
+## LOG-0072 — splitfeather verified
+Corrected candidate428/428 full regression and strict typecheck; exact tested ItemRarity and splitfeather effect blobs integrated. Only splitfeather accepted as trusted legendary item; other definitions remain disabled, no legendary generation/payout or ownership migration. Existing ordinary drop/affix rules unchanged. Official integration CI pending, d.2–5 and b.2e required.

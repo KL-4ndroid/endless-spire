@@ -11,7 +11,7 @@ export type LegendaryEffect=
   | Readonly<{kind:'chain-finale';scope:'socketed-lightning-projectile';radius:35;maxTargets:6;recursive:false}>;
 export type LegendaryDefinition=Readonly<{id:string;name:string;baseId:string;kind:ItemKind;minFloor:10|20;effect:LegendaryEffect}>;
 /** Trusted built-in definitions, not save-supplied effect scripts. Effect contracts are
- * provisional until their actual runtime acceptance. No enabled legendary items yet. */
+ * provisional until their actual runtime acceptance. Enabled item IDs are separately gated. */
 const definitions:readonly LegendaryDefinition[]=[
   {id:'splitfeather',name:'裂羽之弓',baseId:'wind-bow',kind:'weapon',minFloor:10,effect:{kind:'attack-volley',scope:'socketed-attack-projectile',projectiles:3,stack:'replace'}},
   {id:'rotbreath',name:'腐息之環',baseId:'rune-ring',kind:'ring',minFloor:10,effect:{kind:'poison-spread',scope:'owned-player-poison-kill',radius:35,maxTargets:6,recursive:false}},
@@ -24,6 +24,11 @@ function copy(d:LegendaryDefinition):LegendaryDefinition{return {...d,effect:{..
 export function legendaryDefinitions():LegendaryDefinition[]{return [...definitions].sort((a,b)=>cmp(a.id,b.id)).map(copy);}
 export function legendaryDefinition(id:string):LegendaryDefinition{
   const d=definitions.find(d=>d.id===id);check(d,'unknown definition');return copy(d);
+}
+/** Runtime activation is explicit; the other definitions remain preview-only.
+ * No caller-supplied effect or enable flag is accepted. */
+export function enabledLegendaryDefinition(id:string):LegendaryDefinition{
+  const d=legendaryDefinition(id);check(d.id==='splitfeather','effect not implemented');return d;
 }
 /** Fixed content validation; missing or mismatched bases reject instead of silently
  * reducing the pool. Existing equipment catalog need not accept legendary rarity yet. */

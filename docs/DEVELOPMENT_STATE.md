@@ -172,3 +172,6 @@ Official b.2c CI46677534305 exact4acbadef 418/418. Staged trusted legendary item
 
 ## LOG-0071 — splitfeather candidate regression correction
 Actions46679591186 exact a51efc47: baseline418/418, isolated typecheck passed, candidate417/418 core; one scatter exact Build mismatch due only to reordered per-skill required array. Candidate guard not executed. Preserve existing compiled skill when volley already present; otherwise insert multi-projectile after projectile in canonical order. Keep deep equality, extend existing case for pierce/venom. Two candidate files changed, official core unchanged; full428 revalidation pending. P05-01b DOING, no payout, no d.2 until gates pass.
+
+## LOG-0072 — splitfeather verified and integrated
+Actions46682085447 exact4601e4b6, baseline418/418 and corrected candidate428/428, strict typecheck. Three exact tested blobs integrated, isolation removed. Trusted legendary item and real local volley, canonical scatter Build parity, pierce/venom, pack clear/dedupe and checkpoint/grid/scan verified. No payout; other three definitions disabled. Official integration CI first, then d.2 poison spread; P05-01b DOING and all original gates retained.

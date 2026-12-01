@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：70（LOG-0071）  
-目前里程碑：V0.5 P05-01b.2c 正式418/418；b.2d.1候選417/418 core，修正能力順序後重驗（不發放）。  
+計畫修訂：71（LOG-0072）  
+目前里程碑：V0.5 P05-01b.2d.1 裂羽之弓修正候選428/428，整合exact tested blobs（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：b.2d.1修正候選隔離CI（預期428）及exact blob整合，正式CI通過後再b.2d.2腐息之環、d.3–5、b.2e、b.3–b.5及原gate保留。
+下一個任務：核對b.2d.1正式整合CI428/428，再b.2d.2腐息之環毒素擊殺擴散；d.3–5、b.2e、b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -183,3 +183,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 69 / LOG-0070：正式4acbadef Actions46677534305 418/418、strict typecheck、兩b.2c blobs一致。b.2d.1隔離候選：ItemRarity獨立legendary、可信legendaryId、splitfeather限定、合法base/ilvl/零隨機詞綴、既有裝備圖及inventory驗證；local socketed attack projectile替換成3且不疊scatter。10新測試含實際arena/restore，預期428，待CI。不啟用實際掉落；其他三件仍拒絕。P05-01b DOING。
 
 - rev 70 / LOG-0071：Actions46679591186/job142756929562 exact a51efc47，基準408 core+10 guard=418/418，候選strict typecheck通過、417/418 core，fail1/cancelled0/skipped0/todo0；候選guard未執行。scatter完整Build deepEqual僅per-skill required順序不一致，修正遵守compileGemLinks順序且已有multi-projectile原樣返回，擴充既有測試不減斷言/不增test數。兩隔離txt修正，正式core不變；待428完整回歸。不進d.2，P05-01b DOING。
+
+- rev 71 / LOG-0072：Actions46682085447/job142765913813 exact4601e4b6，基準418/418、修正候選418 core+10 guard=428/428、strict typecheck、zero fail/cancelled/skipped/todo；三exact tested blobs整合，移除隔離步驟。裂羽之弓具實戰效果，原scatter完整Build parity及pierce/venom相容性通過。尚無傳奇發放。P05-01b DOING；正式CI後進d.2。
