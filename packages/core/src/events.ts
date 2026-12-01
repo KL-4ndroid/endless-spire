@@ -85,7 +85,7 @@ export class TriggerScheduler {
   constructor(rules: readonly TriggerRule[], limits: Partial<TriggerLimits> = {}) {
     if (rules.length > 512) throw new RangeError('Too many trigger rules');
     this.limits = {...DEFAULTS,...limits};
-    for (const key of Object.keys(DEFAULTS) as (keyof TriggerLimits)[]) integer(this.limits[key],1,DEFAULTS[key]);
+    for (const key of Object.keys(DEFAULTS) as (keyof TriggerLimits)[]) integer(this.limits[key],1,key==='tickEvents'?16384:DEFAULTS[key]);
     const unique = new Set<string>();
     this.rules = rules.map(r=>{
       for (const id of [r.id,r.sourceId,r.skillId]) identifier(id);

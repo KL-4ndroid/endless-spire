@@ -33,3 +33,15 @@ Same benchmark script and synthetic workload as LOG-0017, now includes actual ev
 |500|scan|0.902|1.277|1.484|1.701|4689|
 |500|grid|0.543|0.761|0.962|1.249|4689|
 Equal impacts across scan/grid; existing exact-state equivalence tests pass including events. Not a controlled cross-version performance improvement claim; no scheduler execution, DOT, rendering, 1,000-shot stress, 10-minute memory soak or real-device frame measurements. Repeat as runtime grows.
+
+## LOG-0019 — area trigger headless regression
+Run node --experimental-strip-types scripts/benchmark-arena.mjs --triggers (single guaranteed-critical synthetic high-frequency triple-projectile build, crit-nova radius70/max16/fire20, 100 warmup +600 measured ticks); one sequential container run per mode. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|
+|100|scan|0.464|0.810|1.918|2.893|744|54|
+|100|grid|0.253|0.416|0.512|0.664|744|54|
+|300|scan|0.804|1.241|3.822|17.579|5150|99|
+|300|grid|0.453|0.696|0.921|1.144|5150|99|
+|500|scan|0.966|1.434|1.824|4.981|5989|100|
+|500|grid|0.608|0.841|1.082|1.357|5989|100|
+Without --triggers, scan/grid p95 ms 100:0.912/0.378, 300:1.779/0.614, 500:1.444/0.809; impacts 231/3921/4689 equal. Separate 500 enemy/32 rule fixture validates 513 hits/1027 events and exact scan/grid state, not a timed stress benchmark. Workloads differ by crit/trigger config; no controlled cross-version comparison, no FPS/device/soak evidence. Full state copy and concentrated area sorting still require profiling. 
