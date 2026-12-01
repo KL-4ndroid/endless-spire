@@ -141,3 +141,15 @@ Counts identical. Previous 300-grid 23.090ms spike not reproduced in this single
 |500|scan|0.677|1.126|2.664|12.030|16330|14647|706|92|
 |500|grid|0.616|1.101|1.446|13.164|16330|14647|706|92|
 Counts equal; grid p95 at300 slightly slower, grid max at500 13.164ms; isolated host/JIT/GC effects not established. No FPS, dynamic wave timing, save timing, controlled cross-version speedup or device/soak proof. All gates retained.
+
+## LOG-0029 — static mixed-build regression
+Unchanged node --experimental-strip-types scripts/benchmark-arena.mjs --mixed, static high-life targets without AI, 100 warmup +600 measured ticks, single sequential container run per mode. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | minion hits | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.304|0.607|0.830|1.708|2396|1770|506|23|
+|100|grid|0.238|0.439|0.619|1.005|2396|1770|506|23|
+|300|scan|0.485|0.781|1.011|3.409|14858|13267|706|91|
+|300|grid|0.434|0.804|1.130|2.329|14858|13267|706|91|
+|500|scan|0.691|1.110|1.427|3.523|16330|14647|706|92|
+|500|grid|0.646|1.183|1.521|21.327|16330|14647|706|92|
+Counts identical; 500-grid p95 slightly slower and max21.327ms spike unresolved. Separate 100 moving special-enemy/16-summon configuration 90-tick exact scan/grid replay, not timed special-attack stress. Full floor clear test synthetic overpowered build. Not device FPS, dash-heavy timing, worst stacks, save timing or soak evidence.

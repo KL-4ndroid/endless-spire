@@ -3,7 +3,7 @@ import { PackArena, type ArenaCommand, type ArenaEnemy, type ArenaSearchMode, ty
 import type { CompiledBuild } from './build.ts';
 
 export const TOWER_FLOORS=20;
-export const TOWER_CONTENT_VERSION='tower-prototype-v1';
+export const TOWER_CONTENT_VERSION='tower-prototype-v2';
 type Point=Readonly<{x:number;y:number}>;
 export type FloorKind='normal'|'elite'|'boss';
 export type TowerFloor=Readonly<{floor:number;kind:FloorKind;combatSeed:number;origin:Point;plan:ArenaWavePlan;total:number}>;
@@ -29,8 +29,11 @@ export function generateTowerFloor(runSeed:number,floor:number):TowerFloor{
       const tough=rank==='boss'?5:rank==='elite'?2:1;
       const life=Math.round((14+floor*2)*tough*(profile===1?1.2:profile===2?.8:1));
       const speed=profile===1?38:profile===2?105:65;
+      const ranged=rank==='boss'?floor===10:rank==='elite'?floor===5:floor>=6&&i%5===0;
+      const dash=!ranged&&(rank==='boss'||rank==='elite'||(floor>=11&&(profile===2||i%5===1)));
+      const pattern=ranged?{kind:'ranged' as const,radius:rank==='boss'?20:rank==='elite'?14:9}:dash?{kind:'dash' as const,radius:rank==='boss'?16:rank==='elite'?10:6}:undefined;
       enemies.push({id:'f'+floor+'-'+rank+'-'+String(i).padStart(3,'0'),x:Math.round(Math.cos(angle+angleJitter)*dist),y:Math.round(Math.sin(angle+angleJitter)*dist),radius:rank==='boss'?9:rank==='elite'?6:3,life,shield:0,armor:profile===1?floor:0,
-        ...(rank==='boss'?{boss:true}:{}),ai:{moveSpeed:speed,attackRange:rank==='boss'?18:rank==='elite'?10:6,damage:Math.round((2+floor*.55)*(rank==='boss'?2:rank==='elite'?1.5:1)),windupTicks:rank==='boss'?24:profile===2?8:15,cooldownTicks:rank==='boss'?36:profile===1?32:24}});
+        ...(rank==='boss'?{boss:true}:{}),ai:{moveSpeed:speed,attackRange:ranged?(rank==='boss'?135:rank==='elite'?110:90):dash?(rank==='boss'?100:rank==='elite'?70:52):6,damage:Math.round((2+floor*.55)*(rank==='boss'?2:rank==='elite'?1.5:1)),windupTicks:rank==='boss'?30:rank==='elite'?24:ranged?18:dash?15:15,cooldownTicks:rank==='boss'?36:profile===1?32:24,...(pattern?{attackPattern:pattern}:{})}});
     }
     waves.push({delayTicks:offset===0?0:45,enemies});
   }
