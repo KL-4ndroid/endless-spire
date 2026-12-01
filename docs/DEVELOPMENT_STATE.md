@@ -136,3 +136,6 @@ Six new cross-lifecycle tests staged (independent XP oracle, tier threshold/repl
 
 ## LOG-0059 — XP pure-core acceptance and phase handoff
 P05-01a DONE (pure core). Actions 46649859352: baseline368/368, candidate364 core+10 guard=374/374, strict typecheck 20 TS, six lifecycle tests passed. Exact test blob integrated; runtime unchanged. P05-01b TODO; see HANDOFF_P05_01B.md. Verify final integration CI on resume. Parent tasks and durability, migration, economy, performance/device gates remain.
+
+## LOG-0060 — authorized checkpoint merge preparation
+Official ea4c839 CI 46651029245 confirmed 374/374, exact checkout. Owner authorized merge/tag/main verification/new feature branch/handoff. Expand read-only core workflow to main push and same-repo core/loot PRs; one-shot scoped tag job only for merge from recorded old main after successful tests. Pending workflow validation and actual merge/tag. P05-01b TODO; no gameplay or release changes.

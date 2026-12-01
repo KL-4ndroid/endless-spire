@@ -83,3 +83,5 @@ LOG-0051: P04-03 stage 3 current-ascent replay and no-skip return integrated, 12
 LOG-0053: P04-03 pure-core lifecycle acceptance DONE, five integrated tests and full348/348. Next P05-01a actual XP/levels/talent point awards and frozen encounter Build, original gates remain.
 
 LOG-0059: P05-01a pure-core acceptance DONE, 6 integrated cases and full374/374. Phase handoff to P05-01b (TODO); read HANDOFF_P05_01B.md, verify final integration CI first. All original gates preserved.
+
+LOG-0060: official 374/374 confirmed, authorized stable-core checkpoint merge preparation. Preserve main/feature history, validate main, create v0.5-core-checkpoint.1 and feature/v0.5-loot on success. No new loot work or release claim.

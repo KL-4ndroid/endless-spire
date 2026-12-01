@@ -120,3 +120,6 @@ Stage six cross-lifecycle XP acceptance tests, no runtime changes; full374 verif
 
 ## 2026-12-01 — LOG-0059
 Tests: six cross-lifecycle XP cases accepted, full374/374. P05-01a pure core complete; first phase handoff to P05-01b. No runtime changes.
+
+## 2026-12-01 — LOG-0060
+Infrastructure: prepare authorized checkpoint merge, main/new-feature core CI and narrowly scoped one-time checkpoint tag after successful main tests. Gameplay unchanged; 374/374 prior official baseline confirmed.

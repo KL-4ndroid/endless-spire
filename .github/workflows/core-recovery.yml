@@ -1,5 +1,7 @@
 name: Core recovery verification
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -7,13 +9,13 @@ permissions:
   contents: read
 jobs:
   core-baseline:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.1-core'
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/v0.1-core' || github.head_ref == 'feature/v0.5-loot'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -34,7 +36,28 @@ jobs:
           sha256sum "$RUNNER_TEMP/endless-spire-source.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: endless-spire-source-${{ github.event.pull_request.head.sha }}
+          name: endless-spire-source-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+  checkpoint-tag:
+    # One-shot owner-approved tag; no writes from PRs or later main pushes.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'c71c9e2f5e34404197c8806a0a46085950c541e6'
+    needs: core-baseline
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify merge and create immutable checkpoint reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: 'c71c9e2f5e34404197c8806a0a46085950c541e6'
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/git/commits"
+          test "$(gh api "$endpoint/$GITHUB_SHA" --jq '.parents | length')" = 2
+          test "$(gh api "$endpoint/$GITHUB_SHA" --jq '.parents[0].sha')" = "$BASE_SHA"
+          second="$(gh api "$endpoint/$GITHUB_SHA" --jq '.parents[1].sha')"
+          test "$(gh api "$endpoint/$GITHUB_SHA" --jq '.tree.sha')" = "$(gh api "$endpoint/$second" --jq '.tree.sha')"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v0.5-core-checkpoint.1 -f sha="$GITHUB_SHA" --jq '.ref + " " + .object.sha'
