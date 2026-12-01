@@ -1,8 +1,9 @@
 /** Pure socket/skill compilation. Spatial effects are contracts for the arena, not damage events. */
 export type Color='red'|'green'|'blue'|'purple'|'white';
-export type Behavior='projectile'|'multi-projectile'|'pierce'|'chain'|'poison-on-hit'|'on-kill-burst'|'on-crit-burst';
-export type ActiveGem=Readonly<{id:string;kind:'active';color:Color;tags:readonly string[];minLevel:number;damageType:'physical'|'lightning';baseDamage:number;manaCost:number;cooldownTicks:number}>;
-export type SupportGem=Readonly<{id:string;kind:'support';color:Color;minLevel:number;requiresTags:readonly string[];effect:Exclude<Behavior,'projectile'>;costMultiplier:number;damageMultiplier:number}>;
+export type Behavior='projectile'|'multi-projectile'|'pierce'|'chain'|'poison-on-hit'|'on-kill-burst'|'on-crit-burst'|'summon';
+export type SummonGemSpec=Readonly<{count:number;durationTicks:number;life:number;moveSpeed:number;range:number;attackTicks:number;deathBurst:Readonly<{radius:number;damage:number}>}>;
+export type ActiveGem=Readonly<{id:string;kind:'active';color:Color;tags:readonly string[];minLevel:number;damageType:'physical'|'lightning';baseDamage:number;manaCost:number;cooldownTicks:number;summon?:SummonGemSpec}>;
+export type SupportGem=Readonly<{id:string;kind:'support';color:Color;minLevel:number;requiresTags:readonly string[];effect:Exclude<Behavior,'projectile'|'summon'>;costMultiplier:number;damageMultiplier:number}>;
 export type GemDefinition=ActiveGem|SupportGem;
 export type Gem=Readonly<{id:string;definitionId:string;level:number;xp:number;quality:number}>;
 export type Socket=Readonly<{id:string;color:Color;gemId?:string}>;
@@ -17,14 +18,14 @@ function num(n:number,min:number,max:number):boolean{return Number.isFinite(n)&&
 function tags(xs:readonly string[]):void{check(Array.isArray(xs)&&xs.length<=32&&xs.every(id)&&new Set(xs).size===xs.length,'invalid tags');}
 export function gemXpToNext(level:number):number{check(int(level,1,20),'gem level');return level===20?0:100*level;}
 function compatible(socket:Color,gem:Color):boolean{return socket==='white'||gem==='white'||socket===gem;}
-export type CompiledGem=Readonly<{itemId:string;socketId:string;gemId:string;definitionId:string;tags:readonly string[];damageType:ActiveGem['damageType'];baseDamage:number;manaCost:number;cooldownTicks:number;projectiles:number;pierces:number;chains:number;supports:readonly string[];required:readonly Behavior[];inactive:readonly Readonly<{gemId:string;reason:'incompatible'|'duplicate'}>[]}>;
+export type CompiledGem=Readonly<{itemId:string;socketId:string;gemId:string;definitionId:string;tags:readonly string[];damageType:ActiveGem['damageType'];baseDamage:number;manaCost:number;cooldownTicks:number;projectiles:number;pierces:number;chains:number;summon?:SummonGemSpec;supports:readonly string[];required:readonly Behavior[];inactive:readonly Readonly<{gemId:string;reason:'incompatible'|'duplicate'}>[]}>;
 /** Validate all supplied inventory and equipped graphs before returning any result. */
 export function compileGemLinks(definitions:readonly GemDefinition[],gems:readonly Gem[],graphs:readonly SocketGraph[],characterLevel:number):CompiledGem[]{
   check(int(characterLevel,1,1000)&&definitions.length<=512&&gems.length<=10000&&graphs.length<=9,'input bounds');
   const defs=new Map<string,GemDefinition>(),instances=new Map<string,Gem>();
   for(const d of definitions){
     check(id(d.id)&&!defs.has(d.id)&&colors.includes(d.color)&&int(d.minLevel,1,1000),'definition');
-    if(d.kind==='active'){tags(d.tags);check(d.tags.includes('projectile')&&['physical','lightning'].includes(d.damageType)&&num(d.baseDamage,0,1e6)&&num(d.manaCost,0,1e6)&&int(d.cooldownTicks,1,1000000),'active definition');}
+    if(d.kind==='active'){tags(d.tags);check((d.summon?d.tags.includes('minion')&&d.tags.includes('summon')&&!d.tags.includes('projectile')&&d.damageType==='physical':d.tags.includes('projectile')&&!d.tags.includes('summon'))&&['physical','lightning'].includes(d.damageType)&&num(d.baseDamage,0,1e6)&&num(d.manaCost,0,1e6)&&int(d.cooldownTicks,1,1000000),'active definition');if(d.summon){const s=d.summon;check(int(s.count,1,16)&&int(s.durationTicks,1,18000)&&num(s.life,1,1e6)&&num(s.moveSpeed,0,3000)&&num(s.range,1,240)&&int(s.attackTicks,1,1000000)&&num(s.deathBurst.radius,1,240)&&num(s.deathBurst.damage,0,1e6),'summon definition');}}
     else {check(d.kind==='support'&&effects.includes(d.effect)&&num(d.costMultiplier,1,5)&&num(d.damageMultiplier,.1,1),'support definition');tags(d.requiresTags);}
     defs.set(d.id,d);
   }
@@ -47,15 +48,15 @@ export function compileGemLinks(definitions:readonly GemDefinition[],gems:readon
         if(a.d.kind!=='active')continue;const d=a.d;
         const supports=occupied.filter(s=>s.d.kind==='support').sort((x,y)=>y.g.level-x.g.level||cmp(x.g.id,y.g.id));
         const applied=new Set<string>(),usedEffects=new Set<string>(),selected:string[]=[],inactive:{gemId:string;reason:'incompatible'|'duplicate'}[]=[];
-        let projectiles=1,pierces=0,chains=0,mana=d.manaCost,damage=d.baseDamage*(1+.08*(a.g.level-1))*(1+.005*a.g.quality);
+        let projectiles=d.summon?0:1,pierces=0,chains=0,mana=d.manaCost,damage=d.baseDamage*(1+.08*(a.g.level-1))*(1+.005*a.g.quality);
         for(const s of supports){if(s.d.kind!=='support')continue;
-          if(!s.d.requiresTags.every(t=>d.tags.includes(t))){inactive.push({gemId:s.g.id,reason:'incompatible'});continue;}
+          if(d.summon||!s.d.requiresTags.every(t=>d.tags.includes(t))){inactive.push({gemId:s.g.id,reason:'incompatible'});continue;}
           if(applied.has(s.d.id)||usedEffects.has(s.d.effect)){inactive.push({gemId:s.g.id,reason:'duplicate'});continue;}
           applied.add(s.d.id);usedEffects.add(s.d.effect);selected.push(s.g.id);mana*=s.d.costMultiplier;damage*=s.d.damageMultiplier;
           if(s.d.effect==='multi-projectile')projectiles+=2;if(s.d.effect==='pierce')pierces+=2;if(s.d.effect==='chain')chains+=2;
         }
-        const required:Behavior[]=['projectile'];if(projectiles>1)required.push('multi-projectile');if(pierces)required.push('pierce');if(chains)required.push('chain');for(const effect of ['poison-on-hit','on-kill-burst','on-crit-burst'] as const)if(usedEffects.has(effect))required.push(effect);
-        out.push({itemId:graph.itemId,socketId:a.sid,gemId:a.g.id,definitionId:d.id,tags:[...d.tags],damageType:d.damageType,baseDamage:damage,manaCost:Math.ceil(mana),cooldownTicks:d.cooldownTicks,projectiles,pierces,chains,supports:selected,required,inactive});
+        const required:Behavior[]=[d.summon?'summon':'projectile'];if(projectiles>1)required.push('multi-projectile');if(pierces)required.push('pierce');if(chains)required.push('chain');for(const effect of ['poison-on-hit','on-kill-burst','on-crit-burst'] as const)if(usedEffects.has(effect))required.push(effect);
+        out.push({itemId:graph.itemId,socketId:a.sid,gemId:a.g.id,definitionId:d.id,tags:[...d.tags],damageType:d.damageType,baseDamage:damage,manaCost:Math.ceil(mana),cooldownTicks:d.cooldownTicks,projectiles,pierces,chains,...(d.summon?{summon:{...d.summon,deathBurst:{...d.summon.deathBurst}}}:{}),supports:selected,required,inactive});
       }
     }
   }
@@ -75,6 +76,7 @@ export function starterGems():GemDefinition[]{return [
 ];}
 /** Expanded content catalog; starterGems remains the original fixture. */
 export function expandedGems():GemDefinition[]{return [...starterGems(),
+  {id:'summon-wisp',kind:'active',color:'purple',tags:['minion','summon'],minLevel:3,damageType:'physical',baseDamage:8,manaCost:7,cooldownTicks:30,summon:{count:2,durationTicks:180,life:20,moveSpeed:120,range:6,attackTicks:10,deathBurst:{radius:35,damage:30}}},
   {id:'venom',kind:'support',color:'green',requiresTags:['projectile'],minLevel:2,effect:'poison-on-hit',costMultiplier:1.2,damageMultiplier:.9},
   {id:'death-nova',kind:'support',color:'red',requiresTags:['projectile'],minLevel:3,effect:'on-kill-burst',costMultiplier:1.25,damageMultiplier:.9},
   {id:'crit-nova',kind:'support',color:'blue',requiresTags:['projectile'],minLevel:3,effect:'on-crit-burst',costMultiplier:1.25,damageMultiplier:.9}

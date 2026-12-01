@@ -1,6 +1,6 @@
 import { resolveStat, type Modifier } from './index.ts';
 import type { HitInput } from './damage.ts';
-import type { AreaSkill, ArenaTriggers } from './arena.ts';
+import type { AreaSkill, ArenaTriggers, SummonSpec } from './arena.ts';
 import type { TriggerRule } from './events.ts';
 import type { AilmentSpec } from './ailments.ts';
 import { EquipmentInventory, type EquipmentCatalog, type EquipmentState } from './equipment.ts';
@@ -38,9 +38,10 @@ export function compileBuild(input:BuildInput){
   const deferred=modifiers.filter(m=>futureStats.some(s=>s===m.stat));
   if(deferred.some(m=>m.stat==='dotDamage')||policy.dotFocus)required.add('dot-damage');
   if(deferred.some(m=>m.stat==='minionLife'||m.stat==='minionAttackSpeed'))required.add('minion-stats');
+  let summon:SummonSpec|undefined;
   const skills=gear.skills.map(g=>{
     for(const c of g.required)required.add(c);
-    const tags=[...new Set([...g.tags,g.damageType])].sort(cmp);
+    const tags=g.summon?['minion','physical']:[...new Set([...g.tags,g.damageType])].sort(cmp);
     const critChance=Math.min(1,bounded(resolveStat(base.critChance,'critChance',modifiers,tags)));
     const critMultiplier=Math.max(1,bounded(resolveStat(base.critMultiplier,'critMultiplier',modifiers,tags)));
     const speed=tags.includes('attack')?bounded(resolveStat(1,'attackSpeed',modifiers,tags),0.000001):1;
@@ -48,7 +49,15 @@ export function compileBuild(input:BuildInput){
     const adjusted=transformKeystoneSkill(policy,{manaCost:g.manaCost,cooldownTicks,tags,critChance,modifiers,ailments:[]});
     const damage=bounded(resolveStat(g.baseDamage,'damage',adjusted.modifiers,tags));
     // Bake damage exactly once. Do not pass the original modifiers to resolveHit again.
-    const hit:HitInput={base:{[g.damageType]:damage},tags,critChance:adjusted.critChance,critMultiplier};
+    const hit:HitInput={base:{[g.damageType]:damage},tags,critChance:g.summon?0:adjusted.critChance,critMultiplier};
+    if(g.summon){
+      check(!summon,'only one summon active supported');const spec=g.summon;
+      const life=bounded(resolveStat(spec.life,'minionLife',modifiers,['minion']),1);
+      const attackTicks=Math.max(1,Math.ceil(spec.attackTicks/bounded(resolveStat(1,'minionAttackSpeed',modifiers,['minion']),0.000001)));
+      check(attackTicks<=1000000,'summon attack interval');
+      const burst=bounded(resolveStat(spec.deathBurst.damage,'damage',modifiers,['minion','fire','area'])*(policy.dotFocus?.65:1));
+      summon={...spec,id:g.gemId,manaCost:g.manaCost,cooldownTicks:adjusted.cooldownTicks,life,damage,attackTicks,deathBurst:{radius:spec.deathBurst.radius,damage:burst}};
+    }
     return {id:g.gemId,definitionId:g.definitionId,itemId:g.itemId,socketId:g.socketId,hit,manaCost:adjusted.manaCost,lifeCost:adjusted.lifeCost,cooldownTicks:adjusted.cooldownTicks,projectiles:g.projectiles,pierces:g.pierces,chains:g.chains,supports:[...g.supports],inactive:g.inactive.map(x=>({...x})),required:[...g.required]};
   });
   // Linked effects are scoped to the originating active instance, never the whole character.
@@ -70,7 +79,7 @@ export function compileBuild(input:BuildInput){
     }
   }
   check(ailments.length<=64,'linked ailment catalog capacity');
-  const arenaEffects:ArenaTriggers|null=rules.length||ailments.length?{rules,skills:areas,ailments}:null;
+  const arenaEffects:ArenaTriggers|null=rules.length||ailments.length||summon?{rules,skills:areas,ailments,...(summon?{summon}:{})}:null;
   return {arenaEffects,schemaVersion:1 as const,treeVersion:allocation.treeVersion,points:tree.points(allocation,budget),stats,skills,keystones:policy,modifiers,deferredModifierIds:deferred.map(m=>m.id),required:[...required].sort(cmp)};
 }
 export type CompiledBuild=ReturnType<typeof compileBuild>;

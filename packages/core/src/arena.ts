@@ -61,11 +61,11 @@ export class PackArena {
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers){
     if(build.arenaEffects){check(triggers===undefined,'compiled effects cannot be overridden');triggers=build.arenaEffects;}
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
-    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?['minion-stats' as const]:[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
+    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?(['minion-stats','summon'] as const):[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
     for(const k of ['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const)check(valid(this.stats[k],k==='maxLife'?1:0,1e9),'resource stat');
-    for(const s of build.skills){check(/^[A-Za-z0-9_-]{1,80}$/.test(s.id)&&!this.skills.has(s.id)&&[1,3].includes(s.projectiles)&&integer(s.pierces,0,2)&&integer(s.chains,0,2)&&valid(s.manaCost,0,1e9)&&valid(s.lifeCost,0,1e9)&&integer(s.cooldownTicks,1,1000000),'skill contract');resolveHit(s.hit,{life:1,shield:0,armor:0},new SeededRng(0));this.skills.set(s.id,copy(s));}
+    for(const s of build.skills){if(s.required.includes('summon')){check(build.arenaEffects?.summon?.id===s.id&&s.projectiles===0&&s.pierces===0&&s.chains===0,'compiled summon contract');continue;}check(/^[A-Za-z0-9_-]{1,80}$/.test(s.id)&&!this.skills.has(s.id)&&[1,3].includes(s.projectiles)&&integer(s.pierces,0,2)&&integer(s.chains,0,2)&&valid(s.manaCost,0,1e9)&&valid(s.lifeCost,0,1e9)&&integer(s.cooldownTicks,1,1000000),'skill contract');resolveHit(s.hit,{life:1,shield:0,armor:0},new SeededRng(0));this.skills.set(s.id,copy(s));}
     if(triggers){
       check(triggers.rules.length<=32&&triggers.skills.length<=32,'trigger catalog size');
       for(const a of triggers.skills){check(/^[A-Za-z0-9_-]{1,80}$/.test(a.id)&&!this.areas.has(a.id)&&!this.skills.has(a.id)&&valid(a.radius,1,240)&&integer(a.maxTargets,1,16),'area skill');const skill=copy(a);if(build.keystones.noCrit)Object.assign(skill.hit,{critChance:0});resolveHit(skill.hit,{life:1,shield:0,armor:0},new SeededRng(0));contextualizeEvents([],{tick:0,rootCastId:'1',sourceId:'player',targetId:'enemy:test',skillId:a.id,cause:'direct',rulePath:[],tags:skill.hit.tags??[]},new StableIds());this.areas.set(a.id,skill);}
@@ -82,8 +82,9 @@ export class PackArena {
     if(triggers?.summon){const a=triggers.summon;
       check(/^[A-Za-z0-9_-]{1,80}$/.test(a.id)&&!this.skills.has(a.id)&&!this.areas.has(a.id)&&valid(a.manaCost,0,1e9)&&integer(a.cooldownTicks,1,1000000)&&integer(a.count,1,16)&&integer(a.durationTicks,1,18000)&&valid(a.life,1,1e9)&&valid(a.moveSpeed,0,3000)&&valid(a.range,1,240)&&integer(a.attackTicks,1,1000000)&&valid(a.damage,0,1e9),'summon spec');
       if(a.deathBurst)check(valid(a.deathBurst.radius,1,240)&&valid(a.deathBurst.damage,0,1e9),'summon burst');
-      const tags=['minion'],speed=resolveStat(1,'minionAttackSpeed',build.modifiers,tags);
-      const life=resolveStat(a.life,'minionLife',build.modifiers,tags),damage=resolveStat(a.damage,'damage',build.modifiers,[...tags,'physical']);
+      const compiled=build.arenaEffects?.summon!==undefined;
+      const tags=['minion'],speed=compiled?1:resolveStat(1,'minionAttackSpeed',build.modifiers,tags);
+      const life=compiled?a.life:resolveStat(a.life,'minionLife',build.modifiers,tags),damage=compiled?a.damage:resolveStat(a.damage,'damage',build.modifiers,[...tags,'physical']);
       const attackTicks=Math.max(1,Math.ceil(a.attackTicks/speed));check(valid(life,1,1e9)&&valid(damage,0,1e9)&&integer(attackTicks,1,1000000),'summon stats');
       this.summon={...copy(a),life,damage,attackTicks,manaCost:build.keystones.lifeCost?0:a.manaCost};this.summonLifeCost=build.keystones.lifeCost?a.manaCost:0;this.summonBurst=build.keystones.summonBurst;
     }

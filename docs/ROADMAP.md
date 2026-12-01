@@ -45,3 +45,5 @@ LOG-0021: all six prototype ailment kinds now execute in arena, with chill pursu
 LOG-0022: prototype dynamic summons, minion stats, enemy target locks and actual summon-death keystone burst implemented. Seven new tests; 145 locally available passes. Next formal Build content, dynamic enemy generation and checkpoint, ownership and performance. Retain all original gates.
 
 LOG-0023: first three additional behavior supports compile from equipped gem links into actual poison/on-kill/on-critical area effects, with exact active-instance scoping and reapplication. 10 new tests; 155 local passes. Next formal summon configuration, dynamic enemy waves, arena checkpoint and full regression. Original 8 active/16 support content targets and device gates retained.
+
+LOG-0024: equipped summon active and unified generated mixed-build config implemented, with actual death-burst modifier integration. Seven new tests, 162 local passes. Next dynamic enemy generation/wave lifecycle and arena checkpoint. Retain 8 active/16 support target and performance gates.

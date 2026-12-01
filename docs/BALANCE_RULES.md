@@ -93,3 +93,15 @@ Run node --experimental-strip-types scripts/benchmark-arena.mjs --linked. Four l
 |500|scan|0.819|1.395|1.742|3.614|32980|30912|92|
 |500|grid|0.722|1.195|1.402|1.985|32980|30912|92|
 Counts match; separate 500-enemy 90-tick test verifies exact outputs and final snapshot. 300 grid max spike needs repeat profiling, no causal attribution. Different workload from LOG-0022, not cross-version speedup, balanced gameplay, maximum-stack/1000-projectile stress, device FPS or memory soak.
+
+## LOG-0024 — mixed equipped build benchmark
+Run node --experimental-strip-types scripts/benchmark-arena.mjs --mixed (storm-bolt/venom/crit-nova/summon-wisp, synthetic projectile cooldown1 and crit1, summon every30 ticks with normal duration and count). Static high-life targets, 100 warmup+600 measured ticks, one sequential container run/mode; no enemy attacks or death-burst timing. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | minion hits | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.304|0.589|0.806|1.082|2396|1770|506|23|
+|100|grid|0.244|0.499|0.826|1.743|2396|1770|506|23|
+|300|scan|0.485|0.873|1.193|9.375|14858|13267|706|91|
+|300|grid|0.438|0.827|1.074|1.700|14858|13267|706|91|
+|500|scan|0.667|1.058|1.245|1.940|16330|14647|706|92|
+|500|grid|0.609|1.129|1.465|2.448|16330|14647|706|92|
+Equal counts; separate 500 target 90-tick replay exact. Grid slower at500 p95/p99; 300 scan max9.375ms. Different workload from previous batches; no controlled cross-version speedup or FPS inference. Profile mixed nearest-target and state allocation; all soak/device gates pending.
