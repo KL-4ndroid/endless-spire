@@ -47,3 +47,5 @@ LOG-0022: prototype dynamic summons, minion stats, enemy target locks and actual
 LOG-0023: first three additional behavior supports compile from equipped gem links into actual poison/on-kill/on-critical area effects, with exact active-instance scoping and reapplication. 10 new tests; 155 local passes. Next formal summon configuration, dynamic enemy waves, arena checkpoint and full regression. Original 8 active/16 support content targets and device gates retained.
 
 LOG-0024: equipped summon active and unified generated mixed-build config implemented, with actual death-burst modifier integration. Seven new tests, 162 local passes. Next dynamic enemy generation/wave lifecycle and arena checkpoint. Retain 8 active/16 support target and performance gates.
+
+LOG-0025: owner-requested complete core regression baseline passed (52 previously unrun tests recovered unchanged; 204 core +10 tooling, strict typecheck all14 sources). No feature changes. Next dynamic enemy lifecycle/waves and versioned arena checkpoint, with full per-batch regression. All existing milestone and real-device gates remain.
