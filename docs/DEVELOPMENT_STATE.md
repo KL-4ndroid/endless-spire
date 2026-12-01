@@ -133,3 +133,6 @@ Actions 46648469786: 358 core +10 guard=368/368, strict typecheck; exact three t
 
 ## LOG-0058 — experience lifecycle candidate
 Six new cross-lifecycle tests staged (independent XP oracle, tier threshold/replay, extraction final kill and fault retry, cap, v1 journal ack, owned summon, overlevel). No runtime change; expected374 total, pending full CI. P05-01a DOING.
+
+## LOG-0059 — XP pure-core acceptance and phase handoff
+P05-01a DONE (pure core). Actions 46649859352: baseline368/368, candidate364 core+10 guard=374/374, strict typecheck 20 TS, six lifecycle tests passed. Exact test blob integrated; runtime unchanged. P05-01b TODO; see HANDOFF_P05_01B.md. Verify final integration CI on resume. Parent tasks and durability, migration, economy, performance/device gates remain.

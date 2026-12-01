@@ -66,3 +66,6 @@ Enabled profile/journal v3 stores rule identity and frozen encounter level/earne
 
 ## LOG-0057 — actual XP v3 boundary verified
 XP, ledger and checkpoint commit together; latest acknowledgement is historical, not a new grant. Frozen encounter growth preserves active/terminal Build. Explicit trusted rule selection, legal legacy conversion and fail-closed incompatible legacy XP. Full368/368; durable storage, backup and lossless handling of out-of-range legacy XP remain open.
+
+## LOG-0059 — XP cross-lifecycle accepted
+374/374 verified; same-candidate XP including final extraction tick and owned summons, cap/frozen build and legacy acknowledgement. No new runtime/schema changes in this closeout. P05-01b must separate generated drops from owned assets and commit deterministic reward identity with run/ledger; P05-01c pickup/overflow integration and P05-02 durable storage remain open.

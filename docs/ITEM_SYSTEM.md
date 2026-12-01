@@ -14,3 +14,6 @@ EquipmentInventory validates the item partition (bag/equipped), capacity, socket
 
 ## LOG-0033 — progression rewards integration (planned)
 Separate loot quantity, rarity, item level, special eligibility. Bounded survival rarity weighting cannot bypass floor/monster item-level caps or special enemy/Boss eligibility. Repeat encounters may award fresh seeded loot, never repeated first-clear milestones. Workshop safe-stage, atomic, deterministic alternatives to random modification; scope priorities in PROGRESSION_PLAN_V2.md. Existing item rules and content gates retained.
+
+## LOG-0059 — next work package handoff
+P05-01b is next, not implemented. Read HANDOFF_P05_01B.md for proposed batches, preserve existing catalog/affix validators and separate rarity, quantity, ilvl, eligibility. Define pickup boundary with P05-01c; legendary mechanics must be genuinely integrated before claiming support. No final numerical tuning approved by this closeout.

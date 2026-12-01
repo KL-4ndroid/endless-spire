@@ -117,3 +117,6 @@ Core: actual kill XP and atomic permanent growth under trusted rules, frozen enc
 
 ## 2026-12-01 — LOG-0058 (candidate tests only)
 Stage six cross-lifecycle XP acceptance tests, no runtime changes; full374 verification pending.
+
+## 2026-12-01 — LOG-0059
+Tests: six cross-lifecycle XP cases accepted, full374/374. P05-01a pure core complete; first phase handoff to P05-01b. No runtime changes.

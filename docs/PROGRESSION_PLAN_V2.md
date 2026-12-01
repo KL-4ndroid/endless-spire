@@ -54,3 +54,6 @@ Actual same-tick kill XP and permanent level/point awards, frozen encounter Buil
 
 ## LOG-0058 — XP lifecycle acceptance candidate
 Verify independent XP arithmetic against real 5F threshold and replay/6F, final replay extraction kill and CAS retry, actual cap crossing, v1 active migration/ack, owned summons and overlevel replay. Six cases, pending full374 regression. No new economic tuning or runtime changes; old out-of-range XP lossless conversion and P05-03 economy gates remain.
+
+## LOG-0059 — XP pure-core accepted
+P05-01a pure core DONE, full374/374, including independent XP arithmetic at 5F threshold, replay/6F, extraction final-tick kill/ack, cap, v1 journal, summon and overlevel. P05-01b next, not started; handoff in HANDOFF_P05_01B.md. Existing illustrative tuning remains provisional, all original gates retained.

@@ -450,3 +450,8 @@
 - 基底 ea0ba7240ac43530af00102392b3ba8d4b4db116，feature/v0.1-core、PR #2。LOG-0057已整合368項驗證過的三檔blobs。正式整合CI 46649414487另行核對；尚未宣稱正式CI成功。僅新增隔離experience-lifecycle.test.mjs候選，不改runtime或經濟數值。
 - 6項新增測試：獨立公式/累積XP oracle核對實際逐層至5F升tier，5F末tick不追溯加成，回溯5F及新6F實際加成、不重複first-clear；回溯末tick真實在途投射物擊殺（沿用已測合成合法channel邊界，非真實完整channel），CAS寫前/寫後故障與ack重試，XP/receipt/退休守恆；合成合法Lv999近cap起始、真實擊殺到1000、其後不入XP、凍結Build及reload；舊v1 active tower/profile/journal與歷史ack遷移，不補發舊擊殺；真實owned summon擊殺及重試；Lv20實際1F清場及回溯各20XP，無first-clear額外支付。
 - fixture為高傷害/高生命合成角色、cap/overlevel為合成合法成長起始，非正常養成平衡或FPS證據。舊超範圍XP無損轉換仍P05-02待定；不截斷不覆寫。預期364 core+10 guard=374，20 TS；候選尚未執行，先基準368全回歸，再6項加完整CI。全部通過、blob核對後才整合並結束P05-01a純核心；P05-01b仍TODO，耐久/實機/效能/經濟gate保留，main不變。
+
+## 2026-12-01｜V0.5 / LOG-0059｜經驗值純核心驗收完成與階段交接
+- 基底 b6b626057c5be1330558485968b71e2d3d05f77d，feature/v0.1-core、PR #2。Actions 46649859352/job 142650818194 completed success，exact checkout，基準358 core+10 guard=368/368；隔離test blob核對 fce1d90497044398893899a7c5cdc326a7ffa293、git diff --check、candidate typecheck、364 core+10 guard=374/374，兩套 fail/cancelled/skipped/todo=0。六項新測試ok 189–194。整合 packages/core/tests/experience-lifecycle.test.mjs exact blob，移除隔離txt及專屬步驟，保留read-only PR core workflow與7日archive。無runtime或經濟數值改動。
+- 驗證真實5F threshold pre-context與replay/6F增益、回溯末tick真實投射物擊殺與合成合法channel邊界、CAS寫前/寫後故障/ack、合法合成Lv999真實升cap與不溢發、v1 active journal/ack遷移、owned summon擊殺、Lv20低層每清場20XP。合成高強度/高等級fixture非正常遊戲平衡、真實持久化或FPS證據。
+- P05-01a DONE（純核心），P05-01b TODO，P05-01與P04-02父項仍DOING。依使用者要求階段收尾、交接新對話：新增 docs/HANDOFF_P05_01B.md，明確既有基礎、待辦、分批建議、完整回歸與推送規則；不開始新掉寶程式、不改遊戲數值、不合併main。handoff方案為建議執行細分，非新核定掉寶率或改動既定機制。正式整合後CI需新對話先核對；374為已完成相同runtime/test內容的候選CI。所有原耐久/備份、舊超範圍XP無損遷移、效能、平衡、瀏覽器/實機gate保留。
