@@ -83,3 +83,6 @@ Candidate458/458 and strict typecheck; six exact tested blobs integrated. Truste
 
 ## LOG-0083 — legendary instantiation candidate
 Explicit equipment-instance-legendary-v1 API uses trusted existing boss draw0 preview, unchanged2/4% uniform pool and identity, replaces one draw with fixed legendary ID/base/ilvl, zero affix and existing socket policy; ordinary API and nonwinning/sibling draws unchanged. Whole-batch collision preflight and recomputation of untouched detached record; malformed catalog including invalid two-handed bow rejects. No actual ownership or profile settlement. Existing profile asset serialization tested by fixtures in candidate, pending468 CI; d.5b combined generated builds remains.
+
+## LOG-0084 — legendary generation verified
+Candidate468/468 and strict typecheck; three exact tested blobs integrated. Explicit detached legendary policy verified for all four definitions from planner outputs, original quantity/ordinary siblings/v2 API unchanged, collision and exact-record recomputation, legal equipment swap and profile asset serialization. No historical entitlement proof or actual payout; caller must use trusted same-tick plans and all occupied IDs. Official integration CI pending; d.5b legal mixed builds and b.2e remain.

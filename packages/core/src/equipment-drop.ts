@@ -1,11 +1,13 @@
 import { SeededRng } from './index.ts';
-import { safeInt } from './checkpoint.ts';
+import { canonical, safeInt } from './checkpoint.ts';
 import { generateTowerFloor, MAX_REPLAY_SERIAL, TOWER_FLOORS } from './tower.ts';
 import { equipmentItemLevel, legendaryEligibility, type EquipmentDropPlan } from './loot.ts';
 import { type EquipmentCatalog, type Item } from './equipment.ts';
 import { generateDropSocketGraph } from './socket-drop.ts';
+import { enabledLegendaryDefinition, previewLegendaryDrop } from './legendary.ts';
 
 export const EQUIPMENT_INSTANCE_VERSION='equipment-instance-v2';
+export const LEGENDARY_EQUIPMENT_INSTANCE_VERSION='equipment-instance-legendary-v1';
 export type GeneratedEquipment=Readonly<{profileId:string;dropId:string;item:Item}>;
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 function check(ok:unknown,msg:string):asserts ok{if(!ok)throw new RangeError('Equipment drop: '+msg);}
@@ -48,6 +50,15 @@ function subSeed(seed:number,domain:number){return new SeededRng((seed^domain)>>
  * Caller supplies every occupied committed/pending item ID within this profile.
  * A collision or impossible catalog fails the entire pure batch; no suffix, downgrade or reroll. */
 export function instantiateEquipmentDrops(profileId:string,plans:readonly EquipmentDropPlan[],catalog:EquipmentCatalog,occupiedItemIds:readonly string[]):GeneratedEquipment[]{
+  return instantiate(profileId,plans,catalog,occupiedItemIds,false);
+}
+/** Explicit new generation policy; only trusted same-candidate plans may reach this.
+ * Winning boss draw zero replaces (never adds to) the ordinary draw. Neither API grants ownership.
+ * Keep legacy v2 callers unchanged until atomic settlement explicitly adopts the new policy. */
+export function instantiateEquipmentDropsWithLegendary(profileId:string,plans:readonly EquipmentDropPlan[],catalog:EquipmentCatalog,occupiedItemIds:readonly string[]):GeneratedEquipment[]{
+  return instantiate(profileId,plans,catalog,occupiedItemIds,true);
+}
+function instantiate(profileId:string,plans:readonly EquipmentDropPlan[],catalog:EquipmentCatalog,occupiedItemIds:readonly string[],includeLegendary:boolean):GeneratedEquipment[]{
   check(typeof profileId==='string'&&profilePattern.test(profileId)&&Array.isArray(plans)&&plans.length<=453,'batch bounds');
   check(Array.isArray(occupiedItemIds)&&occupiedItemIds.length<=100000&&occupiedItemIds.every(id=>typeof id==='string'&&itemPattern.test(id)),'occupied item IDs');
   const occupied=new Set(occupiedItemIds);
@@ -55,6 +66,15 @@ export function instantiateEquipmentDrops(profileId:string,plans:readonly Equipm
   const validated=plans.map(p=>({p,id:equipmentItemId(profileId,p)})).sort((a,b)=>cmp(a.p.id,b.p.id));
   for(const {id} of validated){check(!occupied.has(id),'item ID collision');occupied.add(id);}
   return validated.map(({p,id})=>{
+    if(includeLegendary&&p.legendaryEligible&&p.drawIndex===0){
+      const preview=previewLegendaryDrop(profileId,p,catalog);
+      if(preview){
+        const d=enabledLegendaryDefinition(preview.definitionId),base=catalog.base(d.baseId);
+        const item:Item={id,baseId:d.baseId,itemLevel:p.itemLevel,rarity:'legendary',legendaryId:d.id,affixes:[],graph:generateDropSocketGraph(id,base.kind,p.itemLevel,p.itemSeed)};
+        catalog.validateItem(item);
+        return {profileId,dropId:p.id,item};
+      }
+    }
     const bases=catalog.dropBases(p.itemLevel,p.rarity,p.affixCount);
     const base=bases[Math.floor(new SeededRng(subSeed(p.itemSeed,0x243f6a88)).next()*bases.length)]!;
     const {affixes}=catalog.roll(base.id,p.itemLevel,p.rarity,p.affixCount,subSeed(p.itemSeed,0x85a308d3));
@@ -62,4 +82,13 @@ export function instantiateEquipmentDrops(profileId:string,plans:readonly Equipm
     catalog.validateItem(item);
     return {profileId,dropId:p.id,item};
   });
+}
+
+/** Validate an unmodified detached result by recomputation, not by trusting a claimed
+ * preview or effect payload. Once socketed/crafted, owned items use inventory validators.
+ * This is NOT a receipt proof, grant, or substitute for occupied-ID/atomic ledger checks. */
+export function validateGeneratedEquipmentDrop(profileId:string,p:EquipmentDropPlan,catalog:EquipmentCatalog,value:unknown):GeneratedEquipment{
+  const expected=instantiateEquipmentDropsWithLegendary(profileId,[p],catalog,[])[0]!;
+  check(canonical(value)===canonical(expected),'generated equipment mismatch');
+  return expected;
 }

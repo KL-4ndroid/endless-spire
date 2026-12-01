@@ -73,3 +73,6 @@ Full458/458 candidate regression verifies actual two jumps, extra12 lightning at
 
 ## LOG-0083 — generation integration split
 All four individual runtime effects officially458/458. d.5a explicit detached generation and asset round-trip candidate; d.5b must prove actual generated items support legal multi-legendary builds, weapon swap, independent effect budgets and active checkpoint restore. Existing skill tuning and runtime unchanged. No payout; pending468 candidate CI.
+
+## LOG-0084 — generation verified, combined combat next
+Full468/468 candidate regression verifies detached generation and asset round-trip; exact tested blobs integrated, no combat changes. d.5b must equip real generated items and use validated socket/level/link rules, test the two legal weapon alternatives with ring and amulet, effects and owned kill provenance, swap and active checkpoint/grid/scan compatibility. No payout; official integration CI pending.

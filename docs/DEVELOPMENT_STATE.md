@@ -208,3 +208,6 @@ Actions46710104641 exact4da69e13, baseline448/448 and candidate458/458, strict t
 
 ## LOG-0083 — legendary generation candidate (d.5a)
 Official d.4 CI46713532979 exact72d6d077 458/458. Split d.5 into a detached generation/asset serialization and b generated multi-legendary battle/restore. Explicit versioned generation API replaces only winning boss draw0; legacy v2, ordinary siblings, preview chance and identity unchanged. Recompute untouched records, validate graph and catalog, collision preflight, existing profile asset serialization tests. Ten new tests pending468 CI. No settlement/payout/migration. P05-01b DOING.
+
+## LOG-0084 — legendary generation verified and integrated
+Actions46773345404 exact0aee14ff, baseline458/458 and candidate468/468, strict typecheck; three exact tested blobs integrated, isolation removed. Actual planner-derived definitions, winning draw replacement, legacy ordinary compatibility, collision and recomputation, inventory swap and existing profile asset round-trip verified. No payout or migration; official integration CI first, then d.5b actual generated multi-legendary builds and battle/restore. P05-01b DOING.

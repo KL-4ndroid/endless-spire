@@ -11,7 +11,7 @@ export type LegendaryEffect=
   | Readonly<{kind:'chain-finale';scope:'socketed-lightning-projectile';radius:35;maxTargets:6;recursive:false}>;
 export type LegendaryDefinition=Readonly<{id:string;name:string;baseId:string;kind:ItemKind;minFloor:10|20;effect:LegendaryEffect}>;
 /** Trusted built-in definitions, not save-supplied effect scripts. Effect contracts are
- * provisional until their actual runtime acceptance. Enabled item IDs are separately gated. */
+ * provisional for balance. Enabled item IDs are explicitly gated. */
 const definitions:readonly LegendaryDefinition[]=[
   {id:'splitfeather',name:'裂羽之弓',baseId:'wind-bow',kind:'weapon',minFloor:10,effect:{kind:'attack-volley',scope:'socketed-attack-projectile',projectiles:3,stack:'replace'}},
   {id:'rotbreath',name:'腐息之環',baseId:'rune-ring',kind:'ring',minFloor:10,effect:{kind:'poison-spread',scope:'owned-player-poison-kill',radius:35,maxTargets:6,recursive:false}},
@@ -25,7 +25,7 @@ export function legendaryDefinitions():LegendaryDefinition[]{return [...definiti
 export function legendaryDefinition(id:string):LegendaryDefinition{
   const d=definitions.find(d=>d.id===id);check(d,'unknown definition');return copy(d);
 }
-/** Runtime activation is explicit; the other definitions remain preview-only.
+/** Runtime activation is explicit; all four implemented definitions are enabled.
  * No caller-supplied effect or enable flag is accepted. */
 export function enabledLegendaryDefinition(id:string):LegendaryDefinition{
   const d=legendaryDefinition(id);check(d.id==='splitfeather'||d.id==='rotbreath'||d.id==='soul-ember'||d.id==='thunder-end','effect not implemented');return d;
@@ -34,7 +34,7 @@ export function enabledLegendaryDefinition(id:string):LegendaryDefinition{
  * reducing the pool. Existing equipment catalog need not accept legendary rarity yet. */
 export function validateLegendaryContent(catalog:EquipmentCatalog):void{
   check(new Set(definitions.map(d=>d.id)).size===definitions.length,'duplicate definition');
-  for(const d of definitions){const b=catalog.base(d.baseId);check(b.kind===d.kind&&b.minLevel<=2*d.minFloor-1,'base mismatch '+d.id);}
+  for(const d of definitions){const b=catalog.base(d.baseId);check(b.kind===d.kind&&b.minLevel<=2*d.minFloor-1&&(d.id!=='splitfeather'||b.twoHanded===true),'base mismatch '+d.id);}
 }
 /** All plan identity checks precede the special eligibility check. Only draw zero of a
  * true 10/20F boss has a separate chance; the planner remains the trusted fact boundary.
@@ -50,7 +50,7 @@ export type LegendaryPreview=Readonly<{version:typeof LEGENDARY_POLICY_VERSION;p
 function stream(seed:number,domain:number){return new SeededRng(new SeededRng((seed^domain)>>>0).nextUint32());}
 /** Dry-run only. Provisional chance 2% at 10F, 4% at 20F, uniform eligible definitions.
  * No survival multiplier, no extra quantity, no modification of original plans or items.
- * Do not call from payout until all effects and item validation are implemented. */
+ * Reused by explicit detached legendary instantiation; not a payout or grant API. */
 export function previewLegendaryDrop(profileId:string,p:EquipmentDropPlan,catalog:EquipmentCatalog):LegendaryPreview|null{
   const pool=eligibleLegendaryDefinitions(profileId,p,catalog);
   if(!pool.length)return null;
