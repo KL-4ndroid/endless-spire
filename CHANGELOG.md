@@ -81,3 +81,6 @@ Stage survival frontier/tier, safe retreat and v1-to-v2 profile/journal migratio
 
 ## 2026-12-01 — LOG-0046
 Core: sequential survival frontier and derived tier, death reset, safe retreat to 1F with fresh run identity and idempotent receipt, profile/journal v2 migration from v1. Twelve new tests, full318/318. Combat extraction, replay, economic effects and durable storage pending.
+
+## 2026-12-01 — LOG-0047 (candidate only)
+Stage interruptible combat extraction and tower checkpoint v2 compatibility, 12 tests pending. Official318/318 confirmed; runtime unchanged.

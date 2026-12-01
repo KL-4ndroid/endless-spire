@@ -44,3 +44,6 @@ Local candidate follows LOG-0034 using TowerRun.exportCheckpoint() and static re
 
 ## LOG-0038 — tower checkpoint core implemented and verified
 TowerRun.exportCheckpoint() and static restoreCheckpoint(text, trustedBuild?, searchMode='grid') now implemented exactly as LOG-0035 candidate. Version 1, tower-prototype-v4, maximum 32,001,024 characters. Preparation forbids active build/arena and nonzero kills; all other phases validate caller-supplied trusted build against nested arena checkpoint and generated floor. All five phase transitions, partial kills, spawn warnings, in-flight shots, full sequential 20F completion, restart and corruption rejection covered by 9 new tests. Actions 46615592732: 264 core +10 guard passed, strict typecheck. This is structural validation, not history authentication, durable storage or reward authority. Replay/extraction require explicit later schema extension.
+
+## LOG-0047 — candidate extraction state
+Tower checkpoint v2 includes nullable extractionStartedTick; v1 restore null. Begin/cancel commands only in fighting, 90 ticks provisional, death/clear/damage/input precedence before completion. Terminal success returns new preparation at 1F; no instant combat retreat. Pending CI.

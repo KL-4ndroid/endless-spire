@@ -38,3 +38,22 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Stage isolated extraction candidate
+        run: |
+          for path in tower.ts profile.ts profile-transaction.ts; do
+            cp ".github/recovery/$path.txt" "packages/core/src/$path"
+            test "$(git hash-object "packages/core/src/$path")" = "$(git rev-parse "HEAD:.github/recovery/$path.txt")"
+            git hash-object "packages/core/src/$path"
+          done
+          for path in tower-checkpoint.test.mjs extraction.test.mjs; do
+            cp ".github/recovery/$path.txt" "packages/core/tests/$path"
+            test "$(git hash-object "packages/core/tests/$path")" = "$(git rev-parse "HEAD:.github/recovery/$path.txt")"
+            git hash-object "packages/core/tests/$path"
+          done
+          git diff --check
+      - name: Candidate typecheck
+        run: npm run typecheck
+      - name: Candidate full core regression
+        run: npm run test
+      - name: Candidate push guard regression
+        run: npm run test:push-docs

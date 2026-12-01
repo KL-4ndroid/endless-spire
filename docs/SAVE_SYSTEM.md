@@ -42,3 +42,6 @@ Profile/journal v2 retains four components and last acknowledgement, with explic
 
 ## LOG-0046 — survival schema v2 implemented
 Profile/journal v2 with validated v1 conversion (reserved frontier zero, derive only current ascent, zero on defeated), preserving revision, assets, run, ledger and latest acknowledgement. Safe retreat atomically retires active kills, creates new run at 1F and one old-run receipt; CAS fault/retry verified. 318/318 regression. Pure conversion/reference store only, actual durable migration/backup and cross-tab persistence remain P05-02. Tower checkpoint shape unchanged; extraction/replay need explicit version evolution.
+
+## LOG-0047 — candidate extraction checkpoint
+Tower v2 stores extractionStartedTick; v1 accepted with null, phase/tick bounds validated. Outer profile/journal v2 unchanged shape, expanded action/receipt validation. Successful final tick retires old encounter including real owned kills with old-run IDs; acknowledgement scope checks prior run/generated enemy/floor, not historical authenticity. No wall-clock progress or actual persistent migration yet.

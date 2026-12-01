@@ -97,3 +97,6 @@ Official 94cdfc2 306/306 confirmed. Staged momentum frontier/tier, death reset, 
 
 ## LOG-0046 — survival momentum and safe retreat integrated
 P04-03 DOING. Actions 46630484891 verified 308 core +10 guard=318/318, 19 TS strict typecheck. Sequential frontier/tier, safe retreat with new run identity and old-run receipt, death reset and no double first clear, v1-to-v2 profile/journal conversion preserving current ascent/ack/assets. Exact tested seven blobs integrated. No combat extraction or backtracking yet, no actual economic bonus or mastery, no durable browser save. Next interruptible combat extraction; original gates remain.
+
+## LOG-0047 — combat extraction candidate pending
+Official dd22b78 318/318 confirmed. Staged begin/cancel, 90 fixed-tick channel, real damage/input cancellation, death/clear precedence, atomic retreat and tower v2 compatibility, 12 new tests pending isolated CI. P04-03 DOING; replay pending.

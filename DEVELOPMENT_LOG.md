@@ -384,3 +384,9 @@
 - 生存count=frontier，階級5/10/20/35/50推導；prototype 20F以上不可達，35/50僅未來閾值。實際5F順序通關取得tier1；安全撤退保留cycle/frontier/永久資產及best，retire active kills，舊run retreat receipt與新run identity/確定性seed，返回1F preparation，不增加deathCount。重爬已計數樓層不增加frontier、不重複first clear；超過frontier才加，死亡重置且新cycle可重新取得舊樓層的生存計數。擊殺和首次突破結算事實仍採同tick pre-context；未發放XP/loot或mastery。
 - profile/journal v2相容v1：舊保留frontier=0且先驗證舊當前挑戰，非defeated推導該ascent已清層、defeated=0，不取歷史最高當streak；revision/assets/ledger/run/latest ack保留，原始input不覆寫；未知版本/不一致frontier、cycle、retreat receipt拒絕。tower checkpoint shape仍v1。實際備份、持久遷移、跨分頁與瀏覽器gate仍P05-02；純記憶體CAS fault/ack loss測試非實機。
 - P04-03仍DOING。下一階段明確戰鬥撤離channel：固定tick、可中斷、傷害取消、死亡優先、無免費健康重置/瞬移利益、確定性存檔與重試；再回溯cursor、fresh encounter與no-skip。數值仍暫定；合成fixture非難度平衡證據。P04-02父項、P05與原即時效能/實機/持久化gate保留，未合併main。正式整合後另一次CI需核對，本318證據為相同候選blob。
+
+## 2026-12-01｜V0.4 / LOG-0047｜可中斷戰鬥撤離候選
+- 基底 dd22b78894fbf0733c5200fd1e4bdbcb60d6a206，feature/v0.1-core，PR #2；正式 Actions 46631015364/job 142585241439 completed success，308 core+10 guard=318/318，fail/skipped/cancelled/todo=0。候選5檔隔離，正式runtime未改。
+- 明確begin/cancel，90 fixed ticks（30Hz=3秒，暫定），不靠wall time，不給無敵。移動非零或施放新技能取消channel並正常執行該tick；既有投射物/召喚照常。實際targetId=player的正傷害event取消（含盾傷、非淨生命差，召喚物受傷不取消）。死亡>正常清場>傷害>輸入>完成，清場保留正常結算。成功在同tick返回新run 1F preparation、保留永久資產/streak、無死亡，退休全部舊擊殺含最後tick，舊run retreat receipt。未實作獎勵支付。journal對成功撤離最後tick的kill ack驗證舊run、同floor、生成enemy與retired count；非完整歷史真實性證明。
+- Tower checkpoint v2新增 extractionStartedTick，v1讀取無channel；fighting-only及tick範圍驗證，reload不快轉；profile/journal v2外層欄位不變，新增action與step retreat ack。未覆寫舊資料，durable migration/backup仍P05-02。既有未知tower版本fixture 2改99，保留拒絕測試。
+- 12新測試：明確開始取消、完整90tick撤離、輸入取消、實際生命/盾傷、致死、reload grid/scan、CAS fault/ack loss、開始取消ack、v1遷移/非法範圍、死亡與清場優先（後兩以結構合法合成channel邊界測試）。高強度/高移速fixture非難度平衡證據。預期320 core+10 guard=330，19 TS。候選尚未跑；通過核對blob才整合；回溯及全部原持久化/效能/經濟gate保留，不合併main。
