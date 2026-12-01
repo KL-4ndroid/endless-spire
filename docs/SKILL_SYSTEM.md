@@ -70,3 +70,6 @@ Optional socket-local chainFinale skill flag and capability. First actual chain 
 
 ## LOG-0082 — chain finale verified
 Full458/458 candidate regression verifies actual two jumps, extra12 lightning at the last target, no jump/no finale, zero-target consumed burst, radius/6/tie, mitigation and no crit, local skill, shared cast dedupe, independent casts, owned kill and no linked/venom proc, grid/scan and in-flight checkpoint restore. Exact tested blobs integrated, official CI pending. All four core effects implemented; combined legal builds and serialization gates remain.
+
+## LOG-0083 — generation integration split
+All four individual runtime effects officially458/458. d.5a explicit detached generation and asset round-trip candidate; d.5b must prove actual generated items support legal multi-legendary builds, weapon swap, independent effect budgets and active checkpoint restore. Existing skill tuning and runtime unchanged. No payout; pending468 candidate CI.

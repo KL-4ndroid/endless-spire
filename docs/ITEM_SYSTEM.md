@@ -80,3 +80,6 @@ Trusted thunder-end wand ilvl39, socket-local lightning projectile with actual c
 
 ## LOG-0082 — Thunder End verified
 Candidate458/458 and strict typecheck; six exact tested blobs integrated. Trusted thunder-end local lightning chain finale once per cast, nearest6 fresh targets within35, half resolved lightning, no crit/linked proc/ailment, attribution and in-flight flag verified. All four trusted definitions now have real core effects. No actual generation or payout, no profile migration. Official integration CI pending; d.5 lawful generation, legal combined builds and serialization validation required.
+
+## LOG-0083 — legendary instantiation candidate
+Explicit equipment-instance-legendary-v1 API uses trusted existing boss draw0 preview, unchanged2/4% uniform pool and identity, replaces one draw with fixed legendary ID/base/ilvl, zero affix and existing socket policy; ordinary API and nonwinning/sibling draws unchanged. Whole-batch collision preflight and recomputation of untouched detached record; malformed catalog including invalid two-handed bow rejects. No actual ownership or profile settlement. Existing profile asset serialization tested by fixtures in candidate, pending468 CI; d.5b combined generated builds remains.

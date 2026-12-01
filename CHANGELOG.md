@@ -168,3 +168,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.4: staged Thunder End real bounded chain finale and ten tests; official d.3 448/448 verified. Candidate only, no legendary generation or payout (LOG-0081).
 
 - P05-01b.2d.4: integrated exact tested Thunder End chain finale after first full458/458 candidate regression. Actual chain endpoint, bounded fresh targets, per-cast dedupe, attribution and checkpoint replay verified (LOG-0082). No legendary generation or payout.
+
+- P05-01b.2d.5a: staged explicit detached legendary generation, unchanged v2 API, winning draw replacement, recomputed record validation and profile asset serialization tests. Official d.4 458/458 verified; candidate only, no payout (LOG-0083).

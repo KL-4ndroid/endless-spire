@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：81（LOG-0082）  
-目前里程碑：V0.5 P05-01b.2d.4 雷殛之杖候選458/458，整合exact tested blobs（不發放）。  
+計畫修訂：82（LOG-0083）  
+目前里程碑：V0.5 P05-01b.2d.4 正式458/458；b.2d.5a 傳奇合法生成與資產序列化隔離候選（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：核對b.2d.4正式整合CI458/458，再d.5四傳奇交互作用、合法生成與資產序列化相容；b.2e、b.3–b.5及原gate保留。
+下一個任務：b.2d.5a隔離CI（預期468）與exact blob整合及正式CI，再d.5b生成實例的多傳奇Build戰鬥/還原；b.2e、b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -205,3 +205,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev80 / LOG-0081：正式1221b42e Actions46709081363 448/448。b.2d.4隔離候選可信thunder-end ilvl39，僅自身socket lightning projectile且實際chain>0，首條有跳躍的chain末端每cast一次，半徑35/最近6尚未被該cast命中目標、已編譯閃電傷害50%/不暴擊/無額外ailment或linked trigger，原source/cast、跨pellet hitIds去重；新增可選cast.finaleUsed及restore驗證，舊普通cast不改shape。10新測試預期458，待CI。四件皆候選可裝備，未啟用生成或發放。P05-01b DOING。
 
 - rev81 / LOG-0082：Actions46710104641/job142866914972 exact4da69e13，基準448/448、候選448 core+10 guard=458/458、strict typecheck、zero fail/cancelled/skipped/todo；六exact tested blobs整合，移除隔離步驟。雷殛實際末跳/跨pellet once-per-cast/去重/歸屬/抗性/trigger隔離及in-flight checkpoint通過，四可信傳奇核心效果俱備，無實際生成或發放。正式CI後d.5，P05-01b DOING。
+
+- rev82 / LOG-0083：正式72d6d077 Actions46713532979 458/458。將d.5拆a合法生成/資產序列化、b合法組合實戰；a隔離候選新增顯式equipment-instance-legendary-v1純生成API，僅可信boss draw0 preview勝出時替換原draw，沿2/4%及固定定義/ID/socket RNG，未勝與兄弟draw exact v2。重算detached record拒偽、碰撞全批失敗、既有inventory/profile序列化10測試預期468。舊API及實際結算不變，無資產發放。P05-01b DOING。

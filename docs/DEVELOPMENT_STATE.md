@@ -205,3 +205,6 @@ Official d.3 CI46709081363 exact1221b42e 448/448. Staged trusted wand, socket-lo
 
 ## LOG-0082 — Thunder End verified and integrated
 Actions46710104641 exact4da69e13, baseline448/448 and candidate458/458, strict typecheck; six exact tested blobs integrated, isolation removed. Actual chain finale, once-per-cast shared hit dedupe, owned events, mitigation, linked proc isolation and checkpoint/grid/scan verified. All four trusted core effects implemented, no actual legendary generation/payout. Official integration CI first, then d.5 combined effects, lawful instantiation and serialization compatibility. P05-01b DOING.
+
+## LOG-0083 — legendary generation candidate (d.5a)
+Official d.4 CI46713532979 exact72d6d077 458/458. Split d.5 into a detached generation/asset serialization and b generated multi-legendary battle/restore. Explicit versioned generation API replaces only winning boss draw0; legacy v2, ordinary siblings, preview chance and identity unchanged. Recompute untouched records, validate graph and catalog, collision preflight, existing profile asset serialization tests. Ten new tests pending468 CI. No settlement/payout/migration. P05-01b DOING.
