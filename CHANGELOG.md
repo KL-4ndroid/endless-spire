@@ -25,3 +25,4 @@
 
 ## V0.3 (in development)
 - Added static PackArena consuming compiled builds, fixed-tick projectile travel, swept collisions, scatter/pierce/chain, once-per-cast cost and hit dedupe with existing damage resolution. 12 new +62 existing core +10 tooling tests passed, partial typecheck passed; older 64 not rerun. Prior interrupted commit and source/test hashes verified. Movement, AI, unified combat state/events, persistence and performance pending.
+- Added analog/diagonal player movement, optional melee enemy pursuit/windup, range-based dodge, shared incoming mitigation, and terminal defeat to PackArena. 10 new +74 existing core +10 tooling tests passed; partial typecheck passed; older 64 not rerun. No body collision/navigation, unified events/restore, performance or browser validation yet.
