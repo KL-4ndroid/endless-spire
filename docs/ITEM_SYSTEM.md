@@ -74,3 +74,6 @@ Third isolated run failed ordinary miss assertion because ordinary melee EnemyAc
 
 ## LOG-0080 — Soul Ember verified
 Corrected candidate448/448 and strict typecheck; six exact tested blobs integrated. Equipped soul-ember with summon uses compiled fire burst at natural removal boundary once, nearest16, owner alive/encounter active only. Six actual tick traces verify no expiry on death, including final living tick and both death policies. Only three trusted core items enabled; no generation/payout, thunder-end remains disabled. Official integration CI pending; d.4–5 and b.2e required.
+
+## LOG-0081 — Thunder End candidate
+Trusted thunder-end wand ilvl39, socket-local lightning projectile with actual chain support. First successful chain path endpoint triggers once per cast, radius35 nearest6 not previously hit, half resolved lightning damage, no crit, ailment or linked proc. Cast flag preserves budget in checkpoint, original ordinary shape unchanged. Tuning provisional; four trusted definitions only in candidate, no actual legendary generation/payout. Pending458 CI.

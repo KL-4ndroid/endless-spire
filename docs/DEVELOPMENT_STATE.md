@@ -199,3 +199,6 @@ Actions46698512656 exact64e3db8b baseline438/438, candidate437/438 core and stri
 
 ## LOG-0080 — Soul Ember verified and integrated
 Actions46701779728 exact bc765e32, baseline438/438 and corrected candidate448/448, strict typecheck; six exact tested blobs integrated, isolation removed. Six tick traces verify melee tick8 and guardian tick31 actual minion death, both keystone states and last living tick, no expiry duplication. Normal expiry, mitigation, capacity, terminal cleanup and checkpoint/grid/scan verified. No actual payout; thunder-end disabled. Official integration CI first, then d.4; P05-01b DOING.
+
+## LOG-0081 — Thunder End chain finale candidate
+Official d.3 CI46709081363 exact1221b42e 448/448. Staged trusted wand, socket-local lightning projectile chain, first actual chain path finale once per cast, radius35 nearest6 fresh cast targets, half resolved lightning, no crit/ailment/linked proc, owned events and cross-pellet dedupe. Optional enabled cast flag persists on checkpoint; ten new tests pending458 candidate CI. No legendary generation/payout; P05-01b DOING.

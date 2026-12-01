@@ -64,3 +64,6 @@ Ordinary melee hit/miss summaries omit targetId; actual lock is in windupTargets
 
 ## LOG-0080 — natural summon expiry verified
 Full448/448 candidate regression; actual melee death tick8 and guardian death tick31 (duration30/120, both policy states), owner survives, one minion kill each and zero expiry; death policy gives two/one hits respectively. Separate natural expiry, target cap, mitigation, capacity, terminal cleanup and checkpoint/grid/scan verified. Test diagnostics retained; runtime unchanged since LOG-0076. Exact blobs integrated, official CI pending. Next chain finale must preserve local scope, actual chain jump, cast dedupe and bounded nonrecursive burst.
+
+## LOG-0081 — chain finale candidate
+Optional socket-local chainFinale skill flag and capability. First actual chain jump sequence per cast, explode at last target, nearest6 fresh cast targets within35, share hitIds and hitSet across pellets; half resolved lightning, normal mitigation, no crit/ailment or linked trigger scheduling, player/original cast attribution and separate impact/burst tag. Optional enabled cast boolean persists at checkpoint; no ordinary shape change. Pending458 candidate CI.

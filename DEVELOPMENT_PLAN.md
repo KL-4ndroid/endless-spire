@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：79（LOG-0080）  
-目前里程碑：V0.5 P05-01b.2d.3 魂燼墜飾修正候選448/448，整合exact tested blobs（不發放）。  
+計畫修訂：80（LOG-0081）  
+目前里程碑：V0.5 P05-01b.2d.3 正式448/448；b.2d.4雷殛之杖隔離候選（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：核對b.2d.3正式整合CI448/448，再d.4雷殛之杖閃電連鎖末端爆發；d.5、b.2e、b.3–b.5及原gate保留。
+下一個任務：b.2d.4隔離CI（預期458）與exact blob整合，再d.5傳奇系統整合及合法生成；b.2e、b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -201,3 +201,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev78 / LOG-0079：Actions46698512656/job142825153813 exact64e3db8b，基準438/438、候選strict typecheck、437/438 core、fail1；候選guard未執行。case246 line63 miss.targetId==='player'失敗；確認普通melee hit/miss摘要均無targetId，應以先前windupTargets及CombatEvent判定對象。修正單一錯欄位斷言，要求enemyId、miss、零傷害、owner生命不變、無敵人對player damage；保留既有全部死亡/時間/爆發斷言與Boss目標驗證。測試加每tick before/after locks、minion、actions/events/impacts，失敗輸出完整當前scenario，成功輸出關鍵轉折。只改隔離test，待448重驗。P05-01b DOING。
 
 - rev79 / LOG-0080：Actions46701779728/job142836991415 exact bc765e32，基準438/438、修正候選438 core+10 guard=448/448、strict typecheck、zero fail/cancelled/skipped/todo；六exact tested blobs整合，移除隔離步驟。逐tick六場景證實melee tick8、guardian tick31實際minion kill，有/無death policy及最後存活tick皆零expiry，原自然到期正常。P05-01b DOING；正式CI後進d.4，無實際掉落。
+
+- rev80 / LOG-0081：正式1221b42e Actions46709081363 448/448。b.2d.4隔離候選可信thunder-end ilvl39，僅自身socket lightning projectile且實際chain>0，首條有跳躍的chain末端每cast一次，半徑35/最近6尚未被該cast命中目標、已編譯閃電傷害50%/不暴擊/無額外ailment或linked trigger，原source/cast、跨pellet hitIds去重；新增可選cast.finaleUsed及restore驗證，舊普通cast不改shape。10新測試預期458，待CI。四件皆候選可裝備，未啟用生成或發放。P05-01b DOING。

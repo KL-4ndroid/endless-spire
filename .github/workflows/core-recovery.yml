@@ -40,3 +40,18 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Verify isolated P05-01b.2d.4 candidate
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-loot'
+        run: |
+          cp candidates/p05-01b2d4/equipment.ts.txt packages/core/src/equipment.ts
+          cp candidates/p05-01b2d4/legendary.ts.txt packages/core/src/legendary.ts
+          cp candidates/p05-01b2d4/build.ts.txt packages/core/src/build.ts
+          cp candidates/p05-01b2d4/arena.ts.txt packages/core/src/arena.ts
+          cp candidates/p05-01b2d4/legendary-volley.test.mjs.txt packages/core/tests/legendary-volley.test.mjs
+          cp candidates/p05-01b2d4/legendary-finale.test.mjs.txt packages/core/tests/legendary-finale.test.mjs
+          git hash-object packages/core/src/equipment.ts packages/core/src/legendary.ts packages/core/src/build.ts packages/core/src/arena.ts packages/core/tests/legendary-volley.test.mjs packages/core/tests/legendary-finale.test.mjs
+          git add -N packages/core/tests/legendary-finale.test.mjs
+          git diff --check
+          npm run typecheck
+          npm run test
+          npm run test:push-docs
