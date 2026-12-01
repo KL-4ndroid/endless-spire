@@ -61,3 +61,6 @@ Current next implementation P04-02a (tower checkpoint), then P04-02b (profile/tr
 
 ## LOG-0034 — environment blocker, no runtime change
 P04-02a blocked in current execution environment: previous checkout absent; GitHub DNS failure for local git ls-remote. Remote API confirms all code/test blobs unchanged from last tested LOG-0031 (265/265); current run has not executed the tests. Tower checkpoint validation contract and matrix refined, no core change. Resume with complete checkout and full baseline before coding.
+
+## LOG-0035 — local checkpoint candidate, not merged
+P04-02a candidate patch (tower.ts +9 new tests) prepared locally against byte-identical verified tower.ts, with syntax and git apply/diff checks passing. Full checkout and real test execution remain blocked by GitHub DNS in the execution container; no runtime changes on branch, no new regression results. See log for candidate hashes and handoff. Do not mark DONE before complete baseline and new tests pass.
