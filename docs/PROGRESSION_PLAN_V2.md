@@ -45,3 +45,6 @@ xp-prototype-v1 uses current-level XP; next-level cost 100+35(L-1)+5(L-1)^2, car
 
 ## LOG-0055 — experience policy verified
 xp-prototype-v1 policy and growth helper tested (358/358), provisional only. Actual same-candidate payout and frozen encounter Build integration next.
+
+## LOG-0056 — candidate actual XP transaction
+Trusted experienceRules=xp-prototype-v1 enables v3 and same-step authoritative kill payout; omitted rules retain V0.4 compatibility. Frozen encounter growth/base mode preserves active Build while permanent level and points rise; new encounter uses scaled base. No first-clear/loot/mastery payouts. Legacy migration never retroactively grants or truncates XP; incompatible old XP counters reject without overwrite. Numeric tuning provisional. Pending CI and further lifecycle acceptance.

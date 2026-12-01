@@ -108,3 +108,6 @@ Stage provisional XP/level/talent rules, same-tick kill-fact evaluation and froz
 
 ## 2026-12-01 — LOG-0055
 Core: verified provisional experience policy and frozen growth helper, 10 tests, full358/358. Actual profile payout remains pending.
+
+## 2026-12-01 — LOG-0056 (candidate only)
+Stage actual kill XP atomic settlement under explicit trusted content, frozen encounter growth, v3 profile/journal compatibility and 10 tests; runtime unchanged pending CI.

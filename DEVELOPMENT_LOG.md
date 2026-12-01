@@ -433,3 +433,10 @@
 ## 2026-12-01｜V0.5 / LOG-0055｜XP政策第一階段整合
 - feature/v0.1-core、PR #2，基底 7e58d64576ccd5e5b68e3eef4b775011bd0b6920。正式生存整合541ab7d CI 46645992845/job 142637243210 completed success，338 core+10 guard=348/348。XP候選 Actions 46646695396/job 142639745438 completed success；原348全過，候選兩檔blob核對/git diff --check/strict typecheck PASS，348 core+10 guard=358/358；兩套fail/skipped/cancelled/todo=0；10新測試ok 179–188。整合 experience.ts blob 858dd6ab6678d69155a3c4f876b2e0eb6dcb83c5、experience.test.mjs blob 4268779fccbc1480716861403f9e7c366e884419；移除隔離檔與專屬步驟，保留原CI。
 - xp-prototype-v1規則、經驗結轉與點數、同tick pre-context、等級差、生存最高tier、凍結成長helper、真實戰鬥facts評估通過。數值暫定；尚未實際支付、未改profile/journal schema；下一步同候選原子支付及凍結Build，舊資料相容。P05-01a DOING，P05-01b TODO；未合併main。正式整合後CI需另核對。
+
+## 2026-12-01｜V0.5 / LOG-0056｜實際XP交易與凍結Build候選
+- feature/v0.1-core、PR #2；基底 0cbea3ccc7c56bd9edf90ebd13dd5cc40d856b8d。LOG-0055 358/358候選已測blobs原樣整合；正式CI 46647816302另核對。3候選檔隔離，正式runtime不改。
+- 可信ProfileContent experienceRules=xp-prototype-v1明確啟用V0.5；未啟用保留原V0.4相容路徑，非玩家命令。啟用profile/journal v3，experienceVersion固定、encounterGrowth nullable（準備期null，其他phase必須有level/earned/baseMode）；啟動scaled stats，永久升級仍凍結本場Build，terminal arena保留凍結輸入，離開場景才清除。其他配置仍安全期；未來in-combat gem/equipment變化需擴充凍結。v3拒絕未啟用/不同policy內容。
+- 在權威step同候選內從既有kill/first-clear facts及pre-tick profile/survival評估，僅kill支付XP，first-clear未支付，death/retreat保留已得成長；同CAS包含新profile與checkpoint/ledger，ack重試取回已提交save而非重新grant。無額外外部領獎指令或新掉寶。仍同步memory reference，不代表耐久儲存或即時FPS。
+- 舊v1/v2於可信啟用內容下純轉換v3；不補發歷史擊殺XP，保留合法growth/assets/revision/ledger/ack；既有active/terminal使用legacy未成長base模式直到下一戰，原checkpoint identity不變。舊無啟用路徑仍v2。任意舊XP超出新current-level範圍則明確拒絕、原bytes保留，不擅自推測歷史XP語義或截斷；需另行無損遷移策略，真正備份/持久化P05-02。 
+- 10新測試：v3/相容路徑、實際1F 200XP、mid-fight升級及direct snapshot、下一場stats/點數、CAS故障及ack、死亡保留、回溯/撤退、新舊active遷移/ack、非法版本/凍結/舊XP拒絕。強fixture非平衡。預期358 core+10 guard=368，20 TS；候選未跑，通過核對blob才整合。後續生存tier實際支付、撤離末tick支付、cap/遷移與效能邊界補強；P05-01a DOING、P05-01b TODO，main不變。

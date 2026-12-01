@@ -60,3 +60,6 @@ Pure XP policy and frozen level/earned input helper only. No profile/journal sch
 
 ## LOG-0055 — growth policy verified
 358/358. No active profile payout yet; frozen encounter state and actual atomic reward transaction next.
+
+## LOG-0056 — candidate v3 growth persistence boundary
+Enabled profile/journal v3 stores rule identity and frozen encounter level/earned/base mode, null in preparation. Recompile trusted frozen Build; v1/v2 conversion preserves legal growth and old arena through legacy base mode, no historical kill grant, no silent truncation of incompatible legacy XP. CAS commits XP/profile/ledger/checkpoint together, historical acknowledgement is not new payout. Legacy mode remains v2 without trusted enablement; durable backup and migration policy still P05-02. Pending CI.

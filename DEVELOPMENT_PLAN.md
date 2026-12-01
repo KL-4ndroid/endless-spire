@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：54（LOG-0055）  
+計畫修訂：55（LOG-0056）  
 目前里程碑：V0.5 第一批XP政策核心完成；358/358；實際交易支付待開發。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P05-01a 第二階段實際擊殺XP原子支付、凍結戰鬥Build、舊存檔相容與失敗重試；358基準＋新增完整回歸。
+下一個任務：P05-01a 第二階段實際XP同候選支付、凍結Build及v3相容候選隔離CI預期368項；通過後整合，再補強生存tier及撤離末tick支付、cap/migration驗收。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -151,3 +151,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 53 / LOG-0054：P05-01a 第一階段隔離XP政策 xp-prototype-v1 與凍結成長輸入 helper、10新測試（含真實combat facts），預期358；既有runtime不改、未實際發放。第二階段同一原子候選支付、凍結Build及舊存檔相容、死亡/撤離/重爬/回溯/重試實際XP驗收。數值暫定，原經濟/效能/耐久/實機gate保留。
 
 - rev 54 / LOG-0055：Actions 46646695396 完整成功，348 core+10 guard=358/358，20 TS strict typecheck；兩個exact tested blobs整合。XP政策已驗證，P05-01a仍DOING，下一步實際支付及凍結Build；原平衡/耐久/效能/實機gate保留。
+
+- rev 55 / LOG-0056：XP政策已測兩檔整合0cbea3c；第二階段候選實際XP原子支付、可信experienceRules啟用、profile/journal v3及戰鬥凍結level/earned/baseMode、舊v1/v2相容路徑；10新增測試，預期368；候選未整合。P05-01a DOING，原平衡/耐久/效能/實機gate保留。

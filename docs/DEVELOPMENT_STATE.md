@@ -124,3 +124,6 @@ P05-01a DOING. Staged provisional XP curve, level/talent-point math, floor/enemy
 
 ## LOG-0055 — experience policy integrated
 Actions 46646695396: 348 core +10 guard=358/358, 20 TS strict typecheck. Exact tested policy and test blobs integrated. P05-01a DOING; actual payout, frozen encounter Build, save compatibility and fault tests next.
+
+## LOG-0056 — actual XP candidate pending
+Staged trusted content-enabled XP payouts inside authoritative candidate, profile/journal v3, frozen level/earned/base mode, v1/v2 compatible path and 10 tests. Expected368 pending CI; no runtime integration yet. P05-01a remains DOING.
