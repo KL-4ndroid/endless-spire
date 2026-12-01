@@ -114,3 +114,6 @@ Stage actual kill XP atomic settlement under explicit trusted content, frozen en
 
 ## 2026-12-01 — LOG-0057
 Core: actual kill XP and atomic permanent growth under trusted rules, frozen encounter Build and compatible v3 profile/journal; ten new tests, full368/368.
+
+## 2026-12-01 — LOG-0058 (candidate tests only)
+Stage six cross-lifecycle XP acceptance tests, no runtime changes; full374 verification pending.

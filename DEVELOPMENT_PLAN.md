@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：56（LOG-0057）  
+計畫修訂：57（LOG-0058）  
 目前里程碑：V0.5 第一批第二階段實際XP交易與凍結Build完成；368/368；整體成長交叉驗收待完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P05-01a 第三階段生存tier、回溯撤離末tick支付、滿級及遷移交叉驗收；368基準＋新增完整回歸。
+下一個任務：P05-01a 第三階段6項成長交叉驗收候選隔離CI，預期374項；全部通過核對後才結束P05-01a，進入P05-01b。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -155,3 +155,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 55 / LOG-0056：XP政策已測兩檔整合0cbea3c；第二階段候選實際XP原子支付、可信experienceRules啟用、profile/journal v3及戰鬥凍結level/earned/baseMode、舊v1/v2相容路徑；10新增測試，預期368；候選未整合。P05-01a DOING，原平衡/耐久/效能/實機gate保留。
 
 - rev 56 / LOG-0057：Actions 46648469786 完整成功，358 core+10 guard=368/368，strict typecheck；三個exact tested blobs整合。可信內容啟用實際XP原子支付與凍結戰鬥Build、v3相容已驗證；P05-01a DOING，交叉驗收待完成；原gate保留。
+
+- rev 57 / LOG-0058：實際XP交易已整合ea0ba72；新增6項cross-lifecycle驗收候選，獨立XP oracle、5F/6F生存tier、replay末tick支付/CAS、cap、v1 journal ack、summon、overlevel；不改runtime，預期374，待CI。P05-01a DOING、P05-01b TODO。

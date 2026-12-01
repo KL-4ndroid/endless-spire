@@ -130,3 +130,6 @@ Staged trusted content-enabled XP payouts inside authoritative candidate, profil
 
 ## LOG-0057 — actual XP transaction integrated
 Actions 46648469786: 358 core +10 guard=368/368, strict typecheck; exact three tested blobs integrated. Trusted enabled v3 XP settlement and frozen encounter growth, legacy compatibility and fault retry verified. P05-01a DOING; cross-lifecycle acceptance next.
+
+## LOG-0058 — experience lifecycle candidate
+Six new cross-lifecycle tests staged (independent XP oracle, tier threshold/replay, extraction final kill and fault retry, cap, v1 journal ack, owned summon, overlevel). No runtime change; expected374 total, pending full CI. P05-01a DOING.

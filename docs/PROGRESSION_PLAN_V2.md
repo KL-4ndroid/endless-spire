@@ -51,3 +51,6 @@ Trusted experienceRules=xp-prototype-v1 enables v3 and same-step authoritative k
 
 ## LOG-0057 — XP settlement verified
 Actual same-tick kill XP and permanent level/point awards, frozen encounter Build, v3 profile/journal and compatible legacy path integrated. Full368/368. Cross-lifecycle tier/extraction/cap/migration acceptance next; no loot/mastery/first-clear payout or final balance.
+
+## LOG-0058 — XP lifecycle acceptance candidate
+Verify independent XP arithmetic against real 5F threshold and replay/6F, final replay extraction kill and CAS retry, actual cap crossing, v1 active migration/ack, owned summons and overlevel replay. Six cases, pending full374 regression. No new economic tuning or runtime changes; old out-of-range XP lossless conversion and P05-03 economy gates remain.
