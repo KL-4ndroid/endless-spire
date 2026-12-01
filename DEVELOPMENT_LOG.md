@@ -418,3 +418,8 @@
 - 基底 ba82c9a39ac63c247faed687f1956b758376e0e8，feature/v0.1-core、PR #2；LOG-0051 五個runtime/test blobs與已通過343項的Actions 46635459518完全一致；正式整合CI 46644832599已啟動，須核對結果。未先宣稱正式分支新CI成功。
 - 僅新增隔離 survival-lifecycle.test.mjs 候選（5項），不改runtime：實際突破5F tier1、退至1F重爬、回溯4F/5F及返回6F，核對pre-frontier、首次clear/kill ID與retired+active總守恆；跨撤退/回溯死亡/重開新cycle保留best，60個實際獨立擊殺；回溯最後tick真實在途投射物部分擊殺（合成合法channel邊界）退休及CAS最新ack、拒絕非法replay-0；舊tower v2 active channel與journal ack相容，下一tick輸出v3且原輸入未改；實際20F完成後回溯19F→20F再重開，禁止21F與歷史best回溯。
 - 以既有已測合成高傷害fixture驗證生命週期，不代表正常遊戲難度、實機或經濟。預期338 core+10 guard=348，19 TS；隔離CI先跑全343原測，再加入5測及重跑完整gate。候選尚未執行；P04-03仍DOING，通過後整合、才可進入P05-01a；不減少原gate，不合併main。
+
+## 2026-12-01｜V0.4 / LOG-0053｜生存系統純核心整體驗收完成
+- feature/v0.1-core、PR #2；基底 77009bc153dd70b0ced12a62f7fd8566226a86fb。正式回溯整合 ba82c9a 的 Actions 46644832599/job 142633205301 completed success，333 core+10 guard=343/343，strict typecheck，零失敗/跳過/取消/todo。整體候選 Actions 46645203498/job 142634493748 completed success，原333 core+10 guard全過、候選test blob比對/git diff --check及typecheck PASS；338 core+10 guard=348/348，兩套 fail/skipped/cancelled/todo=0；5新測試實際ok 278–282。整合 packages/core/tests/survival-lifecycle.test.mjs exact blob c75a1b156c003fc16956ba9257bf5f1d3d959a48，移除隔離txt及專屬步驟。無runtime變更。
+- 實際5F tier1、撤退重爬5F、回溯4F/5F再突破6F，pre-frontier與first-clear/kill ID/退休＋active總守恆驗證；跨run撤退、回溯死亡、新cycle重開保留best及60獨立擊殺；回溯末tick真實在途投射物擊殺搭配合成合法channel邊界、退休與CAS ack、拒絕非法serial；舊v2 active channel及journal ack升級相容；實際20F→19F→20F、禁止21F、重開重置ascent/replay。均通過。強fixture非正常難度/經濟或實機證據。
+- P04-03 DONE（純核心），P05-01a下一步；原P04-02父項整合/耐久gate仍DOING。V0.5先確立暫定XP/等級曲線、整數取整與上限、pre-reward tier、同候選實際發放、凍結active Build與向後相容遷移；不可直接用升級後Build還原既有戰鬥。完整348基準＋新增；原效能、經濟、持久化、實機gate保留。未合併main，正式提交後額外CI需另核對。

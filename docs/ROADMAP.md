@@ -79,3 +79,5 @@ LOG-0046: P04-03 stage 1 survival momentum and safe retreat integrated, v1-to-v2
 LOG-0049: P04-03 stage 2 interruptible extraction integrated, 13 new tests, full331/331 after documented fixture correction. Next current-ascent replay/frontier/encounter identity and no-skip validation. Economic payouts, durable storage, balance and device gates remain.
 
 LOG-0051: P04-03 stage 3 current-ascent replay and no-skip return integrated, 12 new tests, full343/343. Next lifecycle cross-acceptance before V0.5; original gates remain.
+
+LOG-0053: P04-03 pure-core lifecycle acceptance DONE, five integrated tests and full348/348. Next P05-01a actual XP/levels/talent point awards and frozen encounter Build, original gates remain.

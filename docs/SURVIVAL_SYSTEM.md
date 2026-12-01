@@ -42,3 +42,6 @@ Safe-phase current-ascent replay, distinct encounter serial/seed, sequential ret
 
 ## LOG-0052 — cross-lifecycle acceptance candidate
 Five integrated tests stage real threshold ascent/reclimb/replay, death/new cycle, replay final-tick kill retirement/ack (synthetic channel boundary with real combat tick), v2 channel migration/ack and terminal 20F replay/restart. No runtime change; pending full348 gate before closing P04-03.
+
+## LOG-0053 — lifecycle core accepted
+All five integrated tests passed in full348 regression: 5F tier/retreat/reclimb/replay/6F, replay death/new cycle, final replay tick kill/ack, active v2 extraction migration and terminal20F replay. P04-03 pure-core complete. No economic bonuses paid yet, no normal-balance or device claim.

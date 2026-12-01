@@ -115,3 +115,6 @@ P04-03 DOING. Actions 46635459518: 333 core +10 guard=343/343, strict typecheck,
 
 ## LOG-0052 — integrated survival acceptance candidate
 Staged five cross-lifecycle tests, no runtime changes: tier/retreat/replay return, death/new cycle, final replay tick kill and latest acknowledgement, active v2 channel migration, actual terminal 20F replay/restart. Expected348 total, pending isolated CI. P04-03 DOING; economy/device/durable gates remain.
+
+## LOG-0053 — integrated survival core accepted
+P04-03 DONE (pure core). Actions 46645203498: 338 core +10 guard=348/348, strict typecheck, all five cross-lifecycle tests passed. Exact test blob integrated, no runtime changes. Next P05-01a XP/level/talent rewards, frozen encounter build and compatible save evolution. Parent P04-02 and durable/economy/performance/device gates remain open.

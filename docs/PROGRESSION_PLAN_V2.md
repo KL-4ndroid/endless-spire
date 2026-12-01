@@ -36,3 +36,6 @@ P0: all existing regression plus new deterministic tests; strict typecheck and p
 
 ## LOG-0044 — verified foundation and performance boundary
 P04-02a/b pure-core subitems completed (306/306 regression); actual economy payout and durable save remain P05, parent P04-02 open. P04-03 next. Same-step trusted facts must be consumed by economic policy within the same atomic candidate, never by external claims or replayed acknowledgement. Keep active encounter Build frozen across later level gains. Reference full restore/compile/serialize per tick diagnostic (120 floor1 idle ticks) p95 3.944ms vs direct 0.122ms, identical snapshots; not full CAS, storage or device FPS. Before realtime integration validate trusted active simulation and necessary settlement/checkpoint boundaries with deterministic equivalence, fault pause/retry and no dropped authoritative events; all existing dense-pack and real-device gates remain.
+
+## LOG-0053 — survival core acceptance
+P04-03 pure-core complete, 348/348. P05-01a now next. Keep pre-reward snapshot and same-candidate payout; introduce verified frozen encounter build inputs for level changes and compatible save evolution. Economic numbers provisional until integrated balance; original durability/device/performance gates remain.

@@ -99,3 +99,6 @@ Core: tower replay, current-ascent frontier, deterministic encounter identities,
 
 ## 2026-12-01 — LOG-0052 (candidate tests only)
 Stage five integrated survival lifecycle acceptance tests. No runtime changes; candidate pending full CI.
+
+## 2026-12-01 — LOG-0053
+Tests: five integrated survival lifecycle cases accepted, full348/348. P04-03 pure core complete. No runtime changes; V0.5 progression next.
