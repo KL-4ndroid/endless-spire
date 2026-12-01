@@ -129,3 +129,15 @@ Unchanged node --experimental-strip-types scripts/benchmark-arena.mjs --mixed, 1
 |500|scan|0.667|1.126|1.596|3.483|16330|14647|706|92|
 |500|grid|0.605|1.110|1.493|1.964|16330|14647|706|92|
 Counts identical. Previous 300-grid 23.090ms spike not reproduced in this single run; cause unresolved. Benchmark excludes serialization/restore and dynamic AI. Separate 500-moving-enemy five-wave/16-summon-config fixture tests exact mid-encounter checkpoint continuation, not timing, full clear, max stacks, FPS or soak. Measure save size and latency separately before browser autosave.
+
+## LOG-0028 — tower prototype and unchanged mixed regression
+20-floor lifecycle test uses deliberately overpowered synthetic Build (physical10000, cooldown1, life/mana1e6), auto-targeting via test harness; all required monsters killed, not balance or mastered-floor timing evidence. Generation counts and capacity tested separately. Re-ran unchanged --mixed benchmark (100 warmup +600 measured ticks, one container run/mode; static enemies, no tower timing). Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | minion hits | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.296|0.528|0.976|2.262|2396|1770|506|23|
+|100|grid|0.241|0.441|1.227|3.163|2396|1770|506|23|
+|300|scan|0.484|0.832|1.103|2.210|14858|13267|706|91|
+|300|grid|0.443|0.883|2.199|5.839|14858|13267|706|91|
+|500|scan|0.677|1.126|2.664|12.030|16330|14647|706|92|
+|500|grid|0.616|1.101|1.446|13.164|16330|14647|706|92|
+Counts equal; grid p95 at300 slightly slower, grid max at500 13.164ms; isolated host/JIT/GC effects not established. No FPS, dynamic wave timing, save timing, controlled cross-version speedup or device/soak proof. All gates retained.

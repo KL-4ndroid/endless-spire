@@ -53,3 +53,5 @@ LOG-0025: owner-requested complete core regression baseline passed (52 previousl
 LOG-0026: optional dynamic waves, bounded ordered admission, early clear acceleration, transactional spawn and terminal encounter outcomes implemented. Eight new tests; full222/222 passes, full strict typecheck. Next versioned arena checkpoint including wave state and seeded tower/floor loop. No complete V0.3 or tower/device gate yet.
 
 LOG-0027: direct versioned PackArena completed-tick checkpoint/restore including dynamic waves, in-flight roots, minions, statuses and scheduler implemented; nine new tests, full231/231 and all14 strict typecheck passed. Next seeded tower generation/floor lifecycle and ownership/rewards; durable atomic profile storage, full content and device gates remain. P03-01 remains DOING.
+
+LOG-0028: V0.4 core begins (P04-01 DOING), seeded 20-floor prototype and actual sequential clear/defeat/restart lifecycle, with elite/boss placeholders and owner kill summary. Nine new tests; full240/240 and all15 strict typecheck. Next real ranged/dash/elite/boss mechanics, run/profile checkpoint and atomic progression/rewards; no completed V0.4, P03-01 or device gate.
