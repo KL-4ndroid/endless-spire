@@ -24,8 +24,8 @@ export function canonical(value: unknown, depth = 0): string {
 export function version(value: unknown): asserts value is string {
   check(typeof value === 'string' && value.length > 0 && value.length <= 128, 'content version');
 }
-export function parseCheckpoint(text: string): Record<string, unknown> {
-  check(typeof text === 'string' && text.length <= MAX_CHECKPOINT_CHARS, 'size');
+export function parseCheckpoint(text: string, maxChars = MAX_CHECKPOINT_CHARS): Record<string, unknown> {
+  check(typeof text === 'string' && text.length <= maxChars, 'size');
   const parsed: unknown = JSON.parse(text);
   check(object(parsed), 'envelope');
   return parsed;

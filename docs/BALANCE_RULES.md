@@ -117,3 +117,15 @@ Re-ran unchanged scripts/benchmark-arena.mjs --mixed (100 warmup +600 measured t
 |500|scan|0.666|1.090|2.943|4.181|16330|14647|706|92|
 |500|grid|0.610|1.083|1.158|1.553|16330|14647|706|92|
 Counts equal. Separate dynamic 5x100 moving enemy fixture checks full output and snapshot equality over 90 ticks; all 500 spawned, capacity maintained, not full-clear or dynamic-wave timing benchmark. 300 grid max23.090ms unexplained spike; repeat profiling, not an FPS or controlled speedup claim. Preserve 1000-projectile/soak/device gates.
+
+## LOG-0027 — checkpoint batch static mixed-build regression
+Unchanged node --experimental-strip-types scripts/benchmark-arena.mjs --mixed, 100 warmup +600 measured ticks, one sequential container run per mode. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | minion hits | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.339|0.721|0.937|2.830|2396|1770|506|23|
+|100|grid|0.300|0.623|0.795|2.340|2396|1770|506|23|
+|300|scan|0.462|0.941|2.988|8.402|14858|13267|706|91|
+|300|grid|0.431|0.805|0.959|1.327|14858|13267|706|91|
+|500|scan|0.667|1.126|1.596|3.483|16330|14647|706|92|
+|500|grid|0.605|1.110|1.493|1.964|16330|14647|706|92|
+Counts identical. Previous 300-grid 23.090ms spike not reproduced in this single run; cause unresolved. Benchmark excludes serialization/restore and dynamic AI. Separate 500-moving-enemy five-wave/16-summon-config fixture tests exact mid-encounter checkpoint continuation, not timing, full clear, max stacks, FPS or soak. Measure save size and latency separately before browser autosave.

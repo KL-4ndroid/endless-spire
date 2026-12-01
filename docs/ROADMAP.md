@@ -51,3 +51,5 @@ LOG-0024: equipped summon active and unified generated mixed-build config implem
 LOG-0025: owner-requested complete core regression baseline passed (52 previously unrun tests recovered unchanged; 204 core +10 tooling, strict typecheck all14 sources). No feature changes. Next dynamic enemy lifecycle/waves and versioned arena checkpoint, with full per-batch regression. All existing milestone and real-device gates remain.
 
 LOG-0026: optional dynamic waves, bounded ordered admission, early clear acceleration, transactional spawn and terminal encounter outcomes implemented. Eight new tests; full222/222 passes, full strict typecheck. Next versioned arena checkpoint including wave state and seeded tower/floor loop. No complete V0.3 or tower/device gate yet.
+
+LOG-0027: direct versioned PackArena completed-tick checkpoint/restore including dynamic waves, in-flight roots, minions, statuses and scheduler implemented; nine new tests, full231/231 and all14 strict typecheck passed. Next seeded tower generation/floor lifecycle and ownership/rewards; durable atomic profile storage, full content and device gates remain. P03-01 remains DOING.

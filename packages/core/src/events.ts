@@ -114,15 +114,17 @@ export class TriggerScheduler {
       lastRootId:this.lastRootId, roots:[...this.roots].sort((a,b)=>compare(a[0],b[0])),
       ready:[...this.ready].sort((a,b)=>compare(a[0],b[0])), seen:[...this.seen].sort((a,b)=>a-b) };
   }
-  /** Restore only a completed world tick: there can be no pending root. */
-  restoreBoundary(raw: unknown, worldTick: number, nextId: number): void {
+  /** Restore a completed tick; arena callers provide the exact in-flight root IDs. */
+  restoreBoundary(raw: unknown, worldTick: number, nextId: number, arenaRoots?: readonly number[]): void {
     check(object(raw), 'scheduler');
     const {tick, accepted, lastEventId, lastRootId, roots, ready, seen} = raw;
     check(tick === (worldTick === 0 ? -1 : worldTick), 'scheduler tick');
     check(safeInt(accepted,0,this.limits.tickTriggers), 'trigger count');
     check(safeInt(lastEventId,0,nextId-1) && safeInt(lastRootId,0,nextId-1), 'event/root IDs');
-    check((lastEventId === 0 && lastRootId === 0) || (lastRootId > 0 && lastRootId < lastEventId), 'root order');
-    check(Array.isArray(roots) && roots.length === 0, 'pending roots');
+    check(arenaRoots!==undefined ? (lastEventId===0||lastRootId>0) : ((lastEventId === 0 && lastRootId === 0) || (lastRootId > 0 && lastRootId < lastEventId)), 'root order');
+    check(Array.isArray(roots) && roots.length === (arenaRoots?.length??0) && roots.length<=this.limits.activeRoots, 'pending roots');
+    const nextRoots=new Map<string,number>();const allowed=new Set(arenaRoots??[]);
+    for(const entry of roots){check(Array.isArray(entry)&&entry.length===2&&typeof entry[0]==='string'&&allowed.has(Number(entry[0]))&&String(Number(entry[0]))===entry[0]&&safeInt(Number(entry[0]),1,lastRootId)&&!nextRoots.has(entry[0])&&safeInt(entry[1],0,this.limits.rootTriggers),'pending root reference');nextRoots.set(entry[0],entry[1]);}
     check(Array.isArray(ready) && ready.length <= this.rules.length, 'trigger cooldowns');
     const nextReady = new Map<string,number>();
     for (const entry of ready) {
@@ -135,10 +137,10 @@ export class TriggerScheduler {
     const nextSeen = new Set<number>();
     for (const eventId of seen) { check(safeInt(eventId,1,lastEventId) && !nextSeen.has(eventId), 'seen event ID'); nextSeen.add(eventId); }
     check(!nextSeen.size || nextSeen.has(lastEventId), 'last seen event');
-    check(worldTick !== 0 || (accepted === 0 && lastEventId === 0 && nextSeen.size === 0 && nextReady.size === 0), 'initial scheduler');
+    check(worldTick !== 0 || (accepted === 0 && lastEventId === 0 && lastRootId === 0 && nextSeen.size === 0 && nextReady.size === 0), 'initial scheduler');
     this.tick = worldTick === 0 ? -1 : worldTick; this.accepted = accepted;
     this.lastEventId = lastEventId; this.lastRootId = lastRootId;
-    this.roots.clear(); this.ready.clear(); for (const [k,v] of nextReady) this.ready.set(k,v);
+    this.roots.clear(); for(const [k,v] of nextRoots)this.roots.set(k,v); this.ready.clear(); for (const [k,v] of nextReady) this.ready.set(k,v);
     this.seen = nextSeen;
   }
   beginTick(tick: number): void {

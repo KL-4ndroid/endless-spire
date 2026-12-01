@@ -2,6 +2,7 @@ import { SeededRng, TICKS_PER_SECOND, resolveStat } from './index.ts';
 import { resolveHit, type Defense, type HitInput, type HitEvent } from './damage.ts';
 import { requireBuildCapabilities, type CompiledBuild } from './build.ts';
 import { StableIds, contextualizeEvents, type CombatEvent, TriggerScheduler, type TriggerRule, type TriggerIntent, type TriggerResult } from './events.ts';
+import { canonical, parseCheckpoint, version, object, MAX_CHECKPOINT_TICK } from './checkpoint.ts';
 import { canPayKeystoneCost } from './keystones.ts';
 import { addAilment, dotDamage, isDot, validateAilment, type Ailment, type AilmentSpec, type AilmentKind } from './ailments.ts';
 
@@ -27,6 +28,7 @@ export type AreaSkill=Readonly<{id:string;radius:number;maxTargets:number;hit:Hi
 export type ArenaTriggers=Readonly<{summon?:SummonSpec;rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
 export type ArenaBurst=Readonly<{ruleId:string;rootCastId:string;skillId:string;center:Vec;targets:number}>;
 export type ArenaSearchMode='grid'|'scan';
+export const MAX_ARENA_CHECKPOINT_CHARS=16_000_000;
 const CELL_SIZE=64;
 const SPEED=12,RANGE=240,CHAIN_RANGE=70,MAX_SHOTS=256,MAX_ENEMIES=1024;
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
@@ -61,7 +63,7 @@ class EnemyGrid {
 const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 /** Spatial prototype with optional enemy pursuit and windup attacks. */
 export class PackArena {
-  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;private readonly wavePlan:ArenaWavePlan|null=null;private readonly waveTotal:number=0;
+  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;private readonly wavePlan:ArenaWavePlan|null=null;private readonly waveTotal:number=0;private readonly contentKey:string;private readonly ruleIds=new Set<string>();
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers,wavePlan?:ArenaWavePlan){
     if(build.arenaEffects){check(triggers===undefined,'compiled effects cannot be overridden');triggers=build.arenaEffects;}
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
@@ -75,6 +77,7 @@ export class PackArena {
       for(const a of triggers.skills){check(/^[A-Za-z0-9_-]{1,80}$/.test(a.id)&&!this.areas.has(a.id)&&!this.skills.has(a.id)&&valid(a.radius,1,240)&&integer(a.maxTargets,1,16),'area skill');const skill=copy(a);if(build.keystones.noCrit)Object.assign(skill.hit,{critChance:0});resolveHit(skill.hit,{life:1,shield:0,armor:0},new SeededRng(0));contextualizeEvents([],{tick:0,rootCastId:'1',sourceId:'player',targetId:'enemy:test',skillId:a.id,cause:'direct',rulePath:[],tags:skill.hit.tags??[]},new StableIds());this.areas.set(a.id,skill);}
       for(const rule of triggers.rules)check(rule.sourceId==='player'&&['kill','critical'].includes(rule.on)&&this.areas.has(rule.skillId),'area trigger rule');
       if(triggers.rules.length)this.scheduler=new TriggerScheduler(triggers.rules,{tickTriggers:64,tickEvents:16384});
+      for(const rule of triggers.rules)this.ruleIds.add(rule.id);
       check((triggers.ailments?.length??0)<=64,'ailment catalog size');
       for(const entry of triggers.ailments??[]){
         const skill=this.skills.get(entry.skillId)??this.areas.get(entry.skillId);
@@ -100,6 +103,7 @@ export class PackArena {
       for(const wave of wavePlan.waves){check(integer(wave.delayTicks,0,1000000)&&wave.enemies.length>=1&&wave.enemies.length<=wavePlan.maxAlive&&ids.size+wave.enemies.length<=MAX_ENEMIES,'wave capacity or delay');for(const e of wave.enemies)validateEnemy(e);}
       this.wavePlan=copy(wavePlan);this.waveTotal=ids.size;
     }
+    this.contentKey=canonical({build,origin,enemies:[...enemies].sort((a,b)=>cmp(a.id,b.id)),seed,triggers:triggers??null,wavePlan:this.wavePlan});
     this.state={wave:this.wavePlan?{nextWave:0,dueTick:this.wavePlan.waves[0]!.delayTicks}:null,minions:[],windupTargets:{},freezeReady:{},dots:{},tick:0,mana:this.stats.maxMana,life:this.stats.maxLife,shield:this.stats.maxShield,player:{...origin},enemyReady:{},windups:{},rng:new SeededRng(seed).snapshot(),nextCastId:1,nextEventId:1,ready:{},enemies:copy([...enemies]).sort((a,b)=>cmp(a.id,b.id)),shots:[],casts:[]};
   }
   private progress(s:State):WaveProgress|null{
@@ -108,6 +112,64 @@ export class PackArena {
     return {phase:s.life===0?'defeated':pending===0&&alive===0?'cleared':'fighting',total:this.waveTotal,spawned:s.enemies.length,defeated:s.enemies.length-alive,alive,pending,nextWave:s.wave.nextWave,totalWaves:this.wavePlan.waves.length,nextDueTick:pending?s.wave.dueTick:null};
   }
   snapshot(){return {...copy(this.state),scheduler:this.scheduler?.snapshot()??null,waveProgress:this.progress(this.state)};}
+  /** Save a completed tick; matching trusted definitions are required on restore. */
+  exportCheckpoint(contentVersion:string):string{
+    version(contentVersion);
+    const text=canonical({schemaVersion:1,kind:'pack-arena',contentVersion,contentKey:this.contentKey,state:this.state,scheduler:this.scheduler?.snapshot()??null});
+    check(text.length<=MAX_ARENA_CHECKPOINT_CHARS,'checkpoint size');return text;
+  }
+  static restoreCheckpoint(text:string,contentVersion:string,build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers,wavePlan?:ArenaWavePlan):PackArena{
+    version(contentVersion);const raw=parseCheckpoint(text,MAX_ARENA_CHECKPOINT_CHARS);
+    check(raw.schemaVersion===1&&raw.kind==='pack-arena'&&raw.contentVersion===contentVersion,'checkpoint version');
+    const w=new PackArena(build,origin,enemies,seed,searchMode,triggers,wavePlan);
+    check(raw.contentKey===w.contentKey,'checkpoint content mismatch');
+    check(object(raw.state)&&canonical(Object.keys(raw.state).sort())===canonical(Object.keys(w.state).sort()),'checkpoint state shape');
+    const s=raw.state as unknown as State;
+    const eq=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
+    const id=(n:number)=>integer(n,1,s.nextEventId-1);
+    const allocated=new Set<number>();const claim=(n:number)=>{check(id(n)&&!allocated.has(n),'checkpoint allocated ID');allocated.add(n);};
+    const castId=(n:number)=>integer(n,1,s.nextCastId-1);
+    check(integer(s.tick,0,MAX_CHECKPOINT_TICK)&&integer(s.rng,0,0xffffffff)&&integer(s.nextCastId,1,s.tick+1)&&integer(s.nextEventId,1,Number.MAX_SAFE_INTEGER-10000),'checkpoint counters');
+    check(valid(s.life,0,w.stats.maxLife)&&valid(s.mana,0,w.stats.maxMana)&&valid(s.shield,0,w.stats.maxShield)&&object(s.player)&&point(s.player),'checkpoint resources');
+    let definitions=[...w.state.enemies];
+    if(w.wavePlan){const c=s.wave;check(object(c)&&integer(c.nextWave,0,Math.min(s.tick,w.wavePlan.waves.length))&&integer(c.dueTick,0,s.tick+1000000),'checkpoint wave cursor');
+      const delay=w.wavePlan.waves[c.nextWave]?.delayTicks??0;
+      check(c.nextWave===0?c.dueTick===delay:c.dueTick<=s.tick+delay,'checkpoint wave timing');
+      definitions.push(...w.wavePlan.waves.slice(0,c.nextWave).flatMap(v=>v.enemies));
+    }else check(s.wave===null,'checkpoint unexpected wave');
+    definitions.sort((a,b)=>cmp(a.id,b.id));
+    check(Array.isArray(s.enemies)&&s.enemies.length===definitions.length,'checkpoint enemy count');
+    for(let i=0;i<definitions.length;i++){const e=s.enemies[i]!,d=definitions[i]!;
+      check(object(e)&&e.id===d.id&&valid(e.life,0,d.life)&&valid(e.shield,0,d.shield)&&point(e),'checkpoint enemy state');
+      check(eq({...e,x:d.x,y:d.y,life:d.life,shield:d.shield},d),'checkpoint enemy definition');
+    }
+    const enemyMap=new Map(s.enemies.map(e=>['enemy:'+e.id,e]));
+    if(w.wavePlan)check(s.enemies.filter(e=>e.life>0).length<=w.wavePlan.maxAlive,'checkpoint enemy capacity');
+    const skillCooldown=new Map([...w.skills].map(([k,v])=>['skill:'+k,v.cooldownTicks]));if(w.summon)skillCooldown.set('skill:'+w.summon.id,w.summon.cooldownTicks);
+    check(object(s.ready),'checkpoint skill cooldowns');for(const [key,until] of Object.entries(s.ready)){const cd=skillCooldown.get(key);check(cd!==undefined&&integer(until,s.tick+1,s.tick+cd),'checkpoint skill cooldown');}
+    for(const [field,max] of [[s.enemyReady,2000000],[s.windups,10000],[s.freezeReady,31]] as const){check(object(field),'checkpoint enemy timers');for(const [key,until] of Object.entries(field)){const e=enemyMap.get(key);check(e&&integer(until,1,s.tick+max)&&(field===s.freezeReady?e.life>0&&until>s.tick:!!e.ai),'checkpoint enemy timer');}}
+    check(object(s.windupTargets)&&eq(Object.keys(s.windupTargets).sort(),Object.keys(s.windups).sort()),'checkpoint target locks');
+    const minionId=(v:unknown):number=>typeof v==='string'&&/^minion:[1-9][0-9]*$/.test(v)?Number(v.slice(7)):0;
+    for(const v of Object.values(s.windupTargets))check(v==='player'||(w.summon&&id(minionId(v))),'checkpoint lock target');
+    check(Array.isArray(s.minions)&&s.minions.length<=16&&(!s.minions.length||w.summon),'checkpoint minions');
+    let previousMinion=0;for(const m of s.minions){const a=w.summon!;check(object(m)&&castId(m.castId)&&point(m)&&valid(m.life,Number.MIN_VALUE,a.life)&&integer(m.endTick,s.tick,s.tick+a.durationTicks)&&integer(m.ready,1,s.tick+Math.max(1,a.attackTicks)),'checkpoint minion');const n=minionId(m.id);check(n>previousMinion,'checkpoint minion order');claim(n);previousMinion=n;}
+    check(Array.isArray(s.casts)&&Array.isArray(s.shots)&&s.casts.length<=MAX_SHOTS&&s.shots.length<=MAX_SHOTS,'checkpoint projectiles');
+    const castMap=new Map<number,Cast>();let previousCast=0,previousRoot=0;
+    for(const c of s.casts){check(object(c)&&castId(c.id)&&c.id>previousCast&&c.rootId>previousRoot&&Array.isArray(c.hitIds)&&c.hitIds.length<=MAX_ENEMIES&&new Set(c.hitIds).size===c.hitIds.length&&c.hitIds.every(v=>enemyMap.has('enemy:'+v)),'checkpoint cast');claim(c.rootId);castMap.set(c.id,c);previousCast=c.id;previousRoot=c.rootId;}
+    const shotCounts=new Map<number,{skill:string;count:number}>();
+    for(const p of s.shots){check(object(p)&&castMap.has(p.castId),'checkpoint shot cast');const skill=w.skills.get(p.skillId);check(skill&&valid(p.x,-10240.000001,10240.000001)&&valid(p.y,-10240.000001,10240.000001)&&valid(p.dx,-1,1)&&valid(p.dy,-1,1)&&Math.abs(Math.hypot(p.dx,p.dy)-1)<1e-9&&integer(p.remaining,SPEED,RANGE-SPEED)&&p.remaining%SPEED===0&&integer(p.pierces,0,skill.pierces)&&typeof p.chained==='boolean','checkpoint shot');const group=shotCounts.get(p.castId)??{skill:p.skillId,count:0};check(group.skill===p.skillId&&++group.count<=skill.projectiles,'checkpoint shot count');shotCounts.set(p.castId,group);}
+    check(shotCounts.size===castMap.size,'checkpoint orphan cast');
+    check(object(s.dots),'checkpoint ailments');for(const [key,active] of Object.entries(s.dots)){const e=enemyMap.get(key);check(e&&e.life>0&&Array.isArray(active)&&active.length>=1&&active.length<=25,'checkpoint ailment target');const counts=new Map<AilmentKind,number>();
+      for(const a of active){check(object(a)&&a.sourceId==='player'&&a.targetId===key&&castId(a.castId)&&integer(a.startTick,1,s.tick)&&integer(a.endTick,s.tick+1,s.tick+18000)&&Array.isArray(a.rulePath)&&a.rulePath.length<=4&&new Set(a.rulePath).size===a.rulePath.length&&a.rulePath.every(v=>w.ruleIds.has(v)),'checkpoint ailment');claim(a.id);
+        const specs=w.dots.get(a.skillId);check(specs?.some(spec=>{const kind=spec.kind==='freeze'&&e.boss?'chill':spec.kind;return kind===a.kind&&spec.magnitude===a.magnitude&&a.endTick-a.startTick===(kind==='freeze'?Math.min(15,spec.durationTicks):spec.durationTicks); }),'checkpoint ailment spec');
+        const count=(counts.get(a.kind)??0)+1;check(count<=(a.kind==='poison'?20:1),'checkpoint ailment stack');counts.set(a.kind,count);if(a.kind==='freeze')check(s.freezeReady[key]===a.endTick+16,'checkpoint freeze recovery');
+      }
+    }
+    const phase=w.progress(s)?.phase;if(s.life===0||phase==='cleared')check(!s.shots.length&&!s.casts.length&&!s.minions.length&&!Object.keys(s.dots).length&&!Object.keys(s.freezeReady).length&&!Object.keys(s.windups).length&&!Object.keys(s.enemyReady).length,'checkpoint terminal state');
+    if(s.tick===0)check(eq(s,w.state),'checkpoint initial state');
+    if(w.scheduler){w.scheduler.restoreBoundary(raw.scheduler,s.tick,s.nextEventId,s.casts.map(c=>c.rootId));for(const n of w.scheduler.snapshot().seen)check(!allocated.has(n),'checkpoint event ID collision');}else check(raw.scheduler===null,'checkpoint unexpected scheduler');
+    w.state=copy(s);return w;
+  }
   step(command?:ArenaCommand,movement?:Vec):{tick:number;castId:number|null;rejected:string|null;impacts:ArenaImpact[];enemyActions:EnemyAction[];events:CombatEvent[];bursts:ArenaBurst[];suppressed:TriggerResult['suppressed'];playerDefeated:boolean;remainingEnemies:number;spawnedEnemyIds:string[];waveProgress:WaveProgress|null}{
     const bursts:ArenaBurst[]=[],suppressed={'chain-policy':0,cycle:0,depth:0,cooldown:0,'root-budget':0,'tick-budget':0};
     if(movement)check(valid(movement.x,-1,1)&&valid(movement.y,-1,1),'movement input');
