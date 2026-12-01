@@ -60,3 +60,6 @@ P05-01a pure core DONE, full374/374, including independent XP arithmetic at 5F t
 
 ## LOG-0063 — loot policy verified
 P05-01b.1 seed/rank/quantity/rarity/ilvl/eligibility planning passed full386/386 and exact tested blobs integrated. P05-01b DOING; next official integration CI and b.2 equipment instances/legendary behavior. No reward payout, ownership or final economic tuning; all original gates remain.
+
+## LOG-0068 — legendary special eligibility preview
+b.2c candidate models independent boss-only special chance, one opportunity per actual 10/20F boss encounter at existing draw0; 2/4% provisional, no additional quantity or survival multiplier. Fixed definition pool and effect contracts in ITEM_SYSTEM.md. No active legendary payout until all real effects and valid Item support pass b.2d/e. P05-01b DOING, economy per minute and original gates retained.

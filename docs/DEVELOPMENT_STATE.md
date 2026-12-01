@@ -160,3 +160,6 @@ Official b.2a 398/398 Actions46662890184 exact 83a1e940. Staged socket-drop-v1 i
 
 ## LOG-0067 — generated sockets verified and integrated
 Actions46671847362 exact3094bdc5, 398 baseline and 408 candidate tests passed, strict typecheck; four exact tested blobs integrated, isolation removed. Real generated socket/equip/Build changes and v1 identity/base/affix parity verified. No actual payout or ownership. P05-01b DOING; confirm official integration CI then b.2c trusted legendary definitions/eligibility, with payout disabled until actual b.2d behavior validated. All original gates retained.
+
+## LOG-0068 — legendary definition and eligibility candidate
+Official b.2b CI46672946385 exact809df03 408/408. Staged legendary-preview-v1 trusted four definitions and true10/20F boss draw0 eligibility, independent provisional2/4% chance, deterministic preview validation. No actual legendary Item/rarity/payout or effects. 10 new tests pending isolated418 CI. b.2d all four runtime effects, actual item and activation gates remain TODO, then b.2e/b.3–b.5. P05-01b DOING, all original gates retained.

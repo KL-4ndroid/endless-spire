@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：66（LOG-0067）  
-目前里程碑：V0.5 P05-01b.2b 插槽/顏色/連線候選408/408，整合exact tested blobs。  
+計畫修訂：67（LOG-0068）  
+目前里程碑：V0.5 P05-01b.2b 正式408/408；b.2c傳奇定義與特殊資格隔離候選（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：核對b.2b正式整合CI408/408，再b.2c傳奇定義與資格、b.2d實際Build效果、b.2e相容性驗收、b.3–b.5及原gate保留。
+下一個任務：b.2c隔離CI（預期418）與exact blob整合；再b.2d傳奇實際Build/arena效果及合法Item/掉落啟用、b.2e相容性驗收、b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -175,3 +175,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 65 / LOG-0066：正式83a1e940 Actions46662890184 398/398、strict typecheck、三b.2a blobs一致。b.2b隔離候選socket-drop-v1：部位/ilvl孔上限、截斷正規化count權重、獨立count/color/link RNG、相鄰55%連線、空孔與既有編譯器；equipment-instance-v2只新增graph結果，原身份/基底/詞綴維持。10新測試預期408，待CI；保留原12測試並更新其中graph預期。P05-01b DOING，原gate保留。
 
 - rev 66 / LOG-0067：Actions46671847362/job142728911794 exact3094bdc5，基準398/398、candidate398 core+10 guard=408/408，strict typecheck、zero fail/cancelled/skipped/todo；四exact tested blobs整合，移除隔離步驟。P05-01b DOING；先正式整合CI，再b.2c。傳奇定義與發放分開，真實效果驗收前不啟用傳奇掉落；原gate保留。
+
+- rev 67 / LOG-0068：正式809df03 Actions46672946385 408/408、strict typecheck、四b.2b blobs一致。b.2c隔離候選legendary-preview-v1：四固定原創定義、可信ID/base與scope、10/20F真boss首draw資格及獨立2/4% preview、不可注入效果、10新測試預期418。純預演，不改Rarity/Item/現有掉落；b.2d實際效果及合法裝備/啟用門檻仍TODO。P05-01b DOING。
