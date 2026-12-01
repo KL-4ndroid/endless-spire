@@ -59,3 +59,5 @@ LOG-0028: V0.4 core begins (P04-01 DOING), seeded 20-floor prototype and actual 
 LOG-0029: actual ranged delayed circle and dash segment/position attacks with locked target and telegraphs; seeded tower-v2 introduces them, distinct elite/boss prototype profiles. Eight new tests; full248/248 and all15 strict typecheck passed. Next real multi-skill and health-phase boss encounters, safe spawn policy and tower checkpoint/profile/rewards. P03-01/P04-01/02 remain DOING; all original gates retained.
 
 LOG-0030: two actual boss kits, multi-move rotations/half-life variants, breakable guardian shield, multi-target warned area attacks, schema3 boss restore. Nine new tests, full257/257 passed. Next elite abilities, safe spawn/telegraph and tower/profile checkpoint/rewards; P03-01/P04-01/02 remain DOING, all original gates retained.
+
+LOG-0031: two elite kits and opt-in safe wave warning/admission, tower-v4, conditional checkpoint schema4 implemented; eight new tests, full265/265 passed. Next tower-level checkpoint and permanent profile/reward ledger; P03-01/P04-01/02 remain DOING pending original balance, collision, device and persistence gates.

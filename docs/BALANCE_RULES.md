@@ -165,3 +165,15 @@ Unchanged --mixed synthetic benchmark, 100 warmup +600 measured ticks per mode, 
 |500|scan|0.722|1.237|1.728|3.306|16330|14647|706|92|
 |500|grid|0.634|1.186|1.590|2.391|16330|14647|706|92|
 Counts identical. 300 grid slower this run; previous long spikes not reproduced, cause unresolved. Boss phase/dodge/area/restore tests and full tower clear are correctness tests, not timed realistic boss encounters. No FPS, maximum-stack, 1000-projectile, save latency or soak claim.
+
+## LOG-0031 — static mixed-build regression
+Unchanged --mixed, 100 warmup +600 measured ticks per mode, static high-life targets, no elite or safe-wave timing. Times ms:
+| enemies | mode | p50 | p95 | p99 | max | impacts | DOT | minion hits | bursts |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|scan|0.334|0.686|1.340|14.680|2396|1770|506|23|
+|100|grid|0.256|0.697|1.034|2.581|2396|1770|506|23|
+|300|scan|0.470|0.796|1.048|1.609|14858|13267|706|91|
+|300|grid|0.422|1.053|1.827|3.187|14858|13267|706|91|
+|500|scan|0.664|1.061|1.203|1.537|16330|14647|706|92|
+|500|grid|0.615|1.095|1.179|1.750|16330|14647|706|92|
+Counts identical; grid p95 slower at all three sizes in this single run; 100 scan max14.680ms unresolved spike. Safety warnings add 9 ticks to eligible admission, repeated approach may extend; verify mastered first10 pacing later with representative builds. No dynamic timing, actual FPS, save latency, max-stack, 1000-projectile or soak evidence.

@@ -65,3 +65,5 @@ LOG-0028：V0.4 種子20層高塔原型、通關後逐層挑戰、死亡重開1F
 LOG-0029：遠程/衝刺實際攻擊與預警、塔v2配置、arena schema v2與相同近戰內容v1相容。248/248完整回歸、15 TS typecheck。Boss多招/階段、安全生成、永久profile/獎勵與實機仍待完成；500怪靜態混合峰值21.327ms待查，Rev.28。
 
 LOG-0030：兩種Boss技能輪替、半血階段、可破護盾、多目標區域攻擊及boss schema3。257/257完整回歸、15 TS typecheck；精英特殊能力、安全生成、永久profile/獎勵與實機待完成，Rev.29。
+
+LOG-0031：兩種精英技能組及全塔安全波次預警、schema4；265/265完整回歸、15 TS typecheck。反覆接近預警可能延後，渲染/平衡及實機待驗收；tower checkpoint/profile/獎勵下一步，Rev.30。

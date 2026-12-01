@@ -3,7 +3,7 @@ import { PackArena, type ArenaCommand, type ArenaEnemy, type ArenaSearchMode, ty
 import type { CompiledBuild } from './build.ts';
 
 export const TOWER_FLOORS=20;
-export const TOWER_CONTENT_VERSION='tower-prototype-v3';
+export const TOWER_CONTENT_VERSION='tower-prototype-v4';
 type Point=Readonly<{x:number;y:number}>;
 export type FloorKind='normal'|'elite'|'boss';
 export type TowerFloor=Readonly<{floor:number;kind:FloorKind;combatSeed:number;origin:Point;plan:ArenaWavePlan;total:number}>;
@@ -32,12 +32,12 @@ export function generateTowerFloor(runSeed:number,floor:number):TowerFloor{
       const ranged=rank==='boss'?floor===10:rank==='elite'?floor===5:floor>=6&&i%5===0;
       const dash=!ranged&&(rank==='boss'||rank==='elite'||(floor>=11&&(profile===2||i%5===1)));
       const pattern=ranged?{kind:'ranged' as const,radius:rank==='boss'?20:rank==='elite'?14:9}:dash?{kind:'dash' as const,radius:rank==='boss'?16:rank==='elite'?10:6}:undefined;
-      enemies.push({id:'f'+floor+'-'+rank+'-'+String(i).padStart(3,'0'),x:Math.round(Math.cos(angle+angleJitter)*dist),y:Math.round(Math.sin(angle+angleJitter)*dist),radius:rank==='boss'?9:rank==='elite'?6:3,life,shield:rank==='boss'&&floor===10?Math.round(life*.3):0,armor:profile===1?floor:0,
-        ...(rank==='boss'?{boss:true}:{}),ai:{moveSpeed:speed,attackRange:ranged?(rank==='boss'?135:rank==='elite'?110:90):dash?(rank==='boss'?100:rank==='elite'?70:52):6,damage:Math.round((2+floor*.55)*(rank==='boss'?2:rank==='elite'?1.5:1)),windupTicks:rank==='boss'?30:rank==='elite'?24:ranged?18:dash?15:15,cooldownTicks:rank==='boss'?36:profile===1?32:24,...(rank==='boss'?{bossKit:floor===10?'guardian' as const:'abyss' as const}:pattern?{attackPattern:pattern}:{})}});
+      enemies.push({id:'f'+floor+'-'+rank+'-'+String(i).padStart(3,'0'),x:Math.round(Math.cos(angle+angleJitter)*dist),y:Math.round(Math.sin(angle+angleJitter)*dist),radius:rank==='boss'?9:rank==='elite'?6:3,life,shield:rank==='boss'&&floor===10?Math.round(life*.3):rank==='elite'&&floor===5?Math.round(life*.25):0,armor:profile===1?floor:0,
+        ...(rank==='boss'?{boss:true}:{}),ai:{moveSpeed:speed,attackRange:ranged?(rank==='boss'?135:rank==='elite'?110:90):dash?(rank==='boss'?100:rank==='elite'?70:52):6,damage:Math.round((2+floor*.55)*(rank==='boss'?2:rank==='elite'?1.5:1)),windupTicks:rank==='boss'?30:rank==='elite'?24:ranged?18:dash?15:15,cooldownTicks:rank==='boss'?36:profile===1?32:24,...(rank==='boss'?{bossKit:floor===10?'guardian' as const:'abyss' as const}:rank==='elite'?{eliteKit:floor===5?'ward' as const:'raider' as const}:pattern?{attackPattern:pattern}:{})}});
     }
     waves.push({delayTicks:offset===0?0:45,enemies});
   }
-  return {floor,kind,combatSeed,origin:{x:0,y:0},total,plan:{maxAlive,waves}};
+  return {floor,kind,combatSeed,origin:{x:0,y:0},total,plan:{maxAlive,waves,spawnSafety:{minDistance:48,warningTicks:9}}};
 }
 export type TowerPhase='preparation'|'fighting'|'floor-cleared'|'defeated'|'completed';
 /** In-memory run lifecycle; only the arena decides encounter outcomes. No rewards are granted here. */
