@@ -23,3 +23,5 @@ Root DEVELOPMENT_PLAN.md contains task IDs, dependencies, status, and next actio
 
 ## Execution-order adjustment (LOG-0008, owner approved)
 Preserve original milestone targets and gates. Pure TypeScript core first: checkpoint, V0.2 build systems, V0.3 headless combat, V0.4 tower, V0.5 progression, V0.6 simulator. V0.1 browser/tooling tasks P01-01/02/03b/04 are deferred (not cancelled), to be completed before browser integration and release. P01-03a dependency-free push validation proceeds independently. Core strict typecheck and Node tests continue per push. Core work on later milestones does not mean earlier environment gates have passed.
+
+LOG-0010: P01-03a local push guard implementation and 10 tests completed; per-clone hook installation documented in PUSH_GUARD.md. P01-03b CI and browser gates remain deferred. Full core regression pending complete checkout; continue independent Build core.

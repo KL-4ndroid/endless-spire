@@ -17,3 +17,4 @@
 
 ## V0.2 (in development)
 - Added TalentTree graph validation, atomic allocation/refund/reset, trusted point budgets, versioned JSON and Modifier integration, plus 19-node starter graph (18 allocatable). 12 targeted tests pass; isolated strict typecheck passes. Prior 64 tests not rerun this batch. Keystone rules, content expansion, full regression and Build compilation pending.
+- Added dependency-free documentation range guard and optional local pre-push hook with 10 passing tests, including real local Git push rejection and success. Reran 12 talent tests and isolated typecheck; prior 64 core tests not rerun. Per-clone installation required; server CI remains deferred.

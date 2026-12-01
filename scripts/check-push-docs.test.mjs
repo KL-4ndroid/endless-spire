@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync, copyFileSync, chmodSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const script = fileURLToPath(new URL('./check-push-docs.mjs', import.meta.url));
+const hook = fileURLToPath(new URL('../.githooks/pre-push', import.meta.url));
+const zero = '0'.repeat(40);
+const initialLog = '# Log\n\n## 2026-12-01｜V0 / LOG-0001｜Start\n- Initial documentation.\n';
+const entry = id => `\n## 2026-12-01｜V0 / LOG-${id}｜Work\n- Tested and documented implementation.\n`;
+const plan = (n,id,detail='Initial tasks and status') => `# Plan\n更新日期：2026-12-01\n計畫修訂：${n}（LOG-${id}）\n${detail}\n`;
+function fixture(t) {
+  const dir=mkdtempSync(join(tmpdir(),'spire-docs-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  const write=(path,content)=>writeFileSync(join(dir,path),content);
+  git('init','-q','-b','main');git('config','user.name','Test');git('config','user.email','test@example.invalid');
+  const save=()=>{git('add','-A');git('commit','-qm','fixture');return git('rev-parse','HEAD');};
+  write('DEVELOPMENT_LOG.md',initialLog);write('DEVELOPMENT_PLAN.md',plan(1,'0001'));const base=save();
+  const change=()=>{write('DEVELOPMENT_LOG.md',initialLog+entry('0002'));write('DEVELOPMENT_PLAN.md',plan(2,'0002','Updated tasks and next work'));};
+  const run=(args,input='')=>spawnSync(process.execPath,[script,...args],{cwd:dir,input,encoding:'utf8'});
+  return {dir,git,write,save,base,change,run};
+}
+const range=(f,head)=>f.run(['--range',f.base,head]);
+const line=(head,base,ref='refs/heads/main')=>`refs/heads/main ${head} ${ref} ${base}\n`;
+test('valid append and substantive plan revision pass; working tree ignored',t=>{const f=fixture(t);f.change();const head=f.save();f.write('DEVELOPMENT_LOG.md','corrupt');assert.equal(range(f,head).status,0);});
+test('missing log or plan changes reject',t=>{const f=fixture(t);f.write('code.ts','export {};');assert.notEqual(range(f,f.save()).status,0);f.write('DEVELOPMENT_LOG.md',initialLog+entry('0002'));assert.notEqual(range(f,f.save()).status,0);});
+test('history rewrite and duplicate log IDs reject',t=>{const f=fixture(t);f.change();f.write('DEVELOPMENT_LOG.md',initialLog.replace('Initial','Changed')+entry('0002'));assert.notEqual(range(f,f.save()).status,0);f.write('DEVELOPMENT_LOG.md',initialLog+entry('0001'));assert.notEqual(range(f,f.save()).status,0);});
+test('deleted or symlinked document rejects',t=>{const f=fixture(t);f.change();f.git('rm','-f','DEVELOPMENT_LOG.md');assert.notEqual(range(f,f.save()).status,0);symlinkSync('DEVELOPMENT_PLAN.md',join(f.dir,'DEVELOPMENT_LOG.md'));assert.notEqual(range(f,f.save()).status,0);});
+test('stale or header-only plan and empty log entry reject',t=>{const f=fixture(t);f.change();f.write('DEVELOPMENT_PLAN.md',plan(2,'0002'));assert.notEqual(range(f,f.save()).status,0);f.write('DEVELOPMENT_PLAN.md',plan(1,'0002','Changed'));assert.notEqual(range(f,f.save()).status,0);f.write('DEVELOPMENT_PLAN.md',plan(2,'0002','Changed'));f.write('DEVELOPMENT_LOG.md',initialLog+'\n## 2026-12-01｜V0 / LOG-0002｜Empty\n');assert.notEqual(range(f,f.save()).status,0);});
+test('plan must reference latest log ID',t=>{const f=fixture(t);f.change();f.write('DEVELOPMENT_PLAN.md',plan(2,'0001','Changed'));assert.notEqual(range(f,f.save()).status,0);});
+test('multi-commit range and new branch tip check',t=>{const f=fixture(t);f.write('code.ts','export {};');f.save();f.change();const head=f.save();assert.equal(range(f,head).status,0);assert.equal(f.run(['--pre-push'],line(head,zero)).status,0);f.write('code.ts','export const x=1;');assert.notEqual(f.run(['--pre-push'],line(f.save(),zero)).status,0);});
+test('no-op, malformed input, deletion and tag policy',t=>{const f=fixture(t);assert.equal(f.run(['--pre-push'],line(f.base,f.base)).status,0);assert.notEqual(f.run(['--pre-push'],'bad\n').status,0);assert.notEqual(f.run(['--pre-push'],line(zero,f.base)).status,0);assert.notEqual(f.run(['--pre-push'],line(f.base,zero,'refs/tags/v0')).status,0);});
+test('multiple refs fail if one fails; non-fast-forward rejected',t=>{const f=fixture(t);f.change();const head=f.save();assert.notEqual(f.run(['--pre-push'],line(head,f.base)+line(f.base,zero,'refs/tags/v0')).status,0);assert.notEqual(f.run(['--range',head,f.base]).status,0);});
+test('installed hook blocks real push and allows documented push to local bare remote',t=>{const f=fixture(t);const remote=mkdtempSync(join(tmpdir(),'spire-remote-'));t.after(()=>rmSync(remote,{recursive:true,force:true}));execFileSync('git',['init','--bare','-q',remote]);f.git('remote','add','origin',remote);f.git('push','-q','origin','main');mkdirSync(join(f.dir,'.githooks'));mkdirSync(join(f.dir,'scripts'));copyFileSync(hook,join(f.dir,'.githooks','pre-push'));copyFileSync(script,join(f.dir,'scripts','check-push-docs.mjs'));f.git('config','core.hooksPath','.githooks');chmodSync(join(f.dir,'.githooks','pre-push'),0o755);f.write('code.ts','export {};');f.save();assert.throws(()=>f.git('push','origin','main'));f.change();const head=f.save();f.git('push','-q','origin','main');assert.equal(execFileSync('git',['--git-dir',remote,'rev-parse','refs/heads/main'],{encoding:'utf8'}).trim(),head);});

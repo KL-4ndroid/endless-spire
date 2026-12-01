@@ -102,3 +102,12 @@
 - 實測：Node22.16.0 / 全域 tsc5.8.3。以 Git blob SHA 確認本地重建 index.ts 與遠端完全一致（c478bd7）；使用遠端相同 strict tsconfig，在本地只包含 index.ts 與新增2個 TS 檔的最小 workspace，tsc -p packages/core/tsconfig.json PASS；node --experimental-strip-types --test packages/core/tests/talents.test.mjs 12 pass / 0 fail。測試含六方向、連通、點數/等級、批次退點/換分支、詞綴代數、存檔、圖錯誤、前置循環、資料隔離。上批64項測試最後紀錄通過，本次因本地無完整 checkout 未重跑，不得宣稱76項全套已通過。Node strip-types 實驗警告。遠端檔案需比對本次已測 blob SHA 後才更新 ref。
 - 依核心優先順序不重試 npm 或 Phaser；無完整 typecheck/regression、lint/build/e2e、browser/device/CI、pre-push guard。暫定數值/圖形/點數規則待整合與平衡，尚無60節點/6關鍵、正式 Build、天賦 UI；大圖效能尚未驗證。
 - 下一步：P01-03a Git雙文件推送檢查與完整 checkout 回歸（64既有+12新增），再補天賦 keystone 設計/60節點內容與 P02-02 技能石/插槽/連線，P02-03 Build 編譯；保留原始驗收目標，環境延後未取消。
+
+## 2026-12-01｜V0.2 / LOG-0010｜Git 推送雙文件檢查
+- 分支 feature/v0.1-core；PR #2；基底 4763d0184091b12b8bc065934cb708c7aca9abac。P01-03a 本地檢查程式與測試完成；P01-03b CI 延後。P02-01 仍 DOING，未修改天賦/遊戲核心。
+- 新增 scripts/check-push-docs.mjs、scripts/check-push-docs.test.mjs、可執行 .githooks/pre-push、docs/PUSH_GUARD.md；更新雙交接文件、AGENTS、ROADMAP、README、CHANGELOG、DEVELOPMENT_STATE。
+- 使用 Git committed objects 檢查 outgoing old→new range；雙文件需存在且為普通 tracked file；日誌保留舊內容前綴、追加遞增 LOG ID 和有內容的條目；計畫 revision 增加、最新 LOG ID 一致、正文實質修改。不允許非 fast-forward、遺失基底、刪除分支或 tag 推送（後兩者需 owner 明確審查）；新分支比對 tip 的第一父提交，無父提交才允許初始兩文件；保守規則可能阻擋無新增紀錄的建分支。只檢查 net range，不是每個 commit；格式/長度檢查非語意真實性保證。
+- 實測：Node 22.16.0 / tsc 5.8.3 / Git 2.47.3。node --test scripts/check-push-docs.test.mjs 首次 9 pass/1 fail（測試 fixture 對 untracked hook 用 git update-index --chmod，非 guard 規則錯誤）；改 chmod 與獨立 bare remote 後 10 pass/0 fail。含實際 Git push 到本地 bare repo 先拒絕缺雙文件，補齊後成功、驗證 remote HEAD。測試包括歷史改寫/重複 ID、缺失/刪除/symlink、計畫 header-only、錯誤編號、多 commit/新分支、多 ref、非快進、tag/刪除政策。
+- 本地保留上一批 minimal workspace；git hash-object 比對 index.ts、talents.ts、talent-content.ts、talents.test.mjs、tsconfig.json 與 GitHub 一致。tsc -p packages/core/tsconfig.json 局部 PASS；node --experimental-strip-types --test packages/core/tests/talents.test.mjs 12 pass/0 fail（重跑）。本批22項實際通過（10 tooling+12 talent）。原64項核心測試最後於 LOG-0008 通過，完整 checkout 未取得，尚未重跑；累計86個測試案例不能標全套通過。未執行 npm/browser/CI gates。
+- 本地 Hook 需每個 clone 安裝（先檢查既有 hooks，不擅自覆蓋），已於臨時倉庫驗證，不代表使用者電腦或 GitHub 已啟用。GitHub API ref 更新不執行本地 hook；本次以候選 commit 的 GitHub 檔案、雙文件差異、LOG/REV 及已測 blob SHA 手動核對。CI/P01-03b 尚未配置，不宣稱伺服器端強制。
+- 下一步：P02-01 關鍵天賦/內容、P02-02 技能石/插槽/連線；完整 checkout 後重跑64既有+12天賦與10工具測試（86），不讓環境受阻妨礙獨立 core；原始 V0.1 gates 仍保留，P01-03a 程式/本地測試 DONE，P01-03b DEFERRED。

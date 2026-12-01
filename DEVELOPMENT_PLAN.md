@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-01  
-計畫修訂：8（LOG-0009）  
-目前里程碑：V0.2 天賦圖核心第一批已實作（18可配置節點＋起點）；V0.1 最終驗收仍未完成。  
+計畫修訂：9（LOG-0010）  
+目前里程碑：V0.2 天賦核心第一批與 P01-03a 本地推送檢查已實作；V0.1 完整驗收仍未完成。  
 目前分支：feature/v0.1-core；main 為 V0.0 merge c71c9e2。  
-下一個任務：P01-03a 雙文件推送檢查、完整 checkout 回歸，再 P02-01 關鍵天賦/內容與 P02-02 技能石/插槽；環境依原計畫延後。
+下一個任務：P02-01 關鍵天賦/內容、P02-02 技能石/插槽；完整 checkout 後重跑86項案例；環境依原計畫延後。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -23,7 +23,7 @@
 | P01-01 | DEFERRED | 確認官方 Phaser 4 穩定版本、API、Node/npm；記錄 ADR 與選型理由 | P00-03 |
 | P01-02 | DEFERRED | npm workspaces、strict TS、React/Vite、Phaser 最小場景、鎖定依賴；本地可啟動 | P01-01 |
 | P01-03 | TODO | 開發與驗收自動化（拆為 P01-03a/b，兩者均完成才算 DONE） | P01-03a/b |
-| P01-03a | TODO | 不依賴 npm 的 Git 推送範圍雙文件檢查、local pre-push；測試新增/更新/缺失/歷史保護 | P00-02 |
+| P01-03a | DONE | 不依賴 npm 的 Git 推送範圍雙文件檢查、local pre-push；測試新增/更新/缺失/歷史保護；10項本地測試通過，需每 clone 安裝 | P00-02 |
 | P01-03b | DEFERRED | lint/typecheck/Vitest/build/Playwright、CI 安裝/執行及 GitHub Actions 雙文件檢查 | P01-02、P01-03a |
 | P01-04 | DEFERRED | Phaser benchmark：100/300/500 怪物、1000 投射物、p95 frame/sim tick、10 分鐘記憶體；桌面與實機手機證據或明列未驗證 | P01-02 |
 | P01-05 | DOING | 純 TS seeded RNG、固定 tick、穩定 ID 與順序；相同種子/輸入重播一致；checkpoint/restore 已實作，動態實體待完成 | 純 TS workspace（已可用） |
@@ -47,7 +47,7 @@
 ## 3. 下一次工作包（交接）
 1. 讀取 AGENTS.md、本文件、DEVELOPMENT_LOG.md 最新項、docs/DEVELOPMENT_STATE.md、Git status 與實際分支。
 2. PR #1 已合併；核對 feature/v0.1-core 最新提交與 PR，不在落後分支開工。
-3. 核心優先：P02-01 已完成19節點最小圖、配置/退點、點數守恆、JSON與詞綴輸出；12項新測試通過（局部 typecheck），前64項僅上批通過，本次未重新執行全套。先補 P01-03a 雙文件檢查、完整 checkout 回歸，再關鍵天賦及 P02-02/03 技能石/裝備/Build 編譯、P03/04/05/06。環境階段與原有 gates 不變。
+3. 核心優先：P01-03a 本地推送 guard 10項測試通過，安裝說明見 docs/PUSH_GUARD.md；天賦12項重跑通過（局部 typecheck）。舊64項上批紀錄通過但尚未取得完整 checkout 重跑。下一步 P02-01 關鍵天賦/內容，P02-02/03 技能石/插槽/裝備/Build 編譯、P03/04/05/06。取得完整 checkout 後重跑86項（76 core +10 tooling）。環境階段與原有 gates 不變。
 4. 驗證後更新日誌與計畫：每個任務實際狀態、測試、風險、下一步。提交並推送同一批變更。
 5. 若出現阻塞，列出原因及替代方案，停止依賴此任務的工作，不將其標為完成。
 
@@ -67,4 +67,5 @@
 - rev 6 / LOG-0007：六種異常與 DOT/恢復、轉換浮點容差已實作；52項測試通過。64全局異常/208 trigger 暫定上限，冰凍有恢復窗口；尚無群怪效能、正式內容或持久還原，P01-05/06/07 仍 DOING。
 - rev 7 / LOG-0008：checkpoint schema v1 及 completed-tick 還原完成；64項測試通過（52+12）。使用者確認核心優先，環境 P01-01/02/03b/04 延後，P01-03a 拆分為不依賴 npm 的推送檢查。P02-01/02 不再依賴完整瀏覽器 gate；正式驗收未取消。下一個工作包 P02-01，並行 P01-03a。
 - rev 8 / LOG-0009：天賦圖核心第一批 19節點含免費起點，12項新測試通過；P02-01 DOING，關鍵天賦/正式內容與完整回歸待完成。P01-03a 未實作。下一步先補 push guard 與完整回歸，再技能石/插槽。
+- rev 9 / LOG-0010：P01-03a 本地 Git 推送檢查程式/Hook/安裝文件與10項測試完成；已實際測試拒絕/成功 push 到本地 bare remote。天賦12項重跑及局部 typecheck 通過，舊64項未重跑。每 clone 需安裝，API/CI 不自動執行。P01-03b仍延後。下一步關鍵天賦與技能石/插槽。
 - 目前環境限制：上一批 npm registry EAI_AGAIN，本批依使用者確認未重試。無 lockfile、Phaser/React/Vite runtime、CI 或效能證據；Node test runner 暫用。
