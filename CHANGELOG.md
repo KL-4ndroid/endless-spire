@@ -60,3 +60,6 @@ Full 265-test baseline recovered on GitHub Actions; stage checkpoint candidate f
 
 ## 2026-12-01 — LOG-0039 (candidate only)
 Stage pure profile/receipt foundation for isolated verification; runtime unchanged pending full gate. Official tower checkpoint 274/274 post-integration regression confirmed.
+
+## 2026-12-01 — LOG-0040
+Core: permanent ProfileSave schema1, trusted profile-derived Build, pure revision transactions with combat-derived owner kill, first-clear and death receipts; 10 new tests, full284/284. Transaction acknowledgement, payouts and persistence not yet implemented.

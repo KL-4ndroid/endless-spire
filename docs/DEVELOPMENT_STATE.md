@@ -76,3 +76,6 @@ P04-02a DONE on the feature branch: TowerRun schema1 checkpoint with trusted sam
 
 ## LOG-0039 — profile foundation candidate pending verification
 Official checkpoint commit 351a40a CI 274/274 passed. P04-02b DOING: staged profile.ts and profile.test.mjs candidate for four-component save, trusted Build, revision and deterministic combat-derived receipts. 10 new tests pending isolated CI (expected 284 total). No live code change, no XP/loot payout or durable persistence. Next verify and integrate, then transaction acknowledgement and repeat-ascent coverage.
+
+## LOG-0040 — permanent profile and receipt foundation integrated
+P04-02b DOING. Tested candidate exact blobs now integrated as internal profile.ts and profile.test.mjs; 274 core +10 tooling =284/284 (Actions 46621725983), strict typecheck all16 TS. Pure candidate transaction, validated profile/build, active owner kill IDs, first-clear/death receipts; no actual storage acknowledgement, XP/loot payout, survival mechanics, replay or stash. Next CAS/ack/retry and repeat ascent verification, tighten terminal state invariants. All original gates remain.

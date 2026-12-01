@@ -67,3 +67,5 @@ LOG-0032: V0.4 gains P04-03 safe retreat/backtracking/streak state; V0.5 integra
 LOG-0033: owner approved PROGRESSION_PLAN_V2.md (11 work packages): V0.4 batches 5–7, V0.5 batches 1–8 including mastery and separate economy acceptance P05-03. No original milestones or release gates removed; P06-01 full build lab follows integrated acceptance.
 
 LOG-0038: tower wrapper checkpoint schema1 complete (P04-02a), nine new tests, full274/274 verified on exact candidate blobs. Next P04-02b pure core profile/transaction foundation; original tower balance, persistence, content and device gates remain.
+
+LOG-0040: P04-02b first profile/receipt reference core implemented, 10 new tests, full284/284. Next atomic commit/ack/retry and repeat-ascent validation before survival lifecycle; no XP/loot payouts, storage or balance/device gate.
