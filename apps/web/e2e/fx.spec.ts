@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+test('actual hit drives bounded cosmetic labels and reduced effects without changing paused core',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');const v=page.getByTestId('viewport');
+ await expect(v).toHaveAttribute('data-ready','true',{timeout:30000});
+ await page.getByRole('button',{name:'開始 1F 測試'}).click();
+ await expect.poll(async()=>Number(await v.getAttribute('data-render-enemies'))).toBeGreaterThan(0);
+ const bounds=await page.locator('canvas').boundingBox();if(!bounds)throw new Error('canvas missing');
+ const tx=Number(await v.getAttribute('data-target-x')),ty=Number(await v.getAttribute('data-target-y'));
+ await page.mouse.move(bounds.x+tx/800*bounds.width,bounds.y+ty/480*bounds.height);await page.mouse.down();
+ await expect.poll(async()=>Number(await v.getAttribute('data-fx-received')),{timeout:5000,intervals:[50,100]}).toBeGreaterThan(0);
+ await page.mouse.up();await page.keyboard.press('Escape');
+ await expect(page.getByTestId('paused')).toHaveText('已暫停');
+ const tick=await v.getAttribute('data-render-tick'),hits=await v.getAttribute('data-impacts');
+ expect(await v.getAttribute('data-fx-received')).toBe(hits);
+ expect(Number(await v.getAttribute('data-fx-labels'))).toBeGreaterThan(0);
+ await v.screenshot({path:info.outputPath('combat-fx.png')});
+ await page.getByRole('checkbox',{name:'減少特效'}).check();
+ await expect(v).toHaveAttribute('data-fx-reduced','true');await expect(v).toHaveAttribute('data-fx-sparks','0');
+ expect(Number(await v.getAttribute('data-fx-labels'))).toBeLessThanOrEqual(6);
+ await expect(v).toHaveAttribute('data-render-tick',tick!);await expect(v).toHaveAttribute('data-impacts',hits!);
+ await expect(page.getByRole('alert')).toHaveCount(0);expect(errors).toEqual([]);
+});

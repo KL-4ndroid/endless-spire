@@ -5,7 +5,8 @@
     "src/runtime/battle-view.ts",
     "src/runtime/clock.ts",
     "src/runtime/starter.ts",
-    "src/runtime/desktop-input.ts"
+    "src/runtime/desktop-input.ts",
+    "src/runtime/combat-fx.ts"
   ],
   "compilerOptions": {
     "types": []

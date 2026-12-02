@@ -248,3 +248,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - PLAY-02a: original battle presentation, actual snapshot/event-based warnings and enemy health bars; candidate pending.
 
 - PLAY-03a: desktop input, real core casts and resource HUD; candidate pending.
+
+- PLAY-04a: bounded event-driven combat effects, damage labels and reduced motion mode; candidate pending.

@@ -34,7 +34,7 @@ export function drawBattle(g: Phaser.GameObjects.Graphics, f: Frame, state: Towe
     if(v.shieldFraction!==null&&v.shieldFraction>0){g.fillStyle(0x77c7ed,1);g.fillRect(q.x-bw/2,by-3,bw*v.shieldFraction,2);}
   }
   for(const m of f.minions){const q=p(m);circle(q.x,q.y,9,0xb49aef,.15);ring(q.x,q.y,6,0xb49aef,.85);circle(q.x,q.y,3,0xe2d7ff);}
-  for(const shot of f.shots){const q=p(shot);line(q.x-shot.dx*9,q.y-shot.dy*9,q.x,q.y,0x8bcde7,.75,2);circle(q.x,q.y,3,0xe1faff);}
+  for(const shot of f.shots){const q=p(shot);line(q.x-shot.dx*17,q.y-shot.dy*17,q.x,q.y,0x4c91a9,.38,3);line(q.x-shot.dx*9,q.y-shot.dy*9,q.x,q.y,0x8bcde7,.85,2);circle(q.x,q.y,3,0xe1faff);}
   if(f.player){const q=p(f.player);circle(q.x,q.y+4,13,0x05090d,.7);ring(q.x,q.y,12,0x75d9d0,.85);circle(q.x,q.y,8,f.playerAlive?0x75d9d0:0x637078);circle(q.x-1,q.y-2,4,0xe5f4e9,.85);}
   // Border is viewport ornament, never a wall.
   g.lineStyle(1,0x60717a,.4);g.strokeRect(9,9,W-18,H-18);
