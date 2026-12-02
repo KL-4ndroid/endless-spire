@@ -302,3 +302,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 c.4b.2a (LOG-0136): official 680/680 passed; c.4b.2b ordered rebuild candidate staged, not yet accepted.
 
 - V0.5 c.4b.2b (LOG-0137): isolated 690/690 passed; exact ordered batch reconstruction integrated. Benchmark local 2499.92->50.80ms, remote1174.34->19.87ms (21 batches; reconstruction only); official CI pending.
+
+- V0.5 c.4b.2b (LOG-0138): official690/690 passed; c.4c.1 detached retirement evidence candidate staged, unverified.
