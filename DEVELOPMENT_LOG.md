@@ -766,3 +766,8 @@
 
 ## 2026-12-02｜PLAY LAB / LOG-0115｜PLAY-00 隔離前端與核心介接候選
 - Owner 授權開始獨立試玩線。固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165（575/575 前次驗收）；不修改 packages/core、既有測試、root package、核心 workflow、main 或 PR #5。新增 apps/web typed adapter、六項真實核心對照測試、strict tsconfig、分支專用 CI 與介接契約。TowerRun sole authority；30Hz step，僅輸入與讀取，無獎勵、持久化或自造數值。分支內 LOG-0115/Rev.114 不代表全專案流水號；合併需協調保留歷史。當前未有本地完整 checkout，尚未執行測試；候選待獨立 CI 驗收（565 core + 10 guard + 6 adapter），失敗不得進下一工作包。無 Phaser/Vite/React、瀏覽器或部署。下一步核對 exact CI 及 scope，再 PLAY-01；全部原 gate 保留。
+
+
+## 2026-12-02｜PLAY LAB / LOG-0116｜PLAY-00 驗收與 PLAY-01a 瀏覽器候選
+- PLAY-00 exact Actions 46890455357/job143492812099 succeeded: strict core/adapter typecheck, 565 core +10 guard +6 adapter=581/581, zero fail/cancel/skip/todo. PLAY-00 DONE. PLAY-01 DOING: isolated apps/web package, Phaser 4.2.1 candidate (namespace import per official June22 guide), React 19.3.1, Vite 7.3.3, TypeScript 5.8.3 and Playwright 1.65.2 exact proposed direct versions; CI resolves full dependency lock and validates. npm registry and GitHub DNS fail locally (EAI_AGAIN); no fabricated lockfile. Dedicated CI installs inside apps/web with workspaces disabled, builds and executes Chromium smoke; lock candidate uploaded only, must retrieve/commit exact lock and rerun npm ci before PLAY-01 DONE. Fixed tick clock and four tests, actual TowerRun no-input session and pause/resume/hidden-tab handling; basic snapshot render only. No user movement/aim/attack yet, no persistence/XP/loot/preview deployment. Mobile/device benchmark and all original gates retained. Shared docs branch-local only. Next verify exact CI and lock, then PLAY-02/03.
+- 新增前端獨立 package、最小 React/Phaser 場景、固定 tick clock、四個 clock 測試、Chromium smoke 與 CI；不修改核心、原核心測試、root package 或 core workflow。候選未執行遠端驗收，未部署。

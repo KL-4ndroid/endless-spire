@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：114（LOG-0115）  
-目前里程碑：PLAY LAB 分支內 PLAY-00 候選待驗收；核心主線狀態請讀其獨立分支。
+計畫修訂：115（LOG-0116）  
+目前里程碑：PLAY-00 已驗收581/581；PLAY-01a 瀏覽器候選待驗收。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對 PLAY-00 exact CI 與 scope；通過後 PLAY-01 瀏覽器環境。
+下一個任務：核對 PLAY-01a CI、瀏覽器 smoke 與依賴鎖定檔；再以 npm ci 驗收。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -295,7 +295,10 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 
 ## PLAY LAB｜獨立前端工作包（分支內紀錄）
 - 固定已驗收 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165；核心 PR #5 持續獨立開發，不追蹤未驗收候選。
-- PLAY-00 DOING：TowerRun typed adapter、真實核心對照測試、獨立 CI；驗收需原核心565+guard10、adapter 6、strict typecheck 及範圍檢查。
-- PLAY-01 TODO：Phaser/React/Vite 環境與 lockfile；PLAY-02 場景；PLAY-03 操作/HUD；PLAY-04 特效；PLAY-05 高塔；PLAY-06 Build UI；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
+- PLAY-00 DONE：TowerRun typed adapter、真實核心對照測試、獨立 CI；驗收需原核心565+guard10、adapter 6、strict typecheck 及範圍檢查。
+- PLAY-01 DOING：Phaser/React/Vite 環境與 lockfile；PLAY-02 場景；PLAY-03 操作/HUD；PLAY-04 特效；PLAY-05 高塔；PLAY-06 Build UI；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
 - 本分支 Rev/LOG 為 guard 相容的分支內流水號，非全專案分配；不得覆寫核心分支日誌。整合時由 owner 協調，保留兩條歷史，在最新 main 追加正式紀錄、引用前端原始 commit/LOG，重新核對 guard；未授權不得合併。
 - 暫僅 TowerRun in-memory combat，無永久資產、XP、拾取、存檔或瀏覽器驗收；所有原 release gates 保留。詳見 apps/web/PLAY_LAB.md。
+
+## PLAY-01a — browser stack candidate
+PLAY-00 exact Actions 46890455357/job143492812099 succeeded: strict core/adapter typecheck, 565 core +10 guard +6 adapter=581/581, zero fail/cancel/skip/todo. PLAY-00 DONE. PLAY-01 DOING: isolated apps/web package, Phaser 4.2.1 candidate (namespace import per official June22 guide), React 19.3.1, Vite 7.3.3, TypeScript 5.8.3 and Playwright 1.65.2 exact proposed direct versions; CI resolves full dependency lock and validates. npm registry and GitHub DNS fail locally (EAI_AGAIN); no fabricated lockfile. Dedicated CI installs inside apps/web with workspaces disabled, builds and executes Chromium smoke; lock candidate uploaded only, must retrieve/commit exact lock and rerun npm ci before PLAY-01 DONE. Fixed tick clock and four tests, actual TowerRun no-input session and pause/resume/hidden-tab handling; basic snapshot render only. No user movement/aim/attack yet, no persistence/XP/loot/preview deployment. Mobile/device benchmark and all original gates retained. Shared docs branch-local only. Next verify exact CI and lock, then PLAY-02/03.

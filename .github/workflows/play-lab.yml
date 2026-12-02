@@ -7,7 +7,7 @@ permissions:
 jobs:
   play-contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,10 +21,50 @@ jobs:
           git rev-parse HEAD
           git diff --exit-code a37bb1c45bfa6572e6c7e78b91539e583c1c4165 HEAD -- packages/core scripts .githooks package.json .github/workflows/core-recovery.yml
           node scripts/check-push-docs.mjs --range a37bb1c45bfa6572e6c7e78b91539e583c1c4165 "$(git rev-parse HEAD)"
-      - name: Install pinned TypeScript
-        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - run: npm run typecheck
+      - name: Install isolated web candidate
+        working-directory: apps/web
+        run: npm install --workspaces=false --ignore-scripts --no-audit --no-fund
+      - run: apps/web/node_modules/.bin/tsc -p packages/core/tsconfig.json
       - run: npm run test
       - run: npm run test:push-docs
-      - run: npx --no-install tsc -p apps/web/tsconfig.contract.json
+      - run: apps/web/node_modules/.bin/tsc -p apps/web/tsconfig.contract.json
       - run: node --experimental-strip-types --test apps/web/tests/*.test.mjs
+  browser-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Generate isolated lock candidate
+        run: |
+          npm install --workspaces=false --ignore-scripts --no-audit --no-fund
+          test -f package-lock.json
+          sha256sum package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-web-lock-candidate
+          path: apps/web/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Typecheck web
+        run: npm run typecheck --workspaces=false
+      - name: Build production candidate
+        run: npm run build --workspaces=false
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Browser smoke
+        run: npm run test:e2e --workspaces=false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: play-browser-report
+          path: apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
