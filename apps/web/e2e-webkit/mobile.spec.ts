@@ -1,0 +1,33 @@
+import {test,expect,type Locator} from '@playwright/test';
+test('WebKit iPhone emulation: core combat, touchscreen cast, rotate and resume',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');
+ const v=page.getByTestId('viewport'),stick=page.getByTestId('touch-stick'),cast=page.getByTestId('touch-cast'),pause=page.getByRole('button',{name:'暫停',exact:true});
+ await expect(v).toHaveAttribute('data-ready','true',{timeout:30000});
+ await page.getByRole('button',{name:'開始 1F 測試'}).tap();
+ await expect(page.locator('main')).toHaveAttribute('data-phase','fighting');
+ await page.evaluate(()=>window.scrollTo(0,0));
+ const box=async(l:Locator)=>{const b=await l.boundingBox();if(!b)throw Error('missing control');return b;};
+ const inside=async(l:Locator,w:number,h:number)=>{const b=await box(l);expect(b.x).toBeGreaterThanOrEqual(-1);expect(b.y).toBeGreaterThanOrEqual(-1);expect(b.x+b.width).toBeLessThanOrEqual(w+1);expect(b.y+b.height).toBeLessThanOrEqual(h+1);};
+ const size=page.viewportSize();if(!size)throw Error('missing viewport');
+ await inside(v,size.width,size.height);await inside(stick,size.width,size.height);await inside(cast,size.width,size.height);await inside(pause,size.width,size.height);
+ await expect.poll(async()=>Number(await v.getAttribute('data-render-enemies'))).toBeGreaterThan(0);
+ // Native WebKit touchscreen tap; no CDP or invented touch command.
+ await cast.tap();
+ await expect.poll(async()=>Number(await v.getAttribute('data-accepted-casts')),{timeout:3000}).toBeGreaterThan(0);
+ await expect(v).toHaveAttribute('data-input-source','touch');
+ await expect(cast).toHaveAttribute('data-held','false');
+ await page.screenshot({path:info.outputPath('webkit-portrait.png')});
+ await page.setViewportSize({width:size.height,height:size.width});
+ await expect(page.getByTestId('paused')).toHaveText('已暫停');
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await inside(v,size.height,size.width);await inside(stick,size.height,size.width);await inside(cast,size.height,size.width);await inside(pause,size.height,size.width);
+ await page.getByRole('button',{name:'繼續',exact:true}).tap();
+ await expect(page.getByTestId('paused')).toHaveText('執行中');
+ const tick=Number(await v.getAttribute('data-render-tick'));
+ await expect.poll(async()=>Number(await v.getAttribute('data-render-tick'))).toBeGreaterThan(tick+2);
+ await expect(stick).toHaveAttribute('data-offset-x','0');await expect(cast).toHaveAttribute('data-held','false');
+ await pause.tap();await expect(page.getByTestId('paused')).toHaveText('已暫停');
+ await page.screenshot({path:info.outputPath('webkit-landscape.png')});
+ await expect(page.getByRole('alert')).toHaveCount(0);expect(errors).toEqual([]);
+});

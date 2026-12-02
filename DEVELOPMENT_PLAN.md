@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-03  
-計畫修訂：127（LOG-0128）  
-目前里程碑：PLAY-06b.2 單元627/627、瀏覽器8/9；PLAY-06b.2r 橫向越界修正候選。
+計畫修訂：128（LOG-0129）  
+目前里程碑：PLAY-06b.2r 已驗收627/627＋Chromium11/11；PLAY-06b.3a 中斷與WebKit候選。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對 PLAY-06b.2r exact CI 627單元＋11瀏覽器，通過後 PLAY-06b.3 手機相容性驗收。
+下一個任務：核對 PLAY-06b.3a exact CI 627單元＋12 Chromium＋1 WebKit；通過後實機驗收清單及私有預覽準備。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -340,3 +340,6 @@ PLAY-06b.1 exact 3e226392b5602c67077cf2b5215c772ea82b10d1 Actions 46932523700 br
 
 ## PLAY-06b.2r — landscape viewport height repair
 Exact predecessor e31ee602fdd8d738eede40e47e27c3aba8daea4a Actions 46933004455 contract 143646884639 success: 565 core +10 guard +52 web=627/627 zero fail/cancel/skip/todo, strict typechecks and pinned lock. Browser 143646884518 built Vite 5.57s, 8/9 pass; mobile-layout.spec.ts line 34 pause button bottom 406.984375 > allowed 391 after landscape resume (844x390). Existing portrait/rotation/thumb assertions preceding this point and other 8 browsers passed. Keep failed regression intact. Replace estimated 140px canvas-height deduction with fighting-only landscape combat-layout flex region using actual intrinsic HUD/control sizes and safe-area-aware vh/dvh height; allocate remainder to grid arena, retain Phaser FIT 800x480 (host may letterbox), keep paused build panel outside so it cannot shrink arena. Default display:contents keeps desktop/portrait layout. Add two compact landscape cases 568x320 and 667x375: all controls within viewport, min 48px pause, separate side controls, actual canvas 5:3/inside host, unchanged arena height on pause/resume. No gameplay/core/input authority changes, no dependency/lock/previous test changes; expected 627 unit +11 Chromium, unrun. No deployment, no merge, no real-device/performance claim. PLAY-06b.2 remains DOING until exact repair CI accepted. Next PLAY-06b.3 interruption and browser compatibility only after gate. Branch-local IDs.
+
+## PLAY-06b.3a — interruption and WebKit compatibility candidate
+PLAY-06b.2r exact df5bf31765a9a135e6cc6698908bcf0ebbec5f23 Actions 46994131409 jobs 143868786493/143868786306 success: 565 core +10 guard +52 web=627/627 zero fail/cancel/skip/todo, tracked lock, all strict typechecks, Vite 6.37s, Chromium 11/11 (42.9s). Original 844x390 pause overflow regression and 568x320/667x375 tests passed. PLAY-06b.2 DONE for emulated layouts. PLAY-06b.3a adds pagehide suspension and cleanup, preserving explicit resume and existing visibility/blur/rotation handling; CDP native touchCancel + simulated pagehide/pageshow test verifies no residual movement/casting, explicit resume and fresh touch. Add separate WebKit job to existing PLAY LAB workflow, with same pinned lock verification/build, Playwright installed version and iPhone 13 emulation, native touchscreen tap, orientation resize, resume, viewport bounds, no CDP dependency; artifacts separate, Chromium job unchanged. Expected 627 unit +12 Chromium +1 WebKit, not run yet. Workflow change limited to new isolated job; no core/lock/existing tests or other branch changes. Physical iPhone Safari/Android Chrome, true OS background switch, multitouch WebKit, full tower/balance and density performance not validated by emulation. No deployment/merge. Next exact CI verification, then PLAY-06b.3b real-device checklist and protected preview preparation; private preview needs owner authorization and full release gates remain. Branch-local IDs.

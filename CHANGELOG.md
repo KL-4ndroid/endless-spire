@@ -262,3 +262,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - PLAY-06b.2: responsive touch combat HUD, joystick feedback and safe areas; candidate pending.
 
 - PLAY-06b.2r: reserve actual landscape control height, preserve original failed assertion, add two compact viewport checks; candidate pending.
+
+- PLAY-06b.3a: pagehide suspension and independent Chromium cancellation/WebKit mobile smoke; candidate pending.

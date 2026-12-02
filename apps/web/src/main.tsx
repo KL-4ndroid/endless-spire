@@ -25,11 +25,13 @@ function App(){
   useEffect(()=>{
     const s=new Session(v=>{setState(v);setPaused(s.paused);},setError);session.current=s;s.reducedEffects=reduced;setState(s.snapshot);
     const suspend=()=>{if(document.hidden)s.suspend();};
+    const pageHide=()=>s.suspend();
     document.addEventListener('visibilitychange',suspend);
+    window.addEventListener('pagehide',pageHide);
     let game: ReturnType<typeof mountGame>|undefined,unbind:(()=>void)|undefined,unbindTouch:(()=>void)|undefined;
     try{if(host.current){game=mountGame(host.current,s,()=>setReady(true),stick.current,cast.current);unbind=bindDesktop(host.current,s.input,()=>!s.paused&&!s.failed&&s.snapshot.phase==='fighting',()=>s.suspend(),()=>s.selectInput('desktop'));if(stick.current&&cast.current)unbindTouch=bindTouch(host.current,stick.current,cast.current,s.touch,()=>!s.paused&&!s.failed&&s.snapshot.phase==='fighting',()=>s.selectInput('touch'),()=>s.snapshot,()=>s.suspend());}}
     catch(e){s.fail(e);}
-    return()=>{document.removeEventListener('visibilitychange',suspend);unbind?.();unbindTouch?.();s.pause();game?.destroy(true);session.current=null;};
+    return()=>{document.removeEventListener('visibilitychange',suspend);window.removeEventListener('pagehide',pageHide);unbind?.();unbindTouch?.();s.pause();game?.destroy(true);session.current=null;};
   },[]);
   const phase=state?.phase??'preparation',a=state?.arena;
   const build=session.current?.build,skill=build?.skills[0];

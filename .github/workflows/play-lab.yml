@@ -69,3 +69,38 @@ jobs:
           path: apps/web/test-results
           if-no-files-found: ignore
           retention-days: 7
+  mobile-webkit-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify tracked lock bytes
+        working-directory: apps/web
+        run: |
+          printf '%s\n' '3dd641c0f64a670b45359f8ff92e6a1c7ae21f66b1d7967e8e219e8650ce9d9e  package-lock.json' | sha256sum -c -
+          test "$(git hash-object package-lock.json)" = cc7d40c74beeecb9babc0e4630ee11c75c1a5fae
+      - name: Install exact lock
+        run: npm ci --workspaces=false --ignore-scripts --no-audit --no-fund
+      - name: Typecheck web
+        run: npm run typecheck --workspaces=false
+      - name: Build production candidate
+        run: npm run build --workspaces=false
+      - name: Install WebKit
+        run: npx --no-install playwright install --with-deps webkit
+      - name: WebKit mobile smoke
+        run: npx --no-install playwright test --config playwright.webkit.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: play-webkit-report
+          path: apps/web/test-results-webkit
+          if-no-files-found: ignore
+          retention-days: 7
