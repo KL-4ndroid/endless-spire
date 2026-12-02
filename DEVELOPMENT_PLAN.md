@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：97（LOG-0098）  
-目前里程碑：V0.5 b.4c 原子Journal V4候選537/537通過、兩個exact blobs整合（不發放）。  
+計畫修訂：98（LOG-0099）  
+目前里程碑：V0.5 b.4c正式537/537；b.4d.1首次突破獨立保留契約隔離候選。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對b.4c正式整合CI537/537；通過後b.4d首次突破保留、死亡/撤退/撤離/樓層及配置生命週期；b.5及原gate保留。
+下一個任務：核對b.4d.1候選545/545及exact blobs、正式整合CI後d.2死亡/重啟、d.3撤退/撤離、d.4樓層/配置；b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c原子Journal V4候選537/537通過並整合、正式CI待驗；b.4d生命週期、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1保留契約候選、d.2–4生命週期、b.5完整驗收待完成。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -243,3 +243,6 @@ V4 is opt-in staged core, not default gameplay/save format. Explicit CAS activat
 
 - rev 97 / LOG-0098：Actions 46799397286/job143181632319 exact e23ebf3aa648587d0c6e0c6c2bc0e5dc6ca0e54a success: baseline 515 core +10 guard=525/525; isolated git diff --check, strict typecheck, 527 core +10 guard=537/537; both zero fail/cancelled/skipped/todo. Private baseline archive15565068062. Integrated exact tested profile-transaction.ts blob cde800b488c6d94b6335cc66a5ad731c3cb24357 and reward-journal.test.mjs blob e99e1460ba7c5e9d73142f60bf7b82db2b1aa5ec unchanged. Actual boosted 1F combat diagnostic: 20 kills, 21 complete bundles, revision104, 27809 journal characters, per-tick reload. All 12 tests passed. Remove isolated candidate files/step; retain existing read-only CI. Verify official integrated 537/537 before b.4d.
 Opt-in staged Journal V4 with nested Profile V3; legacy v1–v3 path preserved, explicit activation CAS preserves latest ack and excludes existing receipt history. All state including encounter coverage commits as one record; stale/fault/lost ack verified, no asset grant or pickup. Memory adapter only, not IndexedDB durability; no coordinated save-tamper proof. b.4d lifecycle remains open: design separate once-only first-clear entitlement retention across all scope transitions, death/retreat/extraction ordinary uncollected drops explicitly disposed per approved survival rules; safe advance/backtrack need non-silent ordinary drop handling (pickup/overflow boundary P05-01c). Do not auto-discard unique milestone entitlement, regenerate history or silently change ownership. Split lifecycle development into bounded candidate batches if required; validate exact same-tick final kill facts, conservation, frozen Build/configuration, death precedence and CAS retries. b.5, P05-01c, P05-02/03 and all original gates retained.
+
+- rev 98 / LOG-0099：Official Actions 46800432092/job143185174087 exact 4c8d9f5476ae45eddc43d9ead4c49bc419cc8b3f success, 527 core +10 guard=537/537, strict typecheck, zero fail/cancelled/skipped/todo, both b.4c blobs match, archive15566645283. Stage b.4d.1 detached first-clear-retention.ts and 8 tests, expected 535 core +10 guard=545. Versioned profile-scoped archive, immutable activation frontier legacyThroughFloor, exclusive coverage: current active first-clear bundle plus archived bundles exactly covers post-activation first-clear ledger. Max20 archive entries, exact original bundle recomputation, historical cycle bounds, current owned gem collisions, no regenerated historical reward. Explicit pure retirement plan; no Journal V4 modification, no payout.
+Proposed first-clear retention independent of encounter expiry; retain only earned post-activation once-only bundles, no automatic ownership; ordinary drops not handled here. V4 staged activation can only have current newly earned first-clear; initialize excludes older history and must never be called again once retention enabled. Active/archive exclusive; plan is NOT a commit and must be persisted with source retirement atomically in d.2–4. Validator relies on independently validated active subset and immutable activation frontier; not proof against coordinated save edits. Actual advance/backtrack/retreat/death tests use existing profile transitions as isolated fixtures, not integrated V4 lifecycle. d.2 death/restart, d.3 extraction/retreat, d.4 safe advance/backtrack/config and ordinary drop non-silent handling; P05-01c pickup/overflow, P05-02 durable IndexedDB, P05-03 economy, b.5 original gates retained. No local full regression; exact isolated CI required.
