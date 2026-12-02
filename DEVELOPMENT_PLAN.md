@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：124（LOG-0125）  
-目前里程碑：V0.5 c.3b 正式完成；c.3c 隔離候選632/632通過，原樣整合後正式CI待核對。  
+計畫修訂：125（LOG-0126）  
+目前里程碑：V0.5 c.3c 正式632/632完成；c.3d 故障/競爭/重載測試候選待驗收。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.3c 正式整合CI 632/632及兩個核心/測試blob，再進c.3d故障/重載/競爭驗收；保留所有Guard與gate。
+下一個任務：核對 c.3d 隔離CI（預期644/644）；通過後原樣整合並核對正式CI，再進c.4生命週期/實戰拾取。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -335,3 +335,7 @@ c.3b official integrated Actions 46869319481/job143418976780 exact 39e2c3290eb53
 
 ## LOG-0125 — c.3c atomic claim acceptance
 Actions 46877963488/job143449054272 exact 2d77aa1f3e95c223d757812c96086abbd0a712d2 completed success: baseline strict typecheck, 609 core +10 guard=619/619; isolated strict typecheck, 622 core +10 guard=632/632; both zero fail/cancel/skip/todo. All 87 logged baseline blobs match immutable tree df08111e036bac9b82d7337cc2c7d5249b005488 (114 tracked), archive15602357301. All thirteen new transaction tests passed: actual full/partial clear claim, chronological placement, frozen Build/XP preservation, archived milestone, exact last-batch retry, stale and overlapping requests, identity/version, capacity, CAS conflict and lost ack, corruption and legacy writer isolation. Integrate unchanged exact tested claim-transaction.ts blob 94bfa2cba41c68d751a6415b4a34dc4af5b7bde7 and claim-transaction.test.mjs blob b1b27463b9a278918405cb01bb22fc5c46c97b84. Remove isolated files/step, restore10-minute official read-only workflow and retain inventory branch eligibility. c.3c isolated acceptance complete; official integrated632/632 still required. Transaction variant is bounded to one immutable lifecycle snapshot, not native cross-floor ownership rebasing or IndexedDB durability. c.3d must extend competing-writer, injected failures, multi-batch reload and conservation acceptance without relaxing guards; c.4 native lifecycle/retirement/rebasing and phase policy, c.5 safe configuration, c.6 full enabled ascent, P05-02 IndexedDB, P05-03 economy and original release gates remain. Local full regression unavailable per LOG-0038; no main merge.
+
+
+## LOG-0126 — c.3d transaction fault acceptance candidate
+c.3c official integrated Actions 46882569872/job143465194923 exact 72be45ace4ba78b70e81c01bffa1f50f8ba147a7 success: strict typecheck, 622 core +10 guard=632/632, zero fail/cancel/skip/todo; all 89 logged blobs match tree 8d5ecc4c831f72c2ab4b900d6a8ed41bacb604e8 (114 tracked), exact transaction source/test blobs, archive15604970678. c.3c staged complete. c.3d test-only isolated candidate: independently audit original assets plus actual receipt bundles, full item/gem identities, resources, remaining active/archive IDs and frozen base after each transaction. Actual 1F 21 single-batch commits with fresh reload/retry at each step, disjoint/identical/overlapping reentrant competing CAS writers (deterministic simulated interleaving, not actual browser threads), read/prepublication faults, seven alternating prewrite/lost-ack batches, stale old acknowledgements, capacity/resource overflow after a prior success, corrupt reload before CAS, archived milestone lost ack and returned object detachment. Twelve new tests expected 634 core +10 guard=644. No production code changes. Same immutable lifecycle snapshot only; no native cross-floor rebasing, no true IndexedDB durability/multi-tab guarantee, no coordinated tamper or rollback-proof claim. c.4 native lifecycle/retirement/rebasing and explicit phase policy, c.5 configuration, c.6 full enabled ascent, P05-02 IndexedDB, P05-03 balance and original gates remain. Local checkout unavailable per LOG-0038; isolated CI required before exact integration. No old core/test or guard changes, no main merge.
