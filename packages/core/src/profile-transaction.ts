@@ -114,3 +114,84 @@ export function commitProfileAction(store:ProfileAtomicStore,expectedRevision:nu
   // Return detached values; the store's immutable string is unaffected by UI mutations.
   return {status:'committed',save:candidate.save,receipts:candidate.receipts};
 }
+
+
+// Explicit staged reward-enabled Journal V4; the nested Profile remains V3.
+// Legacy read/commit functions deliberately reject this envelope, rather than
+// silently dropping reward coverage. Use one atomic record and the same adapter.
+import { initializeEncounterRewards, validateEncounterRewards, prepareEncounterRewardTransaction, type EncounterRewards } from './encounter-rewards.ts';
+import { MAX_PENDING_CHARS } from './pending-rewards.ts';
+export const REWARD_JOURNAL_SCHEMA_VERSION=4;
+export const MAX_REWARD_JOURNAL_CHARS=MAX_JOURNAL_CHARS+2*MAX_PENDING_CHARS+65_536;
+export type RewardJournal=Readonly<{schemaVersion:typeof REWARD_JOURNAL_SCHEMA_VERSION;save:ProfileSave;last:LastCommit|null;rewards:EncounterRewards}>;
+export type RewardCommitResult=Readonly<CommitResult & {rewards:EncounterRewards}>;
+function encodeReward(j:RewardJournal):string{
+  const text=canonical(j);check(text.length<=MAX_REWARD_JOURNAL_CHARS,'reward journal size');return text;
+}
+function decodeReward(text:string,c:ProfileContent):RewardJournal{
+  const raw=parseCheckpoint(text,MAX_REWARD_JOURNAL_CHARS);
+  fields(raw,'last,rewards,save,schemaVersion');
+  check(raw.schemaVersion===REWARD_JOURNAL_SCHEMA_VERSION&&object(raw.save)&&raw.save.schemaVersion===3,'reward journal version');
+  // Reuse existing profile and last-ack validation, without creating history.
+  const j=decode(canonical({schemaVersion:3,save:raw.save,last:raw.last}),c);
+  const rewards=validateEncounterRewards(raw.rewards,j.save,c);
+  if(j.save.revision>rewards.activatedAtRevision){
+    check(j.last!==null,'missing reward acknowledgement');
+    const action=JSON.parse(j.last.action) as ProfileAction;
+    check(action.kind==='start'||action.kind==='step','reward lifecycle not integrated');
+    const pending=new Set(rewards.pending.entries.map(e=>e.fact.receiptId));
+    check(j.last.receipts.every(r=>(r.kind==='kill'||r.kind==='first-clear')&&pending.has(r.id)),'reward acknowledgement scope');
+  }
+  return {schemaVersion:REWARD_JOURNAL_SCHEMA_VERSION,save:j.save,last:j.last,rewards};
+}
+/** Read only. No automatic migration or reinitialization on reload. */
+export function readRewardJournal(text:string,c:ProfileContent):RewardJournal{
+  return decodeReward(text,c);
+}
+/** Explicit activation/migration via CAS on the original record. Preserve previous
+ * validated acknowledgement and profile; historical receipts are excluded.
+ * Same revision intentionally retained: migration is not a combat action.
+ * A retry after lost migration acknowledgement validates the already-enabled record. */
+export function activateRewardJournal(store:ProfileAtomicStore,expectedRevision:number,c:ProfileContent):Readonly<{status:'activated'|'already-enabled';journal:RewardJournal}>{
+  check(safeInt(expectedRevision,0,Number.MAX_SAFE_INTEGER),'expected revision');
+  const previous=store.read(),raw=parseCheckpoint(previous,MAX_REWARD_JOURNAL_CHARS);
+  if(raw.schemaVersion===REWARD_JOURNAL_SCHEMA_VERSION){
+    const journal=decodeReward(previous,c);check(journal.save.revision===expectedRevision,'stale revision');
+    return {status:'already-enabled',journal};
+  }
+  const j=decode(previous,c);
+  check(j.save.revision===expectedRevision,'stale revision');
+  const rewards=initializeEncounterRewards(j.save,c);
+  const next=encodeReward({schemaVersion:REWARD_JOURNAL_SCHEMA_VERSION,save:j.save,last:j.last,rewards});
+  const journal=decodeReward(next,c);
+  check(store.compareAndSwap(previous,next),'compare-and-swap conflict');
+  return {status:'activated',journal};
+}
+/** In-memory adapter for staged v4 testing only. Existing legacy adapter unchanged.
+ * Validate both formats on open; do not implicitly migrate or rewrite original bytes. */
+export class MemoryRewardJournalStore implements ProfileAtomicStore{
+  private value:string;
+  constructor(initial:string,c:ProfileContent){
+    const raw=parseCheckpoint(initial,MAX_REWARD_JOURNAL_CHARS);
+    if(raw.schemaVersion===REWARD_JOURNAL_SCHEMA_VERSION)decodeReward(initial,c);else decode(initial,c);
+    this.value=initial;
+  }
+  read(){return this.value;}
+  compareAndSwap(expected:string,next:string){if(this.value!==expected)return false;this.value=next;return true;}
+}
+/** Commit the profile, survival, run, ledger, coverage and last acknowledgement
+ * together. The historical response returns the saved snapshot, never new facts.
+ * Death and scope-changing actions are deliberately not enabled until b.4d. */
+export function commitRewardProfileAction(store:ProfileAtomicStore,expectedRevision:number,action:ProfileAction,c:ProfileContent):RewardCommitResult{
+  check(safeInt(expectedRevision,0,Number.MAX_SAFE_INTEGER-1),'expected revision');
+  const fingerprint=actionText(action),previous=store.read(),j=decodeReward(previous,c);
+  if(j.save.revision===expectedRevision+1&&j.last?.revision===j.save.revision&&j.last.action===fingerprint){
+    return {status:'already-committed',save:j.save,receipts:j.last.receipts,rewards:j.rewards};
+  }
+  check(j.save.revision===expectedRevision,'stale revision');
+  const candidate=prepareEncounterRewardTransaction(j.save,j.rewards,expectedRevision,JSON.parse(fingerprint) as ProfileAction,c);
+  const next=encodeReward({schemaVersion:REWARD_JOURNAL_SCHEMA_VERSION,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards:candidate.rewards});
+  const validated=decodeReward(next,c);
+  check(store.compareAndSwap(previous,next),'compare-and-swap conflict');
+  return {status:'committed',save:validated.save,receipts:candidate.receipts,rewards:validated.rewards};
+}

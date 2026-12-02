@@ -198,3 +198,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.4b: isolated525/525, exact encounter-reward candidate and tests integrated; official CI pending, no payout (LOG-0096).
 
 - P05-01b.4c: b.4b official525/525; staged atomic reward Journal V4 and migration/CAS tests, no payout (LOG-0097).
+
+- P05-01b.4c: isolated537/537, exact V4 transaction and tests integrated; official CI pending, no payout (LOG-0098).
