@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：86（LOG-0087）  
-目前里程碑：V0.5 P05-01b.2e 完整裝備生成驗收候選，正式基準478/478（不發放）。  
+計畫修訂：87（LOG-0088）  
+目前里程碑：V0.5 P05-01b.2e 候選486/486通過、exact blob整合，準備使用者授權第二階段checkpoint合併（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：核對b.2e隔離候選486/486、樣本coverage與exact blob，通過後整合並核對正式CI，再進b.3；b.4–b.5及原gate保留。
+下一個任務：核對b.2e正式整合CI486/486後合併PR #3至main並驗證main，保留分支歷史；再由新feature分支進b.3，b.4–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -215,3 +215,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev85 / LOG-0086：Actions46775321181/job143099135130 exact aaf8a869，基準468/468、候選468 core+10 guard=478/478、strict typecheck、zero fail/cancelled/skipped/todo；exact mixed test blob整合，移除隔離步驟。兩組實際生成傳奇Build同場三效果、獨立卸除、swap、資產保留、checkpoint/profile/grid/scan驗證通過。b.2d全部子項候選已驗收整合；正式CI後b.2e，無實際發放，P05-01b DOING。
 
 - rev 86 / LOG-0087：Official Actions 46776550174/job143103427541 exact 447b926e, 468 core + 10 guard = 478/478, strict typecheck, no failures/cancellations/skips/todos; mixed test blob bb50b5fb173e772ee7a0ba283870fe1a410358a1 matches. Staged eight test-only acceptance cases covering 20 floors × 3 fixed encounter contexts, rank bounds, affixes, sockets, same-seed/order/partition, v2 compatibility, rejection, inventory and profile round-trip. Counts are measured by CI diagnostics, not claimed yet. Expected 476 core + 10 guard = 486. No actual reward payout, runtime, schema or balance changes. Prior four legendary effects and mixed combat evidence retained. Local Git DNS failed; isolated read-only CI required before integration.
+
+- rev 87 / LOG-0088：Actions 46780061431/job 143115575597 exact d8e22522, baseline 468 core + 10 guard = 478/478; isolated candidate git diff --check, strict typecheck, 476 core + 10 guard = 486/486, zero fail/cancelled/skipped/todo. Exact tested blob 77d74cb24e088a5cc35649481a97bb4ffc41d003 integrated. Coverage: 60 generated encounter contexts, 4,788 synthetic owned-kill facts, 1,224 detached equipment results, all 20 floors, three ranks, nine bases, ordinary rarity and counts 0–6, socket constraints, order/partition, v2 compatibility, inventory and profile round-trip. Prior verified four legendary effects and mixed builds retained. No runtime or schema changes, actual loot payout or historical entitlement. Owner authorized stage-two checkpoint merge; first verify official integrated CI on exact head, then merge PR #3 without force, preserve history and verify main. P05-01b.1/b.2 pure-core accepted after official CI; b.3–b.5 remain, no release claim.

@@ -178,3 +178,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.5b: integrated exact tested generated mixed legendary build tests after first full478/478 candidate regression. Real combined effects, independent removal, swap, ownership events and active restore verified; no actual payout (LOG-0086).
 
 - P05-01b.2e: staged eight equipment acceptance tests across 60 planner contexts; verified official 478 baseline. Pending 486 candidate CI; no runtime or payout change (LOG-0087).
+
+- P05-01b.2e: integrated exact tested full equipment acceptance matrix after 486/486 candidate regression; 60 contexts, 4,788 synthetic kill facts, 1,224 detached items. Owner authorized checkpoint merge pending official integrated CI (LOG-0088). No actual payout.
