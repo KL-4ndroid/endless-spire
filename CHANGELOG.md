@@ -202,3 +202,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.4c: isolated537/537, exact V4 transaction and tests integrated; official CI pending, no payout (LOG-0098).
 
 - P05-01b.4d.1: b.4c official537/537; staged first-clear retention contract, no payout (LOG-0099).
+
+- P05-01b.4d.1: isolated545/545, exact first-clear retention and tests integrated; official CI pending, no payout (LOG-0100).
