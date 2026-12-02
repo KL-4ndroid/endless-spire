@@ -429,3 +429,136 @@ test('b.5b actual reward-enabled 20F Boss and first-clear bundles survive reload
   assert.equal(writes,0);assert.equal(reopened.read(),bytes);assert.deepEqual(open(reopened,c),end);
   console.log('b.5b terminal reward coverage',JSON.stringify({ordinary:ordinary.length,bossEquipment:boss.equipment.length,bossAdditional:boss.additional.length,milestones:milestones.length,guardWrites:writes}));
 });
+
+// b.5c: actual journal actions only; never modify the run/checkpoint or
+// initialize an already-enabled reward envelope to make a transition legal.
+function reloadedCommit(store,c,action){
+  const prior=open(store,c),r=apply(store,c,action);
+  assert.equal(r.status,'committed');
+  const bytes=store.read(),reopened=reOpen(bytes,c);
+  assert.deepEqual(open(reopened,c),r.journal);
+  const adapter={read:()=>reopened.read(),compareAndSwap:()=>{throw Error('duplicate acknowledgement attempted write');}};
+  const ack=commitLifecycleProfileAction(adapter,prior.save.revision,action,c);
+  assert.equal(ack.status,'already-committed');assert.deepEqual(ack.journal,r.journal);assert.deepEqual(ack.receipts,r.receipts);
+  assert.equal(reopened.read(),bytes);
+  return {store:reopened,r};
+}
+test('b.5c natural 90 tick extraction with positive pending rewards and reloads retires exact scope',()=>{
+  const original=fixture(),c={...original.c,base:{...original.c.base,moveSpeed:1000}},s=restoreProfile(exportProfile(original.s,original.c),c);
+  let store=enabled(s,c);apply(store,c,{kind:'start'});
+  for(let i=0;i<500;i++){
+    const j=open(store,c);
+    if(j.rewards.pending.entries.some(e=>e.fact.kind==='kill'))break;
+    assert.equal(snap(j.save,c).phase,'fighting');apply(store,c,command(j.save,c));
+  }
+  assert.ok(open(store,c).rewards.pending.entries.some(e=>e.fact.kind==='kill'));
+  // Move away from the active wave before beginning an uninterrupted channel.
+  for(let i=0;i<80;i++)apply(store,c,{kind:'step',movement:{x:1,y:0}});
+  const prior=open(store,c),start=snap(prior.save,c);
+  assert.equal(start.phase,'fighting');assert.equal(start.extractionStartedTick,null);
+  assert.ok(prior.rewards.pending.entries.some(e=>e.fact.kind==='kill'));
+  const begun=reloadedCommit(store,c,{kind:'begin-extraction'});store=begun.store;
+  assert.equal(snap(begun.r.journal.save,c).extractionStartedTick,start.arena.tick);
+  const ids=new Set(prior.save.ledger.activeKillIds);
+  let final;
+  for(let tick=1;tick<=EXTRACTION_TICKS;tick++){
+    const before=open(store,c),action={kind:'step'},direct=plain(before.save,action,c);
+    const x=reloadedCommit(store,c,action);store=x.store;final=x.r.journal;
+    assert.deepEqual(final.save,direct.save);assert.deepEqual(x.r.receipts,direct.receipts);
+    for(const receipt of x.r.receipts.filter(r=>r.kind==='kill')){assert.ok(!ids.has(receipt.id));ids.add(receipt.id);}
+    assert.deepEqual(assets(final.save),assets(s));assert.deepEqual(final.retention,prior.retention);
+    if(tick<EXTRACTION_TICKS){
+      const t=snap(final.save,c);assert.equal(t.phase,'fighting');assert.equal(t.arena.tick,start.arena.tick+tick);
+      assert.equal(t.extractionStartedTick,start.arena.tick);assert.equal(t.arena.life,start.arena.life);assert.equal(t.arena.shield,start.arena.shield);
+      assert.equal(final.retreat,undefined);assert.deepEqual(final.rewards.pending.entries.map(e=>e.fact.receiptId).sort(),[...ids].sort());
+    }else{
+      assert.equal(x.r.receipts.filter(r=>r.kind==='retreat').length,1);assert.equal(snap(final.save,c).phase,'preparation');
+      assert.equal(snap(final.save,c).floor,1);assert.equal(snap(final.save,c).runNumber,start.runNumber+1);
+    }
+  }
+  assert.ok(final.retreat);assert.deepEqual(final.retreat.scope,prior.rewards.pending.scope);
+  assert.deepEqual(final.retreat.expiredKillIds,[...ids].sort());assert.deepEqual(final.retreat.excludedKillIds,[]);
+  assert.equal(final.save.ledger.retiredKills,prior.save.ledger.retiredKills+ids.size);assert.deepEqual(final.save.ledger.activeKillIds,[]);
+  assert.deepEqual(final.save.survival,prior.save.survival);assert.deepEqual(final.rewards.pending.entries,[]);
+  assert.equal(final.save.profile.deathCount,prior.save.profile.deathCount);
+  assert.notDeepEqual(final.rewards.pending.scope,prior.rewards.pending.scope);
+  console.log('b.5c natural extraction coverage',JSON.stringify({ticks:EXTRACTION_TICKS,expired:ids.size,reloads:EXTRACTION_TICKS+1,run:snap(final.save,c).runNumber}));
+});
+test('b.5c actual clear during active channel cancels extraction and preserves every reward',()=>{
+  const {s,c}=fixture();let store=enabled(s,c);apply(store,c,{kind:'start'});
+  for(let i=0;i<1500;i++){
+    const before=open(store,c),action=command(before.save,c),direct=plain(before.save,action,c);
+    if(snap(direct.save,c).phase==='floor-cleared'){
+      const channel=reloadedCommit(store,c,{kind:'begin-extraction'});store=channel.store;
+      const prior=channel.r.journal;assert.equal(snap(prior.save,c).extractionStartedTick,snap(prior.save,c).arena.tick);
+      const expected=plain(prior.save,action,c),r=reloadedCommit(store,c,action);store=r.store;
+      const out=r.r.journal,t=snap(out.save,c);
+      assert.deepEqual(out.save,expected.save);assert.deepEqual(r.r.receipts,expected.receipts);
+      assert.equal(t.phase,'floor-cleared');assert.equal(t.extractionStartedTick,null);assert.equal(t.runNumber,1);
+      assert.equal(out.retreat,undefined);assert.equal(out.death,null);assert.equal(r.r.receipts.filter(x=>x.kind==='retreat').length,0);
+      assert.equal(out.save.survival.frontier,1);assert.equal(out.save.profile.highestCleared,1);
+      const entries=out.rewards.pending.entries,ordinary=entries.filter(e=>e.fact.kind==='kill'),first=entries.filter(e=>e.fact.kind==='first-clear');
+      assert.equal(ordinary.length,generateTowerFloor(t.runSeed,1).total);assert.equal(first.length,1);
+      assert.deepEqual(ordinary.map(e=>e.fact.receiptId).sort(),out.save.ledger.activeKillIds.slice().sort());
+      for(const entry of prior.rewards.pending.entries)assert.deepEqual(entries.find(e=>e.fact.receiptId===entry.fact.receiptId),entry);
+      assert.deepEqual(out.rewards.pending.scope,prior.rewards.pending.scope);assert.deepEqual(out.retention,prior.retention);
+      assert.equal(out.save.ledger.retiredKills,prior.save.ledger.retiredKills);assert.deepEqual(assets(out.save),assets(s));
+      const bytes=store.read();assert.throws(()=>apply(store,c,{kind:'advance'}),/ordinary pending rewards require pickup/);assert.equal(store.read(),bytes);
+      console.log('b.5c clear cancellation coverage',JSON.stringify({ordinary:ordinary.length,firstClear:first.length,channelStarted:snap(prior.save,c).extractionStartedTick,input:!!action.command,retired:out.save.ledger.retiredKills}));
+      return;
+    }
+    apply(store,c,action);
+  }
+  throw Error('no actual clear during channel');
+});
+test('b.5c one continuously enabled journal retains earned milestone across clear retreat death restart and repeated clear',()=>{
+  const {s,c}=fixture(false,1);let store=enabled(s,c);
+  const kills=new Set(),firsts=new Set();
+  function step(action,reload=false){
+    const before=open(store,c),direct=plain(before.save,action,c);
+    const x=reload?reloadedCommit(store,c,action):{store,r:apply(store,c,action)};store=x.store;
+    const r=x.r,j=r.journal;assert.deepEqual(j.save,direct.save);assert.deepEqual(r.receipts,direct.receipts);
+    for(const receipt of r.receipts){
+      if(receipt.kind==='kill'){assert.ok(!kills.has(receipt.id));kills.add(receipt.id);}
+      if(receipt.kind==='first-clear'){assert.ok(!firsts.has(receipt.id));firsts.add(receipt.id);}
+    }
+    assert.equal(j.save.ledger.retiredKills+j.save.ledger.activeKillIds.length,kills.size);
+    assert.deepEqual(j.save.ledger.firstClearIds.slice().sort(),[...firsts].sort());
+    assert.deepEqual(assets(j.save),assets(s));assert.equal(j.retention.legacyThroughFloor,0);
+    return j;
+  }
+  function clearLive(){
+    step({kind:'start'},true);
+    for(let i=0;i<1500;i++){
+      const j=open(store,c);
+      if(snap(j.save,c).phase==='floor-cleared')return j;
+      assert.equal(snap(j.save,c).phase,'fighting');step(command(j.save,c));
+    }throw Error('actual clear timeout');
+  }
+  const first=clearLive();assert.equal(firsts.size,1);
+  const earned=first.rewards.pending.entries.find(e=>e.fact.kind==='first-clear');assert.ok(earned);
+  const retired=step({kind:'retreat'},true);
+  assert.deepEqual(retired.retention.entries,[earned]);assert.deepEqual(retired.retreat.expiredKillIds,first.save.ledger.activeKillIds);
+  assert.deepEqual(retired.save.survival,first.save.survival);assert.equal(retired.save.profile.highestCleared,1);
+  const archive=retired.retention;
+  step({kind:'start'},true);
+  let dead;
+  for(let i=0;i<1500;i++){
+    const j=step({kind:'step'});
+    assert.deepEqual(j.retention,archive);
+    if(j.death){dead=j;break;}
+  }
+  assert.ok(dead);assert.equal(snap(dead.save,c).phase,'defeated');assert.equal(dead.save.profile.deathCount,1);
+  assert.deepEqual(dead.save.survival,{cycle:2,frontier:0});assert.equal(dead.save.profile.highestCleared,1);
+  const restarted=step({kind:'restart',seed:42},true);assert.deepEqual(restarted.retention,archive);
+  assert.equal(snap(restarted.save,c).floor,1);assert.equal(snap(restarted.save,c).runNumber,3);
+  const repeated=clearLive();assert.equal(firsts.size,1);assert.deepEqual(repeated.retention,archive);
+  assert.deepEqual(repeated.save.survival,{cycle:2,frontier:1});
+  assert.equal(repeated.rewards.pending.entries.filter(e=>e.fact.kind==='first-clear').length,0);
+  const again=step({kind:'retreat'},true);
+  assert.deepEqual(again.retention,archive);assert.equal(again.save.profile.deathCount,1);
+  assert.deepEqual(again.save.survival,repeated.save.survival);assert.deepEqual(again.save.ledger.activeKillIds,[]);
+  assert.equal(again.save.ledger.retiredKills,kills.size);assert.deepEqual(again.rewards.pending.entries,[]);
+  assert.deepEqual(open(reOpen(store.read(),c),c),again);
+  console.log('b.5c continuous lifecycle coverage',JSON.stringify({kills:kills.size,firstClears:firsts.size,retained:archive.entries.length,deaths:again.save.profile.deathCount,run:snap(again.save,c).runNumber}));
+});

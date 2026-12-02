@@ -224,3 +224,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - LOG-0109: b.5b isolated 569/569 passed; exact terminal lifecycle tests integrated. Historical 20F restart and enabled 20F pending guard verified separately. Official integrated CI pending.
 
 - LOG-0110: b.5b official 569/569 verified; stage b.5c isolated natural extraction, clear cancellation and continuous lifecycle test candidate (expected 572/572, unrun). No runtime or ownership changes.
+
+- LOG-0111: b.5c isolated 572/572 passed; exact natural extraction, clear cancellation and continuous lifecycle tests integrated. Official integrated CI pending.
