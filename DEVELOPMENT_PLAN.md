@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：116（LOG-0117）  
-目前里程碑：PLAY-01a 瀏覽器建置及 smoke 1/1 通過；核心回歸待核對；PLAY-01b 鎖定檔重現候選。
+計畫修訂：117（LOG-0118）  
+目前里程碑：PLAY-01a browser smoke 1/1、核心565及Guard10通過；介接型別失敗，PLAY-01b.1 修正待驗收。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對兩批 exact CI，擷取並驗證鎖定檔 blob；正式提交 lock 後以 npm ci 完整驗收。
+下一個任務：核對修正後 exact CI，取得精確鎖定檔 blob 並移除暫時傳遞步驟；正式 npm ci 驗收。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -305,3 +305,6 @@ PLAY-00 exact Actions 46890455357/job143492812099 succeeded: strict core/adapter
 
 ## PLAY-01b — verified lock candidate / reproducibility gate
 PLAY-01a exact commit fee3d37c49741e16ba0b729e51e9cb430083fea3, Actions 46894746116 browser-candidate job 143507994054 success: dependency install, web typecheck, Vite build 7.25s (large chunk warning), Chromium smoke 1/1 (3.8s); core-contract job 143507994938 still running at inspection, no full 585 claim. Downloaded private lock artifact 15610837963, single package-lock.json 39653 bytes, SHA-256 3dd641c0f64a670b45359f8ff92e6a1c7ae21f66b1d7967e8e219e8650ce9d9e, Git blob cc7d40c74beeecb9babc0e4630ee11c75c1a5fae, 77 package records; exact CI hash verified locally. Local DNS still unavailable; connector cannot directly transfer mounted zip bytes to Git blob. Temporary read-only same-repo artifact retrieval (fixed source run/name, hash verification, no secrets in lock, Base64 chunks to private job log) in dedicated PLAY workflow, npm ci both jobs, repeat strict typecheck/585 core+guard+adapter+clock cases and Chromium smoke. Do not claim acceptance until both exact job results checked; next retrieve lock chunks through job log, verify Git blob hash, add exact lock in atomic guarded commit, remove temporary artifact relay and run clean npm ci again. No change to web runtime, core, existing tests or other branch. No deployment, gameplay input, mobile or performance acceptance; all original gates retained. Branch-local IDs only.
+
+## PLAY-01b.1 — isolate contract ambient types
+Original PLAY-01a exact Actions 46894746116 core-contract job 143507994938 finished failure after 565/565 core +10/10 guard and core strict typecheck passed. Frontend contract tsc failed TS2304 AbortSignal, ReferrerPolicy, RequestDestination from automatically included @types/react-dom; adapter/clock tests skipped. Browser job independently passed 1/1. Root cause: browser packages introduced ambient types into ES2022-only contract tsconfig. Set compilerOptions.types=[] only in apps/web/tsconfig.contract.json to exclude automatic ambient @types, retaining strict options and no DOM; browser tsconfig unchanged. No production/runtime/core/test changes, no skipLibCheck workaround. PLAY-01b Actions 46896398253 both jobs already verified exact lock hash and npm ci; browser log relay executed but downloadable log not yet available (404 while job running). Keep temporary lock relay until verified blob cc7d40c74beeecb9babc0e4630ee11c75c1a5fae can be committed; rerun full acceptance on this fix. No formal 585 claim yet. Next inspect exact corrected CI, commit lock, remove relay, clean npm ci; PLAY-02 blocked until PLAY-01 gate. No merge, no deployment, branch-local numbering only.
