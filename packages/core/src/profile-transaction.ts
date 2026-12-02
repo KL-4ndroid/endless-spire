@@ -200,11 +200,12 @@ export function commitRewardProfileAction(store:ProfileAtomicStore,expectedRevis
 // Staged Journal V5: retain first-clear entitlement and support terminal death.
 // Keep V1–V4 entrypoints unchanged. Later lifecycle batches extend V5 explicitly.
 import { initializeFirstClearRetention, validateFirstClearRetention, planFirstClearRetirement, type FirstClearRetention } from './first-clear-retention.ts';
-import { appendPendingRewards, type PendingContext } from './pending-rewards.ts';
+import { appendPendingRewards, type PendingContext, type PendingScope } from './pending-rewards.ts';
 export const LIFECYCLE_JOURNAL_SCHEMA_VERSION=5;
 export const MAX_LIFECYCLE_JOURNAL_CHARS=MAX_REWARD_JOURNAL_CHARS+2*MAX_PENDING_CHARS+65_536;
 export type DeathDisposition=Readonly<{revision:number;excludedKillIds:readonly string[];expiredKillIds:readonly string[]}>;
-export type LifecycleJournal=Readonly<{schemaVersion:typeof LIFECYCLE_JOURNAL_SCHEMA_VERSION;save:ProfileSave;last:LastCommit|null;rewards:EncounterRewards|null;retention:FirstClearRetention;death:DeathDisposition|null}>;
+export type RetreatDisposition=Readonly<{revision:number;scope:PendingScope;retiredBefore:number;excludedKillIds:readonly string[];expiredKillIds:readonly string[]}>;
+export type LifecycleJournal=Readonly<{schemaVersion:typeof LIFECYCLE_JOURNAL_SCHEMA_VERSION;save:ProfileSave;last:LastCommit|null;rewards:EncounterRewards|null;retention:FirstClearRetention;death:DeathDisposition|null;retreat?:RetreatDisposition}>;
 export type LifecycleCommitResult=Readonly<{status:'committed'|'already-committed';journal:LifecycleJournal;receipts:readonly Receipt[]}>;
 const lifecycleSorted=(ids:readonly string[])=>[...ids].sort();
 const lifecycleEqual=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
@@ -213,11 +214,11 @@ function encodeLifecycle(j:LifecycleJournal):string{
 }
 function decodeLifecycle(text:string,c:ProfileContent):LifecycleJournal{
   const raw=parseCheckpoint(text,MAX_LIFECYCLE_JOURNAL_CHARS);
-  fields(raw,'death,last,retention,rewards,save,schemaVersion');
+  fields(raw,Object.hasOwn(raw,'retreat')?'death,last,retention,retreat,rewards,save,schemaVersion':'death,last,retention,rewards,save,schemaVersion');
   check(raw.schemaVersion===LIFECYCLE_JOURNAL_SCHEMA_VERSION&&object(raw.save)&&raw.save.schemaVersion===3,'lifecycle journal version');
   const j=decode(canonical({schemaVersion:3,save:raw.save,last:raw.last}),c),tower=profileTowerSnapshot(j.save,c);
   if(tower.phase==='defeated'){
-    check(raw.rewards===null&&j.last!==null&&JSON.parse(j.last.action).kind==='step','terminal reward/ack');
+    check(raw.rewards===null&&raw.retreat===undefined&&j.last!==null&&JSON.parse(j.last.action).kind==='step','terminal reward/ack');
     const d=raw.death;fields(d,'excludedKillIds,expiredKillIds,revision');
     check(d.revision===j.save.revision,'death disposition revision');
     const excluded=d.excludedKillIds,expired=d.expiredKillIds;
@@ -234,12 +235,32 @@ function decodeLifecycle(text:string,c:ProfileContent):LifecycleJournal{
   if(j.save.revision>rewards.activatedAtRevision){
     check(j.last!==null,'missing lifecycle acknowledgement');
     const action=JSON.parse(j.last.action) as ProfileAction;
-    check(action.kind==='start'||action.kind==='step','lifecycle action not integrated');
+    check(action.kind==='start'||action.kind==='step'||action.kind==='begin-extraction'||action.kind==='cancel-extraction','lifecycle action not integrated');
     const pending=new Set(rewards.pending.entries.map(e=>e.fact.receiptId));
     check(j.last.receipts.every(r=>(r.kind==='kill'||r.kind==='first-clear')&&pending.has(r.id)),'lifecycle acknowledgement scope');
   }
   const retention=validateFirstClearRetention(raw.retention,j.save,rewards.pending.entries.filter(e=>e.fact.kind==='first-clear'),c);
-  return {schemaVersion:LIFECYCLE_JOURNAL_SCHEMA_VERSION,save:j.save,last:j.last,rewards,retention,death:null};
+  let retreat:RetreatDisposition|undefined;
+  if(raw.retreat!==undefined){
+    const d=raw.retreat;fields(d,'excludedKillIds,expiredKillIds,retiredBefore,revision,scope');
+    check(j.last!==null&&d.revision===j.save.revision&&rewards.activatedAtRevision===j.save.revision&&tower.phase==='preparation'&&tower.floor===1&&tower.runNumber>1,'retreat disposition phase');
+    const a=JSON.parse(j.last.action) as ProfileAction;
+    check(a.kind==='retreat'||a.kind==='step','retreat disposition action');
+    const scope=d.scope;fields(scope,'encounterSerial,floor,profileId,runNumber,runSeed');
+    const oldSeed=(tower.runSeed^Math.imul(tower.runNumber,0x9e3779b9))>>>0;
+    check(scope.profileId===j.save.profileId&&scope.runNumber===tower.runNumber-1&&scope.runSeed===oldSeed&&safeInt(scope.floor,1,Math.min(TOWER_FLOORS,j.save.profile.highestCleared+1))&&safeInt(scope.encounterSerial,0,MAX_REPLAY_SERIAL),'retreat old scope');
+    check(scope.encounterSerial===0||scope.floor<=j.save.profile.highestCleared,'retreat replay floor');
+    const prefix=j.save.profileId+'/'+scope.runNumber+'/'+scope.floor+(scope.encounterSerial?'/replay-'+scope.encounterSerial:'')+'/kill/enemy:';
+    const possible=new Set(generateTowerFloor(encounterSeed(oldSeed,scope.encounterSerial),scope.floor).plan.waves.flatMap(w=>w.enemies.map(e=>prefix+e.id)));
+    const excluded=d.excludedKillIds,expired=d.expiredKillIds;
+    check(Array.isArray(excluded)&&Array.isArray(expired),'retreat disposition arrays');
+    const ids=[...excluded,...expired];
+    check(ids.length<=150&&ids.every(id=>typeof id==='string'&&possible.has(id))&&new Set(ids).size===ids.length&&lifecycleEqual(excluded,lifecycleSorted(excluded))&&lifecycleEqual(expired,lifecycleSorted(expired)),'retreat disposition coverage');
+    check(safeInt(d.retiredBefore,0,j.save.ledger.retiredKills)&&d.retiredBefore+ids.length===j.save.ledger.retiredKills&&j.save.ledger.activeKillIds.length===0,'retreat retired count');
+    check(j.last.receipts.every(r=>r.kind==='retreat'||(r.kind==='kill'&&expired.includes(r.id))),'retreat disposition acknowledgement');
+    retreat={revision:j.save.revision,scope:scope as PendingScope,retiredBefore:d.retiredBefore,excludedKillIds:[...excluded],expiredKillIds:[...expired]};
+  }
+  return {schemaVersion:LIFECYCLE_JOURNAL_SCHEMA_VERSION,save:j.save,last:j.last,rewards,retention,death:null,...(retreat?{retreat}:{})};
 }
 export function readLifecycleJournal(text:string,c:ProfileContent):LifecycleJournal{return decodeLifecycle(text,c);}
 /** One-time CAS upgrade from legacy or staged V4; never reinitialize a V5.
@@ -280,21 +301,42 @@ export function commitLifecycleProfileAction(store:ProfileAtomicStore,expectedRe
   check(j.save.revision===expectedRevision,'stale revision');
   const a=JSON.parse(fingerprint) as ProfileAction,before=profileTowerSnapshot(j.save,c);
   let next:LifecycleJournal;
+  // A disposition is the last transition acknowledgement, not a lifetime log.
+  const {retreat:_priorRetreat,...base}=j;
   if(j.rewards===null){
     check(before.phase==='defeated'&&a.kind==='restart','defeated requires restart');
     const candidate=prepareProfileTransaction(j.save,expectedRevision,a,c),after=profileTowerSnapshot(candidate.save,c);
     check(after.phase==='preparation'&&after.floor===1&&after.runNumber===before.runNumber+1&&candidate.receipts.length===0&&candidate.settlementFacts.length===0,'restart transition');
     check(candidate.save.ledger.activeKillIds.length===0&&candidate.save.ledger.retiredKills===j.save.ledger.retiredKills+j.save.ledger.activeKillIds.length,'restart ledger retirement');
     const rewards=initializeEncounterRewards(candidate.save,c);
-    next={...j,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards,death:null};
+    next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards,death:null};
   }else{
-    check(a.kind==='start'||a.kind==='step','lifecycle/configuration not integrated');
+    check(a.kind==='start'||a.kind==='step'||a.kind==='retreat'||a.kind==='begin-extraction'||a.kind==='cancel-extraction','lifecycle/configuration not integrated');
     // Correctness-first probe; normal same-encounter path is independently
     // recomputed by the accepted b.4b candidate. Optimize only after parity tests.
     const candidate=prepareProfileTransaction(j.save,expectedRevision,a,c),after=profileTowerSnapshot(candidate.save,c);
-    if(after.phase!=='defeated'){
+    if(a.kind==='begin-extraction'||a.kind==='cancel-extraction'){
+      check(candidate.receipts.length===0&&candidate.settlementFacts.length===0&&lifecycleEqual(candidate.save.ledger,j.save.ledger)&&lifecycleEqual(candidate.save.profile,j.save.profile)&&lifecycleEqual(candidate.save.survival,j.save.survival),'extraction control mutation');
+      const rewards=validateEncounterRewards({...j.rewards,revision:candidate.save.revision},candidate.save,c);
+      next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:[]},rewards,death:null};
+    }else if(candidate.receipts.some(r=>r.kind==='retreat')){
+      check((a.kind==='retreat'||a.kind==='step')&&after.phase==='preparation'&&after.floor===1&&after.runNumber===before.runNumber+1&&after.runSeed===((before.runSeed^Math.imul(after.runNumber,0x9e3779b9))>>>0),'retreat scope');
+      check(lifecycleEqual(candidate.save.survival,j.save.survival)&&candidate.save.profile.deathCount===j.save.profile.deathCount&&candidate.save.profile.highestCleared===j.save.profile.highestCleared,'retreat progression');
+      const kills=candidate.receipts.filter(r=>r.kind==='kill'),fresh=lifecycleSorted(kills.map(r=>r.id)),oldIds=new Set(j.save.ledger.activeKillIds);
+      check(candidate.receipts.length===kills.length+1&&candidate.receipts.filter(r=>r.kind==='retreat').length===1&&lifecycleEqual(kills.map(r=>r.id),candidate.settlementFacts.map(f=>f.receiptId))&&candidate.settlementFacts.every(f=>f.kind==='kill')&&fresh.every(id=>!oldIds.has(id)),'retreat fresh receipt coverage');
+      const all=lifecycleSorted([...oldIds,...fresh]);
+      check(candidate.save.ledger.activeKillIds.length===0&&candidate.save.ledger.retiredKills===j.save.ledger.retiredKills+all.length,'retreat ledger retirement');
+      const oldClear=j.save.profileId+'/first-clear/'+before.floor;
+      const ctx:PendingContext={scope:j.rewards.pending.scope,allowedReceiptIds:lifecycleSorted([...all,...(!before.replay&&j.save.ledger.firstClearIds.includes(oldClear)?[oldClear]:[])]),maxPreLevel:candidate.save.profile.level,cycle:j.save.survival.cycle,maxPreFrontier:j.save.survival.frontier,ownedItemIds:candidate.save.profile.equipment.items.map(i=>i.id),ownedGemIds:candidate.save.profile.gems.map(g=>g.id)};
+      const pending=appendPendingRewards(j.rewards.pending,ctx,c.catalog,j.save.profile.level,j.save.survival,candidate.settlementFacts);
+      const excludedKillIds=j.rewards.excludedReceiptIds.filter(id=>oldIds.has(id)),expiredKillIds=pending.entries.filter(e=>e.fact.kind==='kill').map(e=>e.fact.receiptId);
+      check(lifecycleEqual(lifecycleSorted([...excludedKillIds,...expiredKillIds]),all),'retreat disposition coverage');
+      const retention=planFirstClearRetirement(j.retention,j.save,j.rewards,c);
+      const rewards=initializeEncounterRewards(candidate.save,c);
+      next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards,retention,death:null,retreat:{revision:candidate.save.revision,scope:j.rewards.pending.scope,retiredBefore:j.save.ledger.retiredKills,excludedKillIds:lifecycleSorted(excludedKillIds),expiredKillIds:lifecycleSorted(expiredKillIds)}};
+    }else if(after.phase!=='defeated'){
       const t=prepareEncounterRewardTransaction(j.save,j.rewards,expectedRevision,a,c);
-      next={...j,save:t.save,last:{revision:t.save.revision,action:fingerprint,receipts:t.receipts},rewards:t.rewards,death:null};
+      next={...base,save:t.save,last:{revision:t.save.revision,action:fingerprint,receipts:t.receipts},rewards:t.rewards,death:null};
     }else{
       check(a.kind==='step'&&before.phase==='fighting'&&after.runNumber===before.runNumber&&after.runSeed===before.runSeed&&after.floor===before.floor&&after.replay===before.replay&&after.replaySerial===before.replaySerial,'death scope');
       check(candidate.save.survival.cycle===j.save.survival.cycle+1&&candidate.save.survival.frontier===0&&candidate.save.profile.deathCount===j.save.profile.deathCount+1&&candidate.save.profile.highestCleared===j.save.profile.highestCleared,'death progression');
@@ -311,7 +353,7 @@ export function commitLifecycleProfileAction(store:ProfileAtomicStore,expectedRe
       const excludedKillIds=j.rewards.excludedReceiptIds.filter(id=>oldIds.has(id)),expiredKillIds=pending.entries.map(e=>e.fact.receiptId);
       check(lifecycleEqual(lifecycleSorted([...excludedKillIds,...expiredKillIds]),lifecycleSorted(candidate.save.ledger.activeKillIds)),'death disposition coverage');
       const retention=planFirstClearRetirement(j.retention,j.save,j.rewards,c);
-      next={...j,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards:null,retention,death:{revision:candidate.save.revision,excludedKillIds:lifecycleSorted(excludedKillIds),expiredKillIds:lifecycleSorted(expiredKillIds)}};
+      next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards:null,retention,death:{revision:candidate.save.revision,excludedKillIds:lifecycleSorted(excludedKillIds),expiredKillIds:lifecycleSorted(expiredKillIds)}};
     }
   }
   const bytes=encodeLifecycle(next),journal=decodeLifecycle(bytes,c);

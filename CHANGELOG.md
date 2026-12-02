@@ -212,3 +212,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.4d.2: isolated554/554 including same-tick lethal kill; exact V5 runtime/tests integrated, official CI pending, no payout (LOG-0103).
 
 - P05-01b.4d.3: d.2 official554/554; staged retreat and extraction CAS, no payout (LOG-0104).
+
+- P05-01b.4d.3: isolated561/561 including final extraction kill; exact runtime/tests integrated, official CI pending (LOG-0105).

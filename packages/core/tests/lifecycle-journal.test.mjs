@@ -148,7 +148,7 @@ test('validated archived milestone survives actual later death and restart',()=>
 });
 test('activation CAS conflict and unsupported lifecycle cannot overwrite saved data',()=>{
   const {s,c}=fixture(),store=enabled(s,c),bytes=store.read();
-  assert.throws(()=>apply(store,c,{kind:'retreat'}),/not integrated/);assert.equal(store.read(),bytes);
+  assert.throws(()=>apply(store,c,{kind:'advance'}),/not integrated/);assert.equal(store.read(),bytes);
   const old=reOpen(createProfileJournal(s,c),c),adapter={read:()=>old.read(),compareAndSwap:()=>false};
   assert.throws(()=>activateLifecycleJournal(adapter,0,c),/compare-and-swap/);assert.equal(old.read(),createProfileJournal(s,c));
 });
@@ -195,4 +195,94 @@ test('same-tick owned kill and lethal damage preserve earned XP and expire fresh
   assert.equal(ack.journal.rewards,null);assert.equal(ack.journal.save.profile.deathCount,low.profile.deathCount+1);assert.deepEqual(ack.journal.retention,prior.retention);
   assert.deepEqual(assets(ack.journal.save),assets(low));assert.equal(reopened.read(),persisted);
   console.log('same-tick death kill coverage',JSON.stringify({finalTickKills:fresh.length,expired:ack.journal.death.expiredKillIds.length,revision:ack.journal.save.revision}));
+});
+
+import {EXTRACTION_TICKS} from '../src/tower.ts';
+test('safe preparation retreat is one CAS, fresh scope and idempotent acknowledgement',()=>{
+  const {s,c}=fixture(),store=enabled(s,c),action={kind:'retreat'},bytes=store.read();
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,false),0,action,c),/fault/);assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,true),0,action,c),/fault/);
+  const persisted=store.read(),reopened=reOpen(persisted,c),ack=commitLifecycleProfileAction(reopened,0,action,c),j=ack.journal;
+  assert.equal(ack.status,'already-committed');assert.deepEqual(j.save,plain(s,action,c).save);assert.equal(snap(j.save,c).runNumber,2);
+  assert.deepEqual(j.retreat.expiredKillIds,[]);assert.deepEqual(j.retreat.excludedKillIds,[]);assert.deepEqual(j.save.survival,s.survival);
+  assert.equal(reopened.read(),persisted);assert.equal(apply(reopened,c,{kind:'start'}).journal.retreat,undefined);
+});
+let clearRetreatCache;
+function clearRetreatFixture(){
+  if(clearRetreatCache)return clearRetreatCache;
+  const {s,c}=fixture(),store=enabled(s,c);apply(store,c,{kind:'start'});
+  for(let i=0;i<1500;i++){const j=open(store,c);if(snap(j.save,c).phase==='floor-cleared'){clearRetreatCache={s,c,bytes:store.read(),j};return clearRetreatCache;}apply(store,c,command(j.save,c));}
+  throw Error('clear timeout');
+}
+test('actual V5 clear then retreat archives first-clear and expires ordinary drops atomically',()=>{
+  const {s,c,bytes,j}=clearRetreatFixture(),store=reOpen(bytes,c),r=apply(store,c,{kind:'retreat'}),out=r.journal;
+  assert.deepEqual(out.save,plain(j.save,{kind:'retreat'},c).save);assert.deepEqual(out.retention.entries,j.rewards.pending.entries.filter(e=>e.fact.kind==='first-clear'));
+  assert.equal(out.retreat.expiredKillIds.length,20);assert.deepEqual(out.retreat.expiredKillIds,j.save.ledger.activeKillIds);assert.deepEqual(out.rewards.pending.entries,[]);
+  assert.deepEqual(out.save.survival,j.save.survival);assert.deepEqual(assets(out.save),assets(s));assert.equal(out.save.profile.deathCount,0);
+  assert.deepEqual(open(reOpen(store.read(),c),c),out);
+  console.log('safe retreat coverage',JSON.stringify({expired:out.retreat.expiredKillIds.length,retained:out.retention.entries.length,frontier:out.save.survival.frontier}));
+});
+test('begin/cancel extraction persists channel, preserves pending and rejects unsafe direct retreat',()=>{
+  const {s,c}=fixture(),store=enabled(s,c);apply(store,c,{kind:'start'});
+  for(let i=0;i<20;i++)apply(store,c,{kind:'step',movement:{x:1,y:0}});
+  const before=open(store,c),bytes=store.read();assert.throws(()=>apply(store,c,{kind:'retreat'}));assert.equal(store.read(),bytes);
+  const begun=apply(store,c,{kind:'begin-extraction'}).journal;
+  assert.equal(snap(begun.save,c).extractionStartedTick,snap(begun.save,c).arena.tick);assert.deepEqual(begun.rewards.pending,before.rewards.pending);
+  const reopened=reOpen(store.read(),c);assert.deepEqual(open(reopened,c),begun);const ack=commitLifecycleProfileAction(reopened,before.save.revision,{kind:'begin-extraction'},c);assert.equal(ack.status,'already-committed');
+  const cancelled=apply(reopened,c,{kind:'cancel-extraction'}).journal;assert.equal(snap(cancelled.save,c).extractionStartedTick,null);assert.deepEqual(cancelled.rewards.pending,before.rewards.pending);
+  apply(reopened,c,{kind:'begin-extraction'});const moved=apply(reopened,c,{kind:'step',movement:{x:1,y:0}}).journal;assert.equal(snap(moved.save,c).extractionStartedTick,null);assert.equal(moved.retreat,undefined);
+});
+let extractionCache;
+function extractionFixture(){
+  if(extractionCache)return extractionCache;
+  // Match the previously accepted real projectile/extraction fixture; only
+  // set the channel start in a validated checkpoint, not kill/XP receipts.
+  const original=fixture(),c={...original.c,base:{...original.c.base,moveSpeed:1000}},s=restoreProfile(exportProfile(original.s,original.c),c);
+  const cleared=clear(s,c).save;let p=plain(plain(cleared,{kind:'backtrack',floor:1},c).save,{kind:'start'},c).save;
+  for(let i=0;i<20;i++)p=plain(p,{kind:'step',movement:{x:1,y:0}},c).save;
+  for(let i=0;i<80;i++)p=plain(p,{kind:'step'},c).save;
+  for(let i=0;i<600&&snap(p,c).phase==='fighting';i++){
+    const before=snap(p,c).arena,e=before.enemies.filter(x=>x.life>0).sort((x,y)=>Math.hypot(x.x-before.player.x,x.y-before.player.y)-Math.hypot(y.x-before.player.x,y.y-before.player.y))[0];
+    const action=i%3===0&&e?{kind:'step',command:{skillId:'g0',aim:{x:e.x===before.player.x&&e.y===before.player.y?e.x+1:e.x,y:e.y}}}:{kind:'step'},t=plain(p,action,c),after=snap(t.save,c);
+    if(!action.command&&after.phase==='fighting'&&t.receipts.some(r=>r.kind==='kill')&&after.arena.life===before.life&&after.arena.shield===before.shield){
+      const raw=JSON.parse(p.run);raw.state.extractionStartedTick=before.tick-EXTRACTION_TICKS+1;
+      const low=restoreProfile(JSON.stringify({...p,run:JSON.stringify(raw)}),c),direct=plain(low,{kind:'step'},c);
+      assert.equal(snap(direct.save,c).phase,'preparation');extractionCache={c,low,direct,healthy:t};return extractionCache;
+    }
+    p=t.save;
+  }throw Error('no real final-tick extraction kill');
+}
+test('real replay extraction final tick awards XP and expires fresh kills; lost ack exactly once',()=>{
+  const {c,low,direct,healthy}=extractionFixture(),store=enabled(low,c),before=open(store,c),bytes=store.read(),action={kind:'step'};
+  const fresh=direct.receipts.filter(r=>r.kind==='kill').map(r=>r.id).sort();assert.ok(fresh.length>0);assert.ok(fresh.every(id=>id.includes('/replay-1/')));
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,false),low.revision,action,c),/fault/);assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,true),low.revision,action,c),/fault/);
+  const persisted=store.read(),reopened=reOpen(persisted,c),ack=commitLifecycleProfileAction(reopened,low.revision,action,c),j=ack.journal;
+  assert.equal(ack.status,'already-committed');assert.deepEqual(j.save,direct.save);assert.deepEqual(ack.receipts,direct.receipts);
+  assert.deepEqual(j.retreat.expiredKillIds,fresh);assert.deepEqual(j.retreat.excludedKillIds,before.save.ledger.activeKillIds);
+  assert.equal(j.save.profile.xp,healthy.save.profile.xp);assert.equal(j.save.profile.level,healthy.save.profile.level);assert.deepEqual(j.save.survival,low.survival);
+  assert.deepEqual(j.retention,before.retention);assert.equal(j.save.profile.deathCount,low.profile.deathCount);assert.deepEqual(assets(j.save),assets(low));assert.equal(reopened.read(),persisted);
+  console.log('extraction final kill coverage',JSON.stringify({fresh:fresh.length,expired:j.retreat.expiredKillIds.length,excluded:j.retreat.excludedKillIds.length,frontier:j.save.survival.frontier}));
+});
+test('retreat disposition rejects wrong scope, duplicate or omitted receipt and bad retired count',()=>{
+  const {c,bytes}=clearRetreatFixture(),store=reOpen(bytes,c);apply(store,c,{kind:'retreat'});const good=JSON.parse(store.read());
+  for(const alter of [x=>x.retreat.expiredKillIds.pop(),x=>x.retreat.excludedKillIds.push(x.retreat.expiredKillIds[0]),x=>x.retreat.scope.runSeed++,x=>x.retreat.scope.floor=20,x=>x.retreat.revision--,x=>x.retreat.retiredBefore++,x=>x.retreat.expiredKillIds[0]='fake']){
+    const bad=copy(good);alter(bad);assert.throws(()=>readLifecycleJournal(JSON.stringify(bad),c));
+  }assert.deepEqual(open(store,c),good);
+});
+test('lethal damage cancels extraction with death precedence, not retreat',()=>{
+  const {c,j,action}=lethal(),raw=JSON.parse(j.save.run);raw.state.extractionStartedTick=snap(j.save,c).arena.tick-EXTRACTION_TICKS+1;
+  const low=restoreProfile(JSON.stringify({...j.save,run:JSON.stringify(raw)}),c),store=enabled(low,c),out=apply(store,c,action).journal;
+  assert.equal(snap(out.save,c).phase,'defeated');assert.ok(out.death);assert.equal(out.retreat,undefined);assert.equal(out.save.profile.deathCount,1);assert.equal(out.save.survival.frontier,0);
+});
+test('nonlethal player damage cancels channel without retiring rewards',()=>{
+  const {s,c}=fixture();let p=plain(s,{kind:'start'},c).save;
+  for(let i=0;i<500;i++){
+    const b=snap(p,c).arena,t=plain(p,{kind:'step'},c),a=snap(t.save,c).arena;
+    if(a.life<b.life&&b.tick>=EXTRACTION_TICKS){
+      const raw=JSON.parse(p.run);raw.state.extractionStartedTick=b.tick-EXTRACTION_TICKS+1;
+      const low=restoreProfile(JSON.stringify({...p,run:JSON.stringify(raw)}),c),store=enabled(low,c),out=apply(store,c,{kind:'step'}).journal;
+      assert.equal(snap(out.save,c).phase,'fighting');assert.equal(snap(out.save,c).extractionStartedTick,null);assert.equal(out.retreat,undefined);assert.equal(out.death,null);assert.equal(out.save.ledger.retiredKills,low.ledger.retiredKills);return;
+    }p=t.save;
+  }throw Error('no actual nonlethal damage');
 });
