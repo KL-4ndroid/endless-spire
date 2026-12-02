@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-03  
-計畫修訂：132（LOG-0133）  
-目前里程碑：V0.5 c.4b.1 正式668/668完成；c.4b.2a 同場原子生命週期候選待驗收。  
+計畫修訂：133（LOG-0134）  
+目前里程碑：V0.5 c.4b.1 正式668/668完成；c.4b.2a 候選CI未出現，純文件重觸發待核對。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.4b.2a 隔離CI（預期680/680）；通過後原樣整合，再做c.4b.2b重算成本及連續交易驗收。保留所有Guard與gate。
+下一個任務：核對重觸發後 c.4b.2a 隔離CI（預期680/680）與精確雜湊；未出現則排查事件，通過才原樣整合。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -367,3 +367,7 @@ Actions 46910500542/job143564279996 exact 32a43b18fc6995f07adaf193449a0f6b370be2
 
 ## LOG-0133 — c.4b.1 official acceptance and c.4b.2a native same-scope candidate
 Official c.4b.1 Actions 46921961751/job143605772374 exact 16d37393883d7332e2edee14d5a714343f822be9 success: strict typecheck, 658 core +10 guard=668/668, zero fail/cancel/skip/todo; 94/94 logged blobs match immutable tree a86e0210ef1082932489b0a7fcdca92cb791a422 (119 tracked), exact pickup blobs, archive15631065832. c.4b.1 staged complete. c.4b.2a isolated candidate: explicit provisional schema7 wrapper over validated V6 journal, preserves ordered claim batches, exact source/claim revision pair and single last native operation marker, rejects legacy writers. Explicit migration (no payout; old V6 ack protocol not carried); native pickup and start/step only, same encounter scope, no extraction or retirement. Recompute successor with existing c.4a; privately replay already accepted ordered batches against successor V5 evidence, verify exact coverage and order, then publish entire new envelope via one CAS. No public regrant, no per-tick history; existing receipt limit bounds private replay (correctness-first, potentially quadratic batch replay; not optimized for real-time loop). Canonical read validates inner and marker consistency, not cryptographic historical proof. Retry only last native command, old pickup cannot masquerade after gameplay. Twelve candidate tests for actual start/steps, alternating pickups, same-scope clear, archived milestone, migration, fault/retry, competing CAS, rejection of retirement and corruption. Expected 670 core +10 guard=680/680, not yet run. Death is deliberately rejected before publication until c.4c; no playable native loop yet, no spatial pickup, clear auto-collection, cross-scope compact evidence, safe guard replacement, browser persistence or UI. c.4b.2b must address replay cost and more fault/continuous acceptance before c.4c/d/e, c.5/6, P05-02/03 and all original gates. No changes to existing core/tests, main or other branches; isolated remote verification per LOG-0038.
+
+
+## LOG-0134 — c.4b.2a missing CI trigger recovery
+Rechecked exact ac28cd426142f4b352b857a1fb8a2dacda7b173e: PR #5 open/draft, branch head matches; Actions head-SHA lookup and pull-request run query empty, combined status empty, latest branch run remains 46921961751 (official668/668 at 16d37393883d7332e2edee14d5a714343f822be9). No candidate result or failure established. Workflow at candidate head retains opened/synchronize/reopened triggers, inventory eligibility, baseline and isolated test steps. Cause of missing run not determined; available connector cannot dispatch a workflow or rerun a nonexistent job. One documentation-only retry commit to request new synchronize event, not changing workflow, core, test inventory, candidates or guards. Candidate hashes retained: native-claim.ts.txt 7938375fb4bdc59507602af4f2b20d60c0c4ec7e; native-claim.test.mjs.txt 45dd29d2ef734f3cbeb07c34d49596213dc58e17. Expected baseline668/668 and isolated680/680 remain unverified for this candidate. Verify exact new head and hashes before integrating; if no run is generated, inspect Actions/PR event delivery with owner or authorized manual run rather than repeatedly pushing or weakening gates. No local full regression, no main merge, no other branch changes. c.4b.2b and all subsequent gates remain blocked on acceptance.
