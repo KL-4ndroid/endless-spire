@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：128（LOG-0129）  
-目前里程碑：V0.5 c.3 正式644/644完成；c.4a 單步生命週期資產/權利延續候選待驗收。  
+計畫修訂：129（LOG-0130）  
+目前里程碑：V0.5 c.3 正式644/644完成；c.4a 隔離656/656通過，原樣整合待正式CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.4a 隔離CI（預期656/656）；通過後原樣整合並核對正式CI，再進c.4b原生拾取/原子生命週期。保留所有Guard與gate。
+下一個任務：核對 c.4a 正式整合CI（預期656/656）及精確檔案雜湊；通過後再進c.4b原生拾取/原子生命週期。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -351,3 +351,7 @@ Actions 46890396547/job143492610329 exact 9136013deb76c4089ea1f7d80267878baa1cff
 
 ## LOG-0129 — c.4a lifecycle rebase candidate
 c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29f55ed7bd251a4266ad172c2dd6c success: strict typecheck, 634 core +10 guard=644/644, zero fail/cancel/skip/todo; all 90 logged blobs match tree 23e765af1194cc3cf0ac223258e8dc6e70737c27 (115 tracked), exact corrected fault test blob, archive15612440483. c.3 staged acceptance complete. c.4 proposed staged split a successor asset/entitlement rebase, b native explicit pickup/persisted transition, c death/retreat/restart, d cross-floor and milestone coverage, e integrated lifecycle acceptance. c.4a isolated one-action rebase candidate: validate V6 transaction snapshot and expected identity/revisions, execute real V5 action on private memory store without altering guard, preserve all committed inventory/resources/claims while recomputing next V5 evidence, filter claimed receipts out of active/archive/expiry; verify prior unclaimed entry preservation or legal expiry, current/retired ordinary and first-clear exact partitions, new pending collision against live ownership. V5 evidence is not live balances. Configuration excluded until c.5. Detached candidate only, recomputed against original bytes/action; not chainable or persistent, does not enable safe advance with ordinary pending even if projected claims cover them, no reactivation. Proposed twelve tests (actual fighting/retreat/death, archive, zero claim, guard and corrupt candidate), expected 646 core +10 guard=656. c.4b+ must implement atomic native lifecycle and pickup, durable bounded cross-snapshot claim evidence and phase rules, only then replace guard. No lifetime claim proof, no IndexedDB durability; c.5/c.6/P05-02/P05-03 and original gates remain. Local checkout unavailable per LOG-0038; exact isolated CI before integration. No old core/tests/guard changes, no main merge.
+
+
+## LOG-0130 — c.4a isolated acceptance and exact integration
+Actions 46896618452/job143514641108 exact 0d1b5e8bebf88f9241fd9a38f1c4db5da201cf70 completed success: baseline strict typecheck, 634 core +10 guard=644/644; isolated strict typecheck, 646 core +10 guard=656/656; both zero fail/cancel/skip/todo. All 90 logged tracked blob paths match the immutable checkout, and candidate hashes match CI: claim-rebase.ts cabbd4d8f416cb115300e9cf1d4cd24dbc74909f and claim-rebase.test.mjs 7accef9baf1e87007903a027c51653d05881e140; private source archive15614395710. All twelve candidate tests pass. Integrate the exact tested blobs unchanged at packages/core/src/claim-rebase.ts and packages/core/tests/claim-rebase.test.mjs, remove temporary candidate files/CI step, restore official read-only 10-minute workflow retaining inventory branch eligibility. No existing core/test files or ordinary pending guard changed. Official integrated strict typecheck, 646 core +10 guard=656/656 still required; do not mark c.4a complete or start c.4b before verified official CI. Detached single-action successor only: no native persistence, continuous cross-floor commits, guard replacement, lifetime claim proof or IndexedDB durability. Next c.4b explicit native pickup and atomic lifecycle integration, then c.4c–e, c.5–6, P05-02/03 and all original gates. Local full checkout not used; remote recovery per LOG-0038. Node20 actions deprecation warning non-fatal; action upgrade not in scope. No main merge or changes to other branches.
