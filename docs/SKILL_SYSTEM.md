@@ -82,3 +82,9 @@ Test real generated bow/venom or wand/chain, shared Rotbreath/Soul Ember, indepe
 
 ## LOG-0086 — mixed legendary combat verified
 Full478/478 candidate regression proves both generated weapon alternatives execute volley or chain finale plus poison spread and natural expiry in one arena, independent jewelry removal, unique owned kills, grid/scan and active checkpoint parity, safe profile configuration/restore and original summon definition compile. Test-only short summon and enemy fixtures; no runtime/tuning change. Exact tested blob integrated, official CI pending; b.2e remains.
+
+## LOG-0089 — detached gem reward candidate
+Provisional: independent gem count normal/elite/boss 3/25/100% (one maximum), uniform sorted trusted expandedGems pool filtered by monster level >= definition minLevel; level1 XP0 quality0, compact profile-scoped gem IDs; shard chance 10/50/100%, one normal/elite or two boss, resource craft-shard; gold max(1,floor((floor+2)*rankFactor(1/3/6)*levelEfficiencyPercent/100)). Every first-clear fixed 10*floor gold; 5/10/15/20F shards 1/2/3/4; fixed milestone gems at 1/5/10/15/20F storm-bolt/scatter/chain/venom/summon-wisp. First-clear rewards ignore seed/run/level/tier; no replay clears. Survival rarity applies only to existing equipment weights; no extra gem/shard/gold multiplier, no changes to equipment rates. All numeric choices provisional pending P05-03; no historical entitlement, grant or persistent duplicate prevention; b.4 must consume authoritative same-candidate facts and handle occupied IDs/CAS, P05-01c pickup/overflow.
+
+## LOG-0090 — detached gem reward policy verified
+All nine existing gem definitions observed in the fixed 20-floor generation fixture; 47 detached instances. Candidate 496/496, integrated exact blobs. No ownership, XP or quality progression changes; official CI pending.

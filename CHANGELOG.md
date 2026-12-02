@@ -180,3 +180,55 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2e: staged eight equipment acceptance tests across 60 planner contexts; verified official 478 baseline. Pending 486 candidate CI; no runtime or payout change (LOG-0087).
 
 - P05-01b.2e: integrated exact tested full equipment acceptance matrix after 486/486 candidate regression; 60 contexts, 4,788 synthetic kill facts, 1,224 detached items. Owner authorized checkpoint merge pending official integrated CI (LOG-0088). No actual payout.
+
+- P05-01b.1–b.2: PR #3 merged, main 486/486 verified; staged b.3a detached additional reward candidate (LOG-0089).
+
+- P05-01b.3a: 496/496 candidate regression; integrated exact tested detached gem/resource/first-clear reward rules and shared validator. No payout; official CI pending (LOG-0090).
+
+- P05-01b.3b: b.3a official496/496; staged actual combat reward acceptance (8 tests), no payout (LOG-0091).
+
+- P05-01b.3b: 504/504 isolated regression; integrated exact actual combat reward acceptance test. No payout; official CI pending (LOG-0092).
+
+- P05-01b.3 official504/504; staged b.4a detached pending reward version/validation candidate, no payout (LOG-0093).
+
+- P05-01b.4a: 516/516 isolated regression, exact pending contract and tests integrated; official CI pending, no payout (LOG-0094).
+
+- P05-01b.4b: b.4a official516/516; staged pure same-tick reward candidate with receipt coverage, no payout (LOG-0095).
+
+- P05-01b.4b: isolated525/525, exact encounter-reward candidate and tests integrated; official CI pending, no payout (LOG-0096).
+
+- P05-01b.4c: b.4b official525/525; staged atomic reward Journal V4 and migration/CAS tests, no payout (LOG-0097).
+
+- P05-01b.4c: isolated537/537, exact V4 transaction and tests integrated; official CI pending, no payout (LOG-0098).
+
+- P05-01b.4d.1: b.4c official537/537; staged first-clear retention contract, no payout (LOG-0099).
+
+- P05-01b.4d.1: isolated545/545, exact first-clear retention and tests integrated; official CI pending, no payout (LOG-0100).
+
+- P05-01b.4d.2: d.1 official545/545; staged V5 death/restart transaction, no payout (LOG-0101).
+
+- P05-01b.4d.2: isolated553/553; add one lethal same-tick kill case, 554 pending (LOG-0102).
+
+- P05-01b.4d.2: isolated554/554 including same-tick lethal kill; exact V5 runtime/tests integrated, official CI pending, no payout (LOG-0103).
+
+- P05-01b.4d.3: d.2 official554/554; staged retreat and extraction CAS, no payout (LOG-0104).
+
+- P05-01b.4d.3: isolated561/561 including final extraction kill; exact runtime/tests integrated, official CI pending (LOG-0105).
+
+- P05-01b.4d.4: d.3 official561/561; staged floor/configuration guard, no payout (LOG-0106).
+
+- P05-01b.4d.4: isolated567/567; exact guarded floor/configuration runtime/tests integrated, official CI pending; b.5 handoff (LOG-0107).
+
+- LOG-0108: b.5a official 567/567 baseline and exact 79 tracked blobs verified; b.5b isolated terminal lifecycle test candidate staged (expected 569/569, not executed). No ownership or runtime change.
+
+- LOG-0109: b.5b isolated 569/569 passed; exact terminal lifecycle tests integrated. Historical 20F restart and enabled 20F pending guard verified separately. Official integrated CI pending.
+
+- LOG-0110: b.5b official 569/569 verified; stage b.5c isolated natural extraction, clear cancellation and continuous lifecycle test candidate (expected 572/572, unrun). No runtime or ownership changes.
+
+- LOG-0111: b.5c isolated 572/572 passed; exact natural extraction, clear cancellation and continuous lifecycle tests integrated. Official integrated CI pending.
+
+- LOG-0112: b.5c official 572/572 verified; stage b.5d isolated CAS conflict, competing actions and corruption tests (expected 575/575, unrun). No runtime or ownership changes.
+
+- LOG-0113: b.5d isolated 575/575 passed; exact CAS fault/retry, competing combat transactions and 14 corruption rejection tests integrated. Official integrated CI pending.
+
+- LOG-0114: P05-01b staged pure-core acceptance complete, official 575/575; b.5e closeout and P05-01c handoff. Docs only; no pickup, storage or release claim.

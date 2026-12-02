@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   core-baseline:
-    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/v0.1-core' || github.head_ref == 'feature/v0.5-loot'))
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/v0.1-core' || github.head_ref == 'feature/v0.5-loot' || github.head_ref == 'feature/v0.5-rewards'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

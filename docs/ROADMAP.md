@@ -89,3 +89,15 @@ LOG-0060: official 374/374 confirmed, authorized stable-core checkpoint merge pr
 LOG-0061: PR #2 merged, main fac952ec8479c768c36eab97be931fadff7d4619 validated 374/374, tag v0.5-core-checkpoint.1. Next feature/v0.5-loot, P05-01b TODO; verify new branch CI before implementation. No release claim.
 
 LOG-0088: P05-01b.1/b.2 acceptance candidate 486/486, exact blob integrated; owner-authorized checkpoint merge pending official integrated CI. Next b.3 reward definitions; no payout/storage/balance/device or release claim.
+
+LOG-0089: PR #3 merged and main verified486/486. New rewards branch; b.3a detached rules staged; b.3b real facts and b.4/b.5, original gates remain.
+
+LOG-0090: b.3a candidate 496/496, exact integrated rules; official CI pending. b.3b real facts and subsequent gates retained.
+
+LOG-0093: b.3 official504/504; staged b.4a pending reward contract; b.4b–d, b.5 and original gates retained.
+
+LOG-0094: b.4a candidate516/516, exact blobs integrated; official CI pending. b.4b complete receipt coverage and same-tick candidate, b.4c/d and original gates retained.
+
+
+## LOG-0114 — staged b.5e closeout
+Official Actions 46822394289/job143259079603 exact 96e3578eaa2ee2597e66af187d78f24cc0dd9c48 success: strict typecheck, 565 core +10 guard=575/575, zero fail/cancelled/skipped/todo; exact lifecycle-journal blob 7559537b7fb4c090925d59a573819a479aef2a4f, private archive15576831798. All 79 logged blobs in workflow's selected tracked paths match immutable tree 3f5c848c7f12bad8a5d3bf319536fc0939fe2914 (28 core TS, 44 test files including guard); 103 total tracked blobs, remaining 24 docs/workflow not individually listed in CI. No candidate files. b.5d actual retreat ordinary20/retained1/conflictAttempts1/retryWrites0; competing CAS attempts1/winningReceipts1/losingCandidateReceipts1/revision22; corruption active8/archived6/writes0. PR #4 at tested head 25 commits ahead, 0 behind main, 24 changed files (6 core, 7 tests +1435 lines/zero deletions, 10 docs, 1 workflow adding branch eligibility only). Reviewed six changed reward modules, including V5 decode/activation/commit path (scope and targeted static review, not independent external security audit). b.5a–e staged core acceptance complete; P05-01b DONE only in pure-core staged scope, P05-01 parent stays DOING; no main merge or ready-for-review change. b.5b actual legacy 1–20F 1596 owned kills + independent V5 20F boss/first-clear (not full enabled ascent); b.5c natural90 ticks/91 reloads and continuous V5 lifecycle; b.5d memory CAS not IndexedDB. P05-01c must add explicit ownership/claim coverage, overflow and full enabled ascent before replacing ordinary pending guard. No reactivation, no silent loss, no coordinated historical tamper proof. P05-01d–f, P05-02 durable storage, P05-03 economy and all original device/browser/build/lint/e2e/release gates remain. Local checkout unavailable per LOG-0038. Documentation-only closeout; verify new HEAD CI and unchanged core/test blobs before c implementation. New handoff docs/HANDOFF_P05_01C.md; proposed c.1–c.6 subdivision, decisions remain provisional.
