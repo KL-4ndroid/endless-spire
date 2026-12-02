@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：104（LOG-0105）  
-目前里程碑：V0.5 d.3撤退/撤離候選561/561及撤離同tick擊殺通過、兩個exact blobs整合（不發放）。  
+計畫修訂：105（LOG-0106）  
+目前里程碑：V0.5 d.3正式561/561；d.4樓層/配置與普通掉落保護隔離候選。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對d.3正式整合CI561/561；通過後d.4樓層/配置與普通掉落保護、b.5及原gate保留。
+下一個任務：核對d.4候選567/567及exact blobs、正式整合CI；20F重啟及b.5驗收，P05-01c解除暫時拾取guard，原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1正式545/545；d.2正式554/554；d.3撤退/撤離候選561/561通過並整合、正式CI待驗；d.4生命週期、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1正式545/545；d.2正式554/554；d.3正式561/561；d.4樓層/配置候選（普通掉落guard）、b.5完整驗收待完成。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -264,3 +264,6 @@ Opt-in V5 staged extension, no payout or browser persistence. Retreat dispositio
 
 - rev 104 / LOG-0105：Actions 46808602014/job143212798368 exact 1cfd0779e5e7d309fd873de5788451b5d5fd96f7 success: baseline 544 core +10 guard=554/554; isolated git diff --check, strict typecheck, 551 core +10 guard=561/561; both zero fail/cancelled/skipped/todo. Private baseline archive15569383616. Integrated exact tested profile-transaction.ts blob 05c3e465b69fe0994b6d8623667998458b1a9467 and lifecycle-journal.test.mjs blob 2fba620a3462ad484b6b8fe96be08238f6a04809 unchanged. Diagnostics: safe retreat expired20/retained1/frontier1; final extraction tick fresh1/expired1/excluded0/frontier1; death boundary remains positive1. All 7 new tests passed. Remove temporary isolated candidates/step; retain read-only CI. Verify official integrated 561/561 before d.4.
 Opt-in staged Journal V5 extends latest retreat disposition; preserves first-clear entitlement, committed XP/assets/streak, expires ordinary uncollected drops on authorized retreat; legacy V1–V4 and prior V5 supported. Final extraction kill uses actual combat with validated channel-start checkpoint; no full natural uninterrupted extraction/clear-cancellation proof yet. Latest disposition is not lifetime history or coordinated-tamper proof. Next d.4: safe advance/backtrack/completed restart must not silently expire ordinary pending drops; fail closed on unresolved ordinary bundles until P05-01c pickup/overflow, or preserve exact bounded bundles without payout. Establish explicit transition contract, safe configuration and conservation, no floor skip/replay duplicate. Do not introduce mandatory gameplay blockade in final product; staged guard only. b.5 full acceptance, P05-01c ownership/overflow, P05-02 browser durability, P05-03 balance and original gates retained. No local full regression.
+
+- rev 105 / LOG-0106：Official Actions 46809622508/job143216250384 exact ae66a334db910065a717c8cbf38ae784b5333cb2 success, 551 core +10 guard=561/561, strict typecheck, zero fail/cancelled/skipped/todo, both d.3 blobs match, archive15571260273; retreat expired20/retained1 and extraction fresh1/expired1. Stage d.4 safe transition and configuration contract: V5 advance/backtrack/completed restart reuses authoritative profile transition, requires no unresolved ordinary pending bundles, archives first-clear, retires ledger once, starts new scope, no payout. Preparation configuration reuses intrinsic asset conservation, verifies unchanged run/ledger/streak and pending/retention. Six new tests expected 557 core +10 guard=567. One old unsupported advance assertion now checks actual illegal floor phase.
+Temporary fail-closed guard on ordinary pending is staged-only, not final game design. Normal first clear currently generates ordinary bundles, so normal newly reward-enabled ascent cannot progress without P05-01c; historical-clear activation/replay fixtures verify actual legal transitions with no historical backfill. No manual deletion/exclusion trick, no ownership. Completed restart code included, dedicated 20F actual test remains next bounded batch or b.5; first-clear-only retirement branch already proven by pure contract and real safe retreat but requires actual pickup seam for normal advance. Full natural extraction/clear cancellation, multi-floor reward-enabled normal play, durable IndexedDB, real-time performance, balance and original gates retained. b.5 must distinguish staged acceptance vs final pickup-integrated acceptance. No local full regression; candidate CI required.
