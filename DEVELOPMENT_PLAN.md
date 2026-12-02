@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：119（LOG-0120）  
-目前里程碑：V0.5 c.2 正式595/595完成；P05-01c.3a V6顯式無損遷移候選待驗收。  
+計畫修訂：120（LOG-0121）  
+目前里程碑：V0.5 c.2 正式完成；c.3a 隔離候選607/607通過，原樣整合後正式CI待核對。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.3a 隔離CI（預期607/607）；通過後原樣整合並核對正式CI，再進c.3b權利與所有權驗證。保留所有Guard與gate。
+下一個任務：核對 c.3a 正式整合CI 607/607及兩個核心/測試blob，再進c.3b領取權利與所有權驗證；保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -315,3 +315,7 @@ Actions 46834642234/job143299957743 exact 67a6153bd81af155ef43c1b172b1fc1a36ee0b
 
 ## LOG-0120 — c.3a migration-only V6 candidate
 c.2 official integrated Actions 46839616698/job143316584047 success at 664b7175f8eeb5e42de18a77c8d56ef1ec538bd7: strict typecheck, 585 core +10 guard=595/595, zero fail/cancel/skip/todo; all 83 logged blobs match tree d3de113ece7f1eb4662e1fe53447a7175562a2de (108 tracked), exact claim source/test blobs, archive15584880807. c.2 staged complete. c.3a isolated migration-only V6 envelope: preserve complete validated V5 lifecycle as single authority for legacy equipment/gems/resources, progression, frozen checkpoint, ledger, active/archive pending, death/retreat and last ack; explicit empty stash and claims, derived inventory projection; no duplicate balances. V6 read requires exact version/fields/revision, unchanged canonical V5 and empty new sections. Explicit whole-record CAS migration preserves gameplay revision, rejects legacy V1–4 shortcut and stale/invalid inputs, validates before write; already migrated retry and lost ack no extra write. No V5 writer accepts V6. Migration-only, no claim commit or gameplay actions, no finalized V6 native coverage contract; c.3b/c must introduce native ownership/receipt coverage and separate transaction revision/ack contract before any payout; c.4 lifecycle integration, c.5 safe config, c.6 enabled ascent, P05-02 IndexedDB, P05-03 balance and original release gates remain. Twelve candidate tests include actual enabled clear/retreat and death, corruption and CAS faults, expected 597 core +10 guard=607. Local checkout unavailable per LOG-0038; exact isolated CI before integration. No existing test/core changes or guard bypass, no main merge.
+
+
+## LOG-0121 — c.3a migration acceptance
+Actions 46844582315/job143333484940 exact 685a5d585bbfca7af36b4a4b78ebfebfd51f6457 completed success: baseline strict typecheck, 585 core +10 guard=595/595; isolated strict typecheck, 597 core +10 guard=607/607; both zero fail/cancel/skip/todo. All 83 logged baseline blobs match immutable tree b62990d4859893fcd510091aae18faa51faa52bf (110 tracked), archive15585789901. All twelve new migration tests passed: actual preparation/fighting/clear/retreat/defeated V5 migration, legacy version rejection, idempotent migration, revision/capacity, corruption rejection, CAS conflict/prewrite failure/lost ack, V5 writer isolation and pending guard. Integrate exact tested claim-journal.ts blob 56806b3f1236bb926191050e3d3b296ea78d9156 and claim-journal.test.mjs blob a59831a8a001ffa7114bff4075ebd1ff15389b38 unchanged. Remove temporary isolated files/step, restore10-minute official read-only workflow, retain inventory branch eligibility. c.3a isolated acceptance complete; official integrated607/607 still required. V6 is migration-only, complete validated V5 lifecycle remains sole legacy asset authority, empty stash/claims required, no gameplay writes or payout; native V6 coverage/ownership and claim revision/ack contract must be designed in c.3b/c before enabling claims. Preserve all previous tests/guards, c.3d fault/reload acceptance, c.4 actual lifecycle pickup, c.5 safe configuration, c.6 full enabled ascent, P05-02 IndexedDB, P05-03 balance and original release gates. Local full regression unavailable per LOG-0038; no main merge.

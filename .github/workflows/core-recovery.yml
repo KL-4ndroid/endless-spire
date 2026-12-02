@@ -11,7 +11,7 @@ jobs:
   core-baseline:
     if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/v0.1-core' || github.head_ref == 'feature/v0.5-loot' || github.head_ref == 'feature/v0.5-rewards' || github.head_ref == 'feature/v0.5-inventory'))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,13 +40,3 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Verify isolated P05-01c.3a candidate
-        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-inventory'
-        run: |
-          cp candidates/p05-01c3a/claim-journal.ts.txt packages/core/src/claim-journal.ts
-          cp candidates/p05-01c3a/claim-journal.test.mjs.txt packages/core/tests/claim-journal.test.mjs
-          git hash-object packages/core/src/claim-journal.ts packages/core/tests/claim-journal.test.mjs
-          git diff --check
-          npm run typecheck
-          npm run test
-          npm run test:push-docs
