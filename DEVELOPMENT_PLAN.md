@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：90（LOG-0091）  
-目前里程碑：V0.5 P05-01b.3a 正式496/496；b.3b實際戰鬥獎勵憑證驗收候選（不發放）。  
+計畫修訂：91（LOG-0092）  
+目前里程碑：V0.5 P05-01b.3b 實戰候選504/504通過、exact test blob整合（不發放）。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對b.3b隔離候選504/504及exact blob與實戰diagnostics，成功整合及正式CI後進b.4原子掉落；b.5及原gate保留。
+下一個任務：核對b.3b正式整合CI504/504；通過後進b.4分批原子掉落（先版本化pending reward契約、驗證及相容，再接同tick/CAS與生命週期）；b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3b實際憑證候選、b.4原子掉落、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3b實際憑證候選504/504已整合，正式CI待驗；b.4原子掉落、b.5完整驗收待完成。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -223,3 +223,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 89 / LOG-0090：Actions 46784874151/job 143132150517 exact f56423a1efdbd4af89f65716638e15d6f7df6bd3 completed success; baseline 476 core + 10 guard = 486/486, isolated git diff --check, strict typecheck and 486 core + 10 guard = 496/496; both runs zero fail/cancelled/skipped/todo. Private baseline archive 15558167411. Exact tested loot validator f60b28ab94980de5f564b701644d65f863cb9287, additional-rewards.ts 05deb27f28477e2f81cdb2a41389ebe1d0f52c2c, additional-rewards.test.mjs a64a42afe3cd0f2b3ca64418fd5aec8e86eff855 integrated unchanged. Actual candidate diagnostics 20F fixture matrix 1810 reward records, 47 gem instances, all nine definitions. Existing equipment seeds/results and earlier regressions retained. No real kill/clear entitlement proof from fixture, runtime payout, ownership or schema changes. Keep same-repo read-only rewards branch CI eligibility, remove isolated patch step/files, verify official integrated 496/496 before b.3b actual combat facts.
 
 - rev 90 / LOG-0091：Official Actions 46785854965/job143135466163 exact 53bffd0e2be5dfceb57a418ac2ae36d7c460df76: 486 core +10 guard=496/496, strict typecheck, zero fail/cancelled/skipped/todo, all three b.3a blobs match, archive15560315421. Stage b.3b eight test-only cases using actual prepareProfileTransaction combat facts; boosted trusted player/summon fixtures, real 1–10F sequential clearance including elite/boss, independent gold calculation, pre-level threshold fixture, 10F pre-clear momentum (0→5% equipment relative weight), replay/retreat, grid/scan checkpoint, CAS historical ack and no asset mutation. Expected 494 core +10 guard=504, candidate not yet run. No new runtime or schema, reward policy or entitlement changes. Real gameplay facts under explicit test content are not production balance, actual payout or durable storage. b.4/b.5 and original gates retained.
+
+- rev 91 / LOG-0092：Actions 46789911268/job143149399738 exact fd728de0dacb7b93818803bde40259601eea3fa0 completed success; baseline 486 core +10 guard=496/496; isolated git diff --check, strict typecheck, 494 core +10 guard=504/504; both runs zero fail/cancelled/skipped/todo. Private baseline archive15561705807. Exact tested reward-combat.test.mjs blob f510e48543847fa3d825cb5c7c3b785a59ec6dd8 integrated unchanged; remove candidate/isolated workflow step. Actual 1–10F sequential clear under boosted test Build: 450 real kills, 524 detached additional reward records, 126 detached equipment instances. Eight tests passed including owned player/minion, pre-level and 10F momentum, replay/retreat, grid/scan restore, CAS retry/history isolation, no permanent asset mutation. No actual payout, runtime, schema or policy changes; boosted fixture and near-level boundary are explicit test content, not balance proof. Verify official integrated 504/504 before b.4.
