@@ -9,3 +9,7 @@ Provisional: independent gem count normal/elite/boss 3/25/100% (one maximum), un
 
 ## 接續順序
 先核對新PR head與兩輪CI、三個候選blob及496/496，成功後原樣整合，移除候選及專屬CI步驟並重新驗證。再以實際profile tick產生的player/minion/first-clear事實驗證分配、pre-tick threshold、replay/restart及不重發；不得將fixture當作歷史領取。b.4實際同candidate/CAS、run drops與永久資產，b.5生命週期，P05-01c拾取/滿包/倉庫、P05-01d成長、P05-01e工坊、P05-01f精通、P05-02耐久儲存、P05-03經濟及原實機/release gate均保留。不擅自合併main。
+
+## LOG-0090｜b.3a 驗收整合
+Actions 46784874151/job 143132150517 exact f56423a1efdbd4af89f65716638e15d6f7df6bd3 completed success; baseline 476 core + 10 guard = 486/486, isolated git diff --check, strict typecheck and 486 core + 10 guard = 496/496; both runs zero fail/cancelled/skipped/todo. Private baseline archive 15558167411. Exact tested loot validator f60b28ab94980de5f564b701644d65f863cb9287, additional-rewards.ts 05deb27f28477e2f81cdb2a41389ebe1d0f52c2c, additional-rewards.test.mjs a64a42afe3cd0f2b3ca64418fd5aec8e86eff855 integrated unchanged. Actual candidate diagnostics 20F fixture matrix 1810 reward records, 47 gem instances, all nine definitions. Existing equipment seeds/results and earlier regressions retained. No real kill/clear entitlement proof from fixture, runtime payout, ownership or schema changes. Keep same-repo read-only rewards branch CI eligibility, remove isolated patch step/files, verify official integrated 496/496 before b.3b actual combat facts.
+下一步正式CI後實戰b.3b，不提前發放、改schema或合併main。

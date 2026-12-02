@@ -59,8 +59,8 @@ function seedFor(f:SettlementFact,draw:number,domain:string){
 }
 /** Internal pure policy; facts must be from the actual same-tick authoritative candidate.
  * Validation is defense in depth, not historical proof or a public grant API.
- * First-clear rewards, gem/resources, instantiation and storage deliberately deferred. */
-export function planEquipmentDrops(preLevel:number,s:SurvivalState,facts:readonly SettlementFact[]):EquipmentDropPlan[]{
+ * Shared by detached equipment and additional reward planners. */
+export function validateLootFacts(preLevel:number,s:SurvivalState,facts:readonly SettlementFact[]):{f:SettlementFact;rank:EnemyRank}[]{
   check(safeInt(preLevel,1,MAX_CHARACTER_LEVEL),'level');survivalMomentum(s);
   check(Array.isArray(facts)&&facts.length<=151,'fact count');
   if(!facts.length)return [];
@@ -89,8 +89,13 @@ export function planEquipmentDrops(preLevel:number,s:SurvivalState,facts:readonl
     check(f.receiptId.endsWith(suffix)&&/^[A-Za-z0-9_-]{1,64}$/.test(prefix),'receipt scope');
     check(profileId===undefined||profileId===prefix,'mixed profile');profileId=prefix;
   }
+  return kills.sort((a,b)=>cmp(a.f.receiptId,b.f.receiptId));
+}
+/** Detached equipment plans; the original seed domains and outputs are unchanged. */
+export function planEquipmentDrops(preLevel:number,s:SurvivalState,facts:readonly SettlementFact[]):EquipmentDropPlan[]{
+  const kills=validateLootFacts(preLevel,s,facts);
   const plans:EquipmentDropPlan[]=[];
-  for(const {f,rank} of kills.sort((a,b)=>cmp(a.f.receiptId,b.f.receiptId))){
+  for(const {f,rank} of kills){
     const count=equipmentQuantity(rank,seedFor(f,0,'quantity'));
     for(let i=0;i<count;i++){
       const rarity=equipmentRarity(f.floor,rank,s,seedFor(f,i,'rarity'));
