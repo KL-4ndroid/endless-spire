@@ -1,7 +1,10 @@
 {
   "extends": "../../packages/core/tsconfig.json",
   "include": [
-    "src/core/**/*.ts"
+    "src/core/**/*.ts",
+    "src/runtime/battle-view.ts",
+    "src/runtime/clock.ts",
+    "src/runtime/starter.ts"
   ],
   "compilerOptions": {
     "types": []

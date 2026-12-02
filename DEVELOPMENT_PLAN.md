@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：118（LOG-0119）  
-目前里程碑：PLAY-01b 重現瀏覽器 smoke 1/1；正式鎖定檔與型別修正的乾淨建置候選待驗收。
+計畫修訂：119（LOG-0120）  
+目前里程碑：PLAY-01 已驗收585/585＋瀏覽器1/1；PLAY-02a 戰鬥場景候選待驗收。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對 PLAY-01c exact CI 完整585及瀏覽器 smoke；通過後 PLAY-02。
+下一個任務：核對 PLAY-02a exact CI 592單元＋2瀏覽器與截圖；通過後評估 PLAY-03。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -296,7 +296,7 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 ## PLAY LAB｜獨立前端工作包（分支內紀錄）
 - 固定已驗收 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165；核心 PR #5 持續獨立開發，不追蹤未驗收候選。
 - PLAY-00 DONE：TowerRun typed adapter、真實核心對照測試、獨立 CI；驗收需原核心565+guard10、adapter 6、strict typecheck 及範圍檢查。
-- PLAY-01 DOING：Phaser/React/Vite 環境與 lockfile；PLAY-02 場景；PLAY-03 操作/HUD；PLAY-04 特效；PLAY-05 高塔；PLAY-06 Build UI；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
+- PLAY-01 DONE：Phaser/React/Vite 環境與 lockfile；PLAY-02 DOING 場景；PLAY-03 操作/HUD；PLAY-04 特效；PLAY-05 高塔；PLAY-06 Build UI；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
 - 本分支 Rev/LOG 為 guard 相容的分支內流水號，非全專案分配；不得覆寫核心分支日誌。整合時由 owner 協調，保留兩條歷史，在最新 main 追加正式紀錄、引用前端原始 commit/LOG，重新核對 guard；未授權不得合併。
 - 暫僅 TowerRun in-memory combat，無永久資產、XP、拾取、存檔或瀏覽器驗收；所有原 release gates 保留。詳見 apps/web/PLAY_LAB.md。
 
@@ -311,3 +311,6 @@ Original PLAY-01a exact Actions 46894746116 core-contract job 143507994938 finis
 
 ## PLAY-01c — tracked lock and final environment acceptance candidate
 PLAY-01b Actions 46896398253 browser-candidate job 143513853030 success: exact artifact hash, npm ci, web strict typecheck, Vite build 6.64s, Chromium smoke 1/1 (4.4s). Retrieved 53 numbered Base64 chunks (52872 chars) from completed private job log, created Git blob cc7d40c74beeecb9babc0e4630ee11c75c1a5fae exactly matching independently downloaded artifact. Integrate original 39653-byte lock at apps/web/package-lock.json; no version or dependency changes. Remove temporary cross-run artifact download, actions:read and Base64 relay; both jobs verify tracked lock hash and install only with npm ci --workspaces=false. PLAY-01b core-contract and PLAY-01b.1 corrected Actions 46896656179 not yet verified; current candidate retains ambient-types fix and all core/guard/adapter/clock/browser tests, no runtime changes or test deletions. Official clean checkout gate pending: 565 core +10 guard +6 adapter +4 clock=585, strict core/contract/web typecheck, build, Chromium 1/1, pinned scope and guard. Do not declare PLAY-01 DONE until exact corrected head passes. Local DNS unavailable; remote CI authoritative evidence, not local or mobile acceptance. No gameplay input, deployment, performance or release gate claim; no core branch modification or merge. Next verify all jobs and counts, then PLAY-02.
+
+## PLAY-02a — battle presentation candidate
+PLAY-01 DONE: exact 3909bce7b5d639f798087be16a29342b033cd18a Actions 46896904091/jobs143515652874,143515653475 success, clean tracked lock npm ci, strict core/contract/web typecheck, 565 core +10 guard +10 adapter/clock=585/585 zero failure/cancel/skip/todo, Vite build and Chromium smoke 1/1. No device/release gate claim. PLAY-02 DOING: pure battle projection using actual core floor roster, camera-relative coordinates, life/shield bars, rank metadata, actual spawn positions and windup/telegraph event geometry. Cache warning events and reconcile against live authoritative locks, tick and terminal phase. Original procedural stone visuals, no borrowed assets or collision authority; visual radius may exceed core radius for readability; attack geometry exact. No fabricated health max; unknown roster bar omitted. Render at changed core ticks, no interpolation yet. Four visual classes plus projectile/minion primitives; no player input, skill feedback, progression or deployment. Seven new unit cases (including explicitly synthetic telegraph cache fixture), additional Chromium real enemy/windup test with screenshot artifact, candidate expected 592 unit +2 browser; no test run claimed yet. Core, dependency lock and existing tests unchanged; only presentation/config/docs additions. Next verify exact CI and screenshot, then PLAY-03 or refine scene if needed. Preserve all original gates, separate branch-local IDs and no merge.
