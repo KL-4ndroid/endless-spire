@@ -152,3 +152,47 @@ test('activation CAS conflict and unsupported lifecycle cannot overwrite saved d
   const old=reOpen(createProfileJournal(s,c),c),adapter={read:()=>old.read(),compareAndSwap:()=>false};
   assert.throws(()=>activateLifecycleJournal(adapter,0,c),/compare-and-swap/);assert.equal(old.read(),createProfileJournal(s,c));
 });
+
+test('same-tick owned kill and lethal damage preserve earned XP and expire fresh ordinary rewards exactly once',()=>{
+  // Locate a real kill + player-damage tick in deterministic combat using a
+  // high-life fixture, then reduce only pre-tick life at that validated checkpoint.
+  // The engine, not synthetic receipts, resolves the lethal replay.
+  let found;
+  const {s,c}=fixture();
+  for(const [idle,cadence] of [[80,3],[100,2],[120,5],[60,1],[160,7]]){
+    let p=plain(s,{kind:'start'},c).save;
+    for(let i=0;i<idle;i++)p=plain(p,{kind:'step'},c).save;
+    for(let i=0;i<600&&snap(p,c).phase==='fighting';i++){
+      const before=snap(p,c).arena;
+      const targets=before.enemies.filter(e=>e.life>0).sort((a,b)=>Math.hypot(b.x-before.player.x,b.y-before.player.y)-Math.hypot(a.x-before.player.x,a.y-before.player.y));
+      const e=targets[0],action=i%cadence===0&&e?{kind:'step',command:{skillId:'g0',aim:{x:e.x===before.player.x&&e.y===before.player.y?e.x+1:e.x,y:e.y}}}:{kind:'step'};
+      const t=plain(p,action,c),after=snap(t.save,c).arena;
+      if(t.receipts.some(r=>r.kind==='kill')&&after.life<before.life&&after.life>0){
+        const raw=JSON.parse(exportProfile(p,c)),tower=JSON.parse(raw.run),arena=JSON.parse(tower.arenaCheckpoint);
+        arena.state.life=Math.min(1,(before.life-after.life)/2);
+        tower.arenaCheckpoint=JSON.stringify(arena);raw.run=JSON.stringify(tower);
+        const low=restoreProfile(JSON.stringify(raw),c),direct=plain(low,action,c);
+        if(snap(direct.save,c).phase==='defeated'&&direct.receipts.some(r=>r.kind==='kill')){
+          found={low,action,direct,healthy:t};break;
+        }
+      }
+      p=t.save;
+    }
+    if(found)break;
+  }
+  assert.ok(found,'must observe actual same-tick lethal damage and owned kill');
+  const {low,action,direct,healthy}=found,store=enabled(low,c),prior=open(store,c),bytes=store.read();
+  const fresh=direct.receipts.filter(r=>r.kind==='kill').map(r=>r.id).sort();
+  assert.ok(fresh.length>0);assert.deepEqual(fresh,healthy.receipts.filter(r=>r.kind==='kill').map(r=>r.id).sort());
+  assert.equal(direct.receipts.filter(r=>r.kind==='death').length,1);assert.equal(direct.receipts.filter(r=>r.kind==='first-clear').length,0);
+  assert.ok(direct.save.profile.level>low.profile.level||direct.save.profile.xp>low.profile.xp);
+  assert.equal(direct.save.profile.level,healthy.save.profile.level);assert.equal(direct.save.profile.xp,healthy.save.profile.xp);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,false),low.revision,action,c),/fault/);assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,true),low.revision,action,c),/fault/);
+  const persisted=store.read(),reopened=reOpen(persisted,c),ack=commitLifecycleProfileAction(reopened,low.revision,action,c);
+  assert.equal(ack.status,'already-committed');assert.deepEqual(ack.journal.save,direct.save);assert.deepEqual(ack.receipts,direct.receipts);
+  assert.deepEqual(ack.journal.death.expiredKillIds,fresh);assert.deepEqual(ack.journal.death.excludedKillIds,prior.rewards.excludedReceiptIds.filter(id=>low.ledger.activeKillIds.includes(id)));
+  assert.equal(ack.journal.rewards,null);assert.equal(ack.journal.save.profile.deathCount,low.profile.deathCount+1);assert.deepEqual(ack.journal.retention,prior.retention);
+  assert.deepEqual(assets(ack.journal.save),assets(low));assert.equal(reopened.read(),persisted);
+  console.log('same-tick death kill coverage',JSON.stringify({finalTickKills:fresh.length,expired:ack.journal.death.expiredKillIds.length,revision:ack.journal.save.revision}));
+});
