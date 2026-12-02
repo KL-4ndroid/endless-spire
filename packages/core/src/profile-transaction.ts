@@ -209,6 +209,9 @@ export type LifecycleJournal=Readonly<{schemaVersion:typeof LIFECYCLE_JOURNAL_SC
 export type LifecycleCommitResult=Readonly<{status:'committed'|'already-committed';journal:LifecycleJournal;receipts:readonly Receipt[]}>;
 const lifecycleSorted=(ids:readonly string[])=>[...ids].sort();
 const lifecycleEqual=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
+function isLifecycleConfiguration(a:ProfileAction):boolean{
+  return a.kind==='talent-change'||a.kind==='talent-reset'||a.kind==='equip'||a.kind==='unequip'||a.kind==='socket';
+}
 function encodeLifecycle(j:LifecycleJournal):string{
   const text=canonical(j);check(text.length<=MAX_LIFECYCLE_JOURNAL_CHARS,'lifecycle journal size');return text;
 }
@@ -235,7 +238,8 @@ function decodeLifecycle(text:string,c:ProfileContent):LifecycleJournal{
   if(j.save.revision>rewards.activatedAtRevision){
     check(j.last!==null,'missing lifecycle acknowledgement');
     const action=JSON.parse(j.last.action) as ProfileAction;
-    check(action.kind==='start'||action.kind==='step'||action.kind==='begin-extraction'||action.kind==='cancel-extraction','lifecycle action not integrated');
+    check(action.kind==='start'||action.kind==='step'||action.kind==='begin-extraction'||action.kind==='cancel-extraction'||isLifecycleConfiguration(action),'lifecycle action not integrated');
+    if(isLifecycleConfiguration(action))check(tower.phase==='preparation'&&j.save.encounterGrowth===null,'configuration acknowledgement phase');
     const pending=new Set(rewards.pending.entries.map(e=>e.fact.receiptId));
     check(j.last.receipts.every(r=>(r.kind==='kill'||r.kind==='first-clear')&&pending.has(r.id)),'lifecycle acknowledgement scope');
   }
@@ -311,11 +315,32 @@ export function commitLifecycleProfileAction(store:ProfileAtomicStore,expectedRe
     const rewards=initializeEncounterRewards(candidate.save,c);
     next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards,death:null};
   }else{
-    check(a.kind==='start'||a.kind==='step'||a.kind==='retreat'||a.kind==='begin-extraction'||a.kind==='cancel-extraction','lifecycle/configuration not integrated');
+    const configuration=isLifecycleConfiguration(a);
+    const safeTransition=a.kind==='advance'||a.kind==='backtrack'||a.kind==='restart';
+    check(a.kind==='start'||a.kind==='step'||a.kind==='retreat'||a.kind==='begin-extraction'||a.kind==='cancel-extraction'||configuration||safeTransition,'lifecycle/configuration not integrated');
+    // Staged guard: an ordinary bundle must never be silently expired by a safe
+    // floor transition. P05-01c will settle pickup/overflow atomically instead.
+    if(safeTransition)check(j.rewards.pending.entries.every(e=>e.fact.kind==='first-clear'),'ordinary pending rewards require pickup before safe transition');
     // Correctness-first probe; normal same-encounter path is independently
     // recomputed by the accepted b.4b candidate. Optimize only after parity tests.
     const candidate=prepareProfileTransaction(j.save,expectedRevision,a,c),after=profileTowerSnapshot(candidate.save,c);
-    if(a.kind==='begin-extraction'||a.kind==='cancel-extraction'){
+    if(configuration){
+      check(before.phase==='preparation'&&after.phase==='preparation'&&candidate.save.encounterGrowth===null&&candidate.save.run===j.save.run&&candidate.receipts.length===0&&candidate.settlementFacts.length===0&&lifecycleEqual(candidate.save.ledger,j.save.ledger)&&lifecycleEqual(candidate.save.survival,j.save.survival),'configuration mutation');
+      // configureProfile already verifies asset identity and intrinsic properties;
+      // revalidate unchanged pending against actual new owned IDs.
+      const rewards=validateEncounterRewards({...j.rewards,revision:candidate.save.revision},candidate.save,c);
+      next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:[]},rewards,death:null};
+    }else if(safeTransition){
+      check(after.phase==='preparation'&&candidate.save.encounterGrowth===null&&candidate.receipts.length===0&&candidate.settlementFacts.length===0&&lifecycleEqual(candidate.save.profile,j.save.profile)&&lifecycleEqual(candidate.save.survival,j.save.survival),'safe transition mutation');
+      check(candidate.save.ledger.activeKillIds.length===0&&candidate.save.ledger.retiredKills===j.save.ledger.retiredKills+j.save.ledger.activeKillIds.length&&lifecycleEqual(candidate.save.ledger.firstClearIds,j.save.ledger.firstClearIds),'safe transition ledger retirement');
+      if(a.kind==='advance')check(before.phase==='floor-cleared'&&after.runNumber===before.runNumber&&after.runSeed===before.runSeed&&after.floor===before.floor+1,'advance scope');
+      else if(a.kind==='backtrack')check(after.runNumber===before.runNumber&&after.runSeed===before.runSeed&&after.floor===a.floor&&after.replay&&after.replaySerial===before.replaySerial+1,'backtrack scope');
+      else if(a.kind==='restart')check(before.phase==='completed'&&after.floor===1&&after.runNumber===before.runNumber+1&&after.runSeed===a.seed&&!after.replay,'completed restart scope');
+      const retention=planFirstClearRetirement(j.retention,j.save,j.rewards,c);
+      const rewards=initializeEncounterRewards(candidate.save,c);
+      check(!lifecycleEqual(rewards.pending.scope,j.rewards.pending.scope),'safe transition reused scope');
+      next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:[]},rewards,retention,death:null};
+    }else if(a.kind==='begin-extraction'||a.kind==='cancel-extraction'){
       check(candidate.receipts.length===0&&candidate.settlementFacts.length===0&&lifecycleEqual(candidate.save.ledger,j.save.ledger)&&lifecycleEqual(candidate.save.profile,j.save.profile)&&lifecycleEqual(candidate.save.survival,j.save.survival),'extraction control mutation');
       const rewards=validateEncounterRewards({...j.rewards,revision:candidate.save.revision},candidate.save,c);
       next={...base,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:[]},rewards,death:null};

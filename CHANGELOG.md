@@ -216,3 +216,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.4d.3: isolated561/561 including final extraction kill; exact runtime/tests integrated, official CI pending (LOG-0105).
 
 - P05-01b.4d.4: d.3 official561/561; staged floor/configuration guard, no payout (LOG-0106).
+
+- P05-01b.4d.4: isolated567/567; exact guarded floor/configuration runtime/tests integrated, official CI pending; b.5 handoff (LOG-0107).

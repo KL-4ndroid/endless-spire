@@ -148,7 +148,7 @@ test('validated archived milestone survives actual later death and restart',()=>
 });
 test('activation CAS conflict and unsupported lifecycle cannot overwrite saved data',()=>{
   const {s,c}=fixture(),store=enabled(s,c),bytes=store.read();
-  assert.throws(()=>apply(store,c,{kind:'advance'}),/not integrated/);assert.equal(store.read(),bytes);
+  assert.throws(()=>apply(store,c,{kind:'advance'}),/floor not cleared/);assert.equal(store.read(),bytes);
   const old=reOpen(createProfileJournal(s,c),c),adapter={read:()=>old.read(),compareAndSwap:()=>false};
   assert.throws(()=>activateLifecycleJournal(adapter,0,c),/compare-and-swap/);assert.equal(old.read(),createProfileJournal(s,c));
 });
@@ -285,4 +285,69 @@ test('nonlethal player damage cancels channel without retiring rewards',()=>{
       assert.equal(snap(out.save,c).phase,'fighting');assert.equal(snap(out.save,c).extractionStartedTick,null);assert.equal(out.retreat,undefined);assert.equal(out.death,null);assert.equal(out.save.ledger.retiredKills,low.ledger.retiredKills);return;
     }p=t.save;
   }throw Error('no actual nonlethal damage');
+});
+
+test('newly earned ordinary pending blocks advance and backtrack without mutating bytes or acknowledgement',()=>{
+  const {c,bytes,j}=clearRetreatFixture(),store=reOpen(bytes,c);
+  assert.equal(j.rewards.pending.entries.filter(e=>e.fact.kind==='kill').length,20);
+  for(const action of [{kind:'advance'},{kind:'backtrack',floor:1}]){
+    let writes=0;const adapter={read:()=>store.read(),compareAndSwap:()=>{writes++;return false;}};
+    assert.throws(()=>commitLifecycleProfileAction(adapter,j.save.revision,action,c),/ordinary pending rewards require pickup/);
+    assert.equal(writes,0);assert.equal(store.read(),bytes);assert.deepEqual(open(store,c),j);
+  }
+});
+test('historical clear activation allows advance once with no history payout and preserves exact permanent profile',()=>{
+  const {c,j}=clearRetreatFixture(),store=enabled(j.save,c),before=open(store,c),action={kind:'advance'};
+  assert.equal(before.rewards.pending.entries.length,0);assert.equal(before.retention.legacyThroughFloor,1);
+  const bytes=store.read();assert.throws(()=>commitLifecycleProfileAction(fault(store,false),j.save.revision,action,c),/fault/);assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,true),j.save.revision,action,c),/fault/);
+  const persisted=store.read(),reopened=reOpen(persisted,c),ack=commitLifecycleProfileAction(reopened,j.save.revision,action,c),out=ack.journal;
+  assert.equal(ack.status,'already-committed');assert.deepEqual(out.save,plain(j.save,action,c).save);
+  assert.equal(snap(out.save,c).floor,2);assert.equal(out.save.ledger.retiredKills,j.save.ledger.retiredKills+20);
+  assert.deepEqual(out.retention,before.retention);assert.deepEqual(out.rewards.pending.entries,[]);assert.deepEqual(out.save.profile,j.save.profile);
+  assert.equal(reopened.read(),persisted);assert.throws(()=>apply(reopened,c,{kind:'advance'}),/floor not cleared/);
+});
+test('safe backtrack uses new replay scope, no forward skip or repeat milestone',()=>{
+  const {c,j}=clearRetreatFixture(),store=enabled(j.save,c),advanced=apply(store,c,{kind:'advance'}).journal;
+  const bytes=store.read();assert.throws(()=>apply(store,c,{kind:'backtrack',floor:2}),/backtrack target/);assert.equal(store.read(),bytes);
+  const action={kind:'backtrack',floor:1},replay=apply(store,c,action).journal;
+  assert.deepEqual(replay.save,plain(advanced.save,action,c).save);assert.equal(snap(replay.save,c).replay,true);assert.equal(replay.rewards.pending.scope.encounterSerial,1);
+  assert.deepEqual(replay.save.survival,advanced.save.survival);assert.deepEqual(replay.retention,advanced.retention);
+  apply(store,c,{kind:'start'});
+  for(let i=0;i<1500;i++){const a=open(store,c);if(snap(a.save,c).phase==='floor-cleared'){
+    assert.deepEqual(a.save.ledger.firstClearIds,advanced.save.ledger.firstClearIds);assert.deepEqual(a.save.survival,advanced.save.survival);assert.deepEqual(a.retention,advanced.retention);assert.equal(a.rewards.pending.entries.length,20);
+    assert.ok(a.rewards.pending.entries.every(e=>e.fact.kind==='kill'&&e.fact.receiptId.includes('/replay-1/')));
+    const bytes=store.read();assert.throws(()=>apply(store,c,{kind:'advance'}),/ordinary pending rewards require pickup/);assert.equal(store.read(),bytes);
+    console.log('safe transition replay coverage',JSON.stringify({floor:1,replaySerial:1,ordinary:a.rewards.pending.entries.length,frontier:a.save.survival.frontier}));return;
+  }apply(store,c,command(a.save,c));}throw Error('replay clear timeout');
+});
+test('preparation configuration preserves intrinsic assets, reward coverage and reloads exact ack',()=>{
+  const {c,j}=clearRetreatFixture(),store=enabled(j.save,c);apply(store,c,{kind:'advance'});
+  for(const action of [{kind:'talent-change',allocate:['strength-1'],refund:[]},{kind:'talent-reset'},{kind:'socket',itemId:'w',socketId:'s0',gemId:null},{kind:'socket',itemId:'w',socketId:'s0',gemId:'g0'},{kind:'unequip',slot:'weapon'},{kind:'equip',itemId:'w',slot:'weapon',confirmOffhandReturn:false}]){
+    const before=open(store,c),expected=plain(before.save,action,c),ack=apply(store,c,action),out=ack.journal;
+    assert.deepEqual(out.save,expected.save);assert.deepEqual(out.rewards.pending,before.rewards.pending);assert.deepEqual(out.retention,before.retention);
+    assert.deepEqual(out.save.profile.gems,before.save.profile.gems);assert.deepEqual(out.save.profile.resources,before.save.profile.resources);assert.deepEqual(out.save.ledger,before.save.ledger);
+    assert.deepEqual(open(reOpen(store.read(),c),c),out);
+    assert.equal(commitLifecycleProfileAction(store,before.save.revision,action,c).status,'already-committed');
+  }
+  const ready=open(store,c);assert.equal(ready.save.profile.equipment.equipped.weapon,'w');assert.deepEqual(ready.save.profile.equipment,j.save.profile.equipment);
+  const started=apply(store,c,{kind:'start'}).journal;assert.ok(started.save.encounterGrowth);assert.equal(snap(started.save,c).phase,'fighting');
+});
+test('configuration failures and combat-phase changes cannot consume rewards or mutate store',()=>{
+  const {s,c}=fixture(),store=enabled(s,c),bytes=store.read();
+  for(const action of [{kind:'socket',itemId:'w',socketId:'bad',gemId:'g0'},{kind:'equip',itemId:'missing',slot:'weapon',confirmOffhandReturn:false},{kind:'talent-change',allocate:['strength-2'],refund:[]}]){
+    assert.throws(()=>apply(store,c,action));assert.equal(store.read(),bytes);
+  }
+  apply(store,c,{kind:'start'});const fighting=store.read();
+  for(const action of [{kind:'talent-reset'},{kind:'unequip',slot:'weapon'},{kind:'socket',itemId:'w',socketId:'s0',gemId:null},{kind:'restart',seed:9}]){
+    assert.throws(()=>apply(store,c,action));assert.equal(store.read(),fighting);
+  }
+});
+test('archived first-clear survives legal safe transitions and configuration after real retreat',()=>{
+  const {c,bytes}=clearRetreatFixture(),store=reOpen(bytes,c),retreated=apply(store,c,{kind:'retreat'}).journal;
+  assert.equal(retreated.retention.entries.length,1);
+  apply(store,c,{kind:'talent-reset'});apply(store,c,{kind:'start'});
+  // A previous earned milestone must remain archived even on a new run.
+  const j=open(store,c);assert.deepEqual(j.retention,retreated.retention);assert.deepEqual(j.rewards.excludedReceiptIds,['p1/first-clear/1']);
+  assert.equal(j.save.profile.highestCleared,1);assert.equal(j.save.profile.deathCount,0);
 });
