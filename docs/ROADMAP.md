@@ -89,3 +89,5 @@ LOG-0060: official 374/374 confirmed, authorized stable-core checkpoint merge pr
 LOG-0061: PR #2 merged, main fac952ec8479c768c36eab97be931fadff7d4619 validated 374/374, tag v0.5-core-checkpoint.1. Next feature/v0.5-loot, P05-01b TODO; verify new branch CI before implementation. No release claim.
 
 LOG-0088: P05-01b.1/b.2 acceptance candidate 486/486, exact blob integrated; owner-authorized checkpoint merge pending official integrated CI. Next b.3 reward definitions; no payout/storage/balance/device or release claim.
+
+LOG-0089: PR #3 merged and main verified486/486. New rewards branch; b.3a detached rules staged; b.3b real facts and b.4/b.5, original gates remain.

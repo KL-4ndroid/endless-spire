@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   core-baseline:
-    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/v0.1-core' || github.head_ref == 'feature/v0.5-loot'))
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/v0.1-core' || github.head_ref == 'feature/v0.5-loot' || github.head_ref == 'feature/v0.5-rewards'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,3 +40,15 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Verify isolated P05-01b.3a candidate
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-rewards'
+        run: |
+          cp candidates/p05-01b3a/loot.ts.txt packages/core/src/loot.ts
+          cp candidates/p05-01b3a/additional-rewards.ts.txt packages/core/src/additional-rewards.ts
+          cp candidates/p05-01b3a/additional-rewards.test.mjs.txt packages/core/tests/additional-rewards.test.mjs
+          git hash-object packages/core/src/loot.ts packages/core/src/additional-rewards.ts packages/core/tests/additional-rewards.test.mjs
+          git add -N packages/core/src/additional-rewards.ts packages/core/tests/additional-rewards.test.mjs
+          git diff --check
+          npm run typecheck
+          npm run test
+          npm run test:push-docs
