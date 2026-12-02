@@ -123,10 +123,23 @@ test('capacity failure after a successful batch preserves prior assets and remai
   const a=id(withItems[0]),z=id(withItems[1]);commit(b,[a],0);const bytes=b.m.read();assert.throws(()=>commit(b,[z],1),/capacity/);assert.equal(b.m.read(),bytes);assert.equal(b.m.writes(),1);audit(b,open(b),[a]);
 });
 test('resource overflow after a successful claim does not consume the overflowing bundle',()=>{
-  const f=played(),j=readLifecycleJournal(f.clear,f.c),entries=j.rewards.pending.entries,clear=entries.find(e=>e.fact.kind==='first-clear'),other=entries.find(e=>e.fact.kind==='kill'&&!e.additional.some(a=>a.kind==='resource'&&a.resource==='gold'));
-  assert.ok(clear&&other);assert.equal(clear.additional.find(a=>a.kind==='resource'&&a.resource==='gold').amount,10);
-  const altered=JSON.parse(f.clear);altered.save.profile.resources.gold=Number.MAX_SAFE_INTEGER-9;
-  const b=setup(canonical(altered),f.c);commit(b,[id(other)],0);const bytes=b.m.read();assert.throws(()=>commit(b,[id(clear)],1),/overflow/);assert.equal(b.m.read(),bytes);assert.equal(b.m.writes(),1);audit(b,open(b),[id(other)]);
+  const f=played(),j=readLifecycleJournal(f.clear,f.c),entries=j.rewards.pending.entries,clear=entries.find(e=>e.fact.kind==='first-clear'),other=entries.find(e=>e.fact.kind==='kill');
+  assert.ok(clear&&other);
+  const gold=e=>e.additional.filter(a=>a.kind==='resource'&&a.resource==='gold').reduce((n,a)=>n+a.amount,0);
+  const first=gold(other),second=gold(clear);
+  assert.ok(Number.isSafeInteger(first)&&first>=1);assert.equal(second,10);
+  // The actual kill always grants gold. Leave exactly its award as headroom,
+  // so that the first real transaction succeeds at MAX_SAFE_INTEGER.
+  const altered=JSON.parse(f.clear);altered.save.profile.resources.gold=Number.MAX_SAFE_INTEGER-first;
+  const b=setup(canonical(altered),f.c),r=commit(b,[id(other)],0);
+  assert.equal(r.status,'committed');assert.equal(r.journal.coverage.resources.gold,Number.MAX_SAFE_INTEGER);audit(b,r.journal,[id(other)]);
+  const bytes=b.m.read();let attempts=0;
+  const guarded={read:b.m.read,compareAndSwap:(a,z)=>{attempts++;return b.m.compareAndSwap(a,z);}};
+  assert.throws(()=>request(b,guarded,[id(clear)],1),/overflow/);
+  assert.equal(attempts,0);assert.equal(b.m.read(),bytes);assert.equal(b.m.writes(),1);
+  const reloaded=open({...b,m:memory(bytes)});assert.equal(reloaded.claimRevision,1);
+  assert.equal(reloaded.coverage.resources.gold,Number.MAX_SAFE_INTEGER);
+  assert.ok(reloaded.coverage.remainingActiveReceiptIds.includes(id(clear)));audit(b,reloaded,[id(other)]);
 });
 test('reloaded transaction rejects truncated bytes, cross-batch duplicates and modified placements before CAS',()=>{
   const f=played(),b=setup(f.clear,f.c),[a,z]=allEntries(b).map(id);commit(b,[a],0);commit(b,[z],1);const bytes=b.m.read(),corrupt=[bytes.slice(0,-1)];
