@@ -296,3 +296,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 c.4a (LOG-0130): isolated 656/656 passed; exact single-action asset/entitlement rebase source and tests integrated, official CI pending. Existing gameplay guard unchanged; no native pickup persistence or cross-floor commit yet.
 
 - V0.5 c.4b.1 (LOG-0132): isolated 668/668 passed; exact phase-gated explicit pickup command and tests integrated, official CI pending. Atomic same-snapshot pickup only; native continuous lifecycle and guard replacement still pending.
+
+- V0.5 c.4b.2a (LOG-0135): exact local recovered baseline plus candidate passed 680/680 across all named cases; integrated native same-encounter lifecycle source/test blobs unchanged. Remote CI pending; death, retirement and real-time performance remain deferred.
