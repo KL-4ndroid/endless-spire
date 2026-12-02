@@ -256,3 +256,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - PLAY-05b: native Node TypeScript strip-compatible Session constructor; acceptance pending.
 
 - PLAY-06a: validated ephemeral practice build candidate; mobile control proposal and acceptance gates, no mobile implementation yet.
+
+- PLAY-06b.1: PLAY-06a verified 618/618 and 7/7 Chromium; two-pointer mobile input candidate, manual casting and aim assist; acceptance pending.

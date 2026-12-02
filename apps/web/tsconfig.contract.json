@@ -9,7 +9,8 @@
     "src/runtime/combat-fx.ts",
     "src/runtime/tower-flow.ts",
     "src/runtime/session.ts",
-    "src/runtime/practice-build.ts"
+    "src/runtime/practice-build.ts",
+    "src/runtime/touch-input.ts"
   ],
   "compilerOptions": {
     "types": []

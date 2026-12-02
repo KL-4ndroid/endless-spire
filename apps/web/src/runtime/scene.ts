@@ -38,7 +38,7 @@ export function mountGame(parent: HTMLElement, session: Session, ready: () => vo
       this.lastReduced=session.reducedEffects;
       const labels=this.fxRenderer.draw(this.graphics,fx,f.camera,session.reducedEffects);
       parent.dataset.fxLabels=String(labels);parent.dataset.fxReceived=String(fx.received);parent.dataset.fxDropped=String(fx.dropped);parent.dataset.fxSparks=String(fx.sparks.length);parent.dataset.fxReduced=String(session.reducedEffects);parent.dataset.playerDamage=String(fx.playerDamage);
-      const aim=session.input.cursor();
+      const aim=session.inputSource==='touch'?session.touch.cursor():session.input.cursor();
       if(aim&&s.phase==='fighting'){const g=this.graphics;g.lineStyle(1,0xa7e9e4,.85);g.strokeCircle(aim.x,aim.y,8);}
       parent.dataset.renderTick=String(s.arena?.tick??0);
       parent.dataset.renderFloor=String(s.floor);parent.dataset.renderRun=String(s.runNumber);parent.dataset.renderPhase=s.phase;
@@ -48,6 +48,7 @@ export function mountGame(parent: HTMLElement, session: Session, ready: () => vo
       parent.dataset.renderTelegraphs=String(f.warnings.length);
       parent.dataset.renderSpawn=String(f.spawn?.positions.length??0);
       parent.dataset.playerX=String(f.player?.x??0);parent.dataset.playerY=String(f.player?.y??0);
+      parent.dataset.inputSource=session.inputSource;
       parent.dataset.acceptedCasts=String(session.casts);parent.dataset.impacts=String(session.impacts);
       // Read-only projection for automated browser diagnostics, not input or state authority.
       const target=f.enemies.find(e=>{const q=screenPoint(e.enemy,f.camera);return q.x>20&&q.x<780&&q.y>20&&q.y<460;});

@@ -2,6 +2,7 @@ import { CoreAdapter, type TowerView } from '../core/adapter.ts';
 import { FixedClock } from './clock.ts';
 import { starterBuild } from './starter.ts';
 import { DesktopInput } from './desktop-input.ts';
+import { TouchInput } from './touch-input.ts';
 import { CombatFx } from './combat-fx.ts';
 import { transition,type TowerAction } from './tower-flow.ts';
 import { defaultChoice,validatedChoice,type BuildChoice } from './practice-build.ts';
@@ -10,6 +11,10 @@ export class Session {
   readonly adapter = new CoreAdapter(42);
   readonly clock = new FixedClock();
   readonly input = new DesktopInput();
+  readonly touch = new TouchInput();
+  inputSource:'desktop'|'touch'='desktop';
+  selectInput(source:'desktop'|'touch'){if(this.inputSource!==source){this.input.reset();this.touch.reset();this.inputSource=source;}}
+  resetInput(){this.input.reset();this.touch.reset();}
   readonly fx = new CombatFx();
   reducedEffects=false;
   snapshot = this.adapter.snapshot();
@@ -27,7 +32,7 @@ export class Session {
   constructor(publish: (s: TowerView) => void,error: (message: string) => void) {this.publish=publish;this.error=error;}
   start(): void {
     if (this.failed || this.snapshot.phase !== 'preparation') return;
-    try { const build=this.build??starterBuild(); this.snapshot=this.adapter.startFloor(build);this.build=build;this.casts=0;this.impacts=0;this.input.reset();this.clock.reset();this.paused=false;this.publish(this.snapshot); }
+    try { const build=this.build??starterBuild(); this.snapshot=this.adapter.startFloor(build);this.build=build;this.casts=0;this.impacts=0;this.resetInput();this.clock.reset();this.paused=false;this.publish(this.snapshot); }
     catch (e) { this.fail(e); }
   }
   changeFloor(action:TowerAction):boolean{
@@ -37,16 +42,17 @@ export class Session {
   step(){
     const before=this.snapshot;
     const player=before.arena?.player;
-    const result=this.adapter.step(player?this.input.sample(player,this.build?.skills[0]?.id):{});
+    const skill=this.build?.skills[0];
+    const result=this.adapter.step(before.arena&&this.inputSource==='touch'?this.touch.sample(before.arena,skill?.id,skill?.definitionId==='summon-wisp'):player?this.input.sample(player,skill?.id):{});
     if(result.combat.castId!==null)this.casts++;
     this.impacts+=result.combat.impacts.length;
     this.snapshot=this.adapter.snapshot();
     this.fx.record(before,result,this.snapshot);
     return result;
   }
-  pause(): void { this.paused=true;this.clock.reset();this.input.reset(); }
+  pause(): void { this.paused=true;this.clock.reset();this.resetInput(); }
   suspend():void{this.pause();this.publish(this.snapshot);}
-  resume(visible:boolean): void { if (!this.failed && visible && this.snapshot.phase==='fighting') { this.clock.reset();this.input.reset();this.paused=false; } }
+  resume(visible:boolean): void { if (!this.failed && visible && this.snapshot.phase==='fighting') { this.clock.reset();this.resetInput();this.paused=false; } }
   fail(e: unknown): void { this.failed=true;this.pause();this.error(e instanceof Error ? e.message : String(e)); }
 }
 

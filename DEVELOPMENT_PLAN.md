@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-03  
-計畫修訂：124（LOG-0125）  
-目前里程碑：PLAY-05b 已驗收610/610＋瀏覽器5/5；PLAY-06a 構築候選，手機研究完成初稿。
+計畫修訂：125（LOG-0126）  
+目前里程碑：PLAY-06a 已驗收618/618＋瀏覽器7/7；PLAY-06b.1 手機輸入候選待驗收。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對 PLAY-06a exact CI 618單元＋7瀏覽器，通過後 PLAY-06b 手機基礎操作及驗收，才進入私有 PLAY-07。
+下一個任務：核對 PLAY-06b.1 exact CI 627單元＋8瀏覽器；通過後 PLAY-06b.2 手機版面。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -296,7 +296,7 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 ## PLAY LAB｜獨立前端工作包（分支內紀錄）
 - 固定已驗收 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165；核心 PR #5 持續獨立開發，不追蹤未驗收候選。
 - PLAY-00 DONE：TowerRun typed adapter、真實核心對照測試、獨立 CI；驗收需原核心565+guard10、adapter 6、strict typecheck 及範圍檢查。
-- PLAY-01 DONE：Phaser/React/Vite 環境與 lockfile；PLAY-02 DONE 場景；PLAY-03 DONE 桌機操作/HUD；PLAY-04 DONE 基礎特效；PLAY-05 DONE 高塔；PLAY-06 DOING Build UI／手機操作候選；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
+- PLAY-01 DONE：Phaser/React/Vite 環境與 lockfile；PLAY-02 DONE 場景；PLAY-03 DONE 桌機操作/HUD；PLAY-04 DONE 基礎特效；PLAY-05 DONE 高塔；PLAY-06a DONE Build UI；PLAY-06b.1 DOING 手機操作候選；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
 - 本分支 Rev/LOG 為 guard 相容的分支內流水號，非全專案分配；不得覆寫核心分支日誌。整合時由 owner 協調，保留兩條歷史，在最新 main 追加正式紀錄、引用前端原始 commit/LOG，重新核對 guard；未授權不得合併。
 - 暫僅 TowerRun in-memory combat，無永久資產、XP、拾取、存檔或瀏覽器驗收；所有原 release gates 保留。詳見 apps/web/PLAY_LAB.md。
 
@@ -329,3 +329,8 @@ Exact predecessor 7640abb0ae6fadbb560106a0e3c73aeeb7254cbf Actions 46925355951 b
 
 ## PLAY-06a — practice build candidate + mobile research
 PLAY-05b exact dbaa5622ce6bbc91f589e70c75556a8bba807e65 Actions 46926835023 jobs 143623950703/143623951161 success: 565 core +10 guard +35 web=610/610 zero fail/cancel/skip/todo; clean tracked lock, strict core/contract/web, Vite 3.55s, Chromium 5/5 (19.9s). Artifact 15631970379 inspected previous turn; death/retry verified. PLAY-05 DONE for desktop session lifecycle; full browser tower/balance and permanent profile gates remain. Recreate unpushed 19e621c14c0cd792f9ea07360219e6ffbf9076bd on same fixed parent, preserve explicit readonly constructor, candidate runtime/test bytes unchanged. Explicit preparation-only level-3 practice with two ephemeral talent points, original starter unchanged, three active choices, max three supports in linked white sockets, core compiler/TalentTree/isolated arena capability validation, inactive supports, preview stats, explicit apply, preserved choice on retry. Eight unit + two Chromium cases added (including summon and caller-array isolation); expected 618 unit +7 Chromium, not yet executed. No permanent grants or saves. Owner requests mobile research: add apps/web/MOBILE_PLAY.md, provisional two-thumb design with manual casting, optional aim assistance only during input, pointer capture/cancel, independent touch ownership, portrait and landscape without forced fullscreen, safe areas and explicit resume on rotation, tests and real-device gates. Propose PLAY-06b before private PLAY-07, no mobile code in this batch, no permission to publicly deploy. Core/lock/existing tests untouched, branch-local IDs, no merge. Next verify exact PLAY-06a CI then implement PLAY-06b in small increments.
+
+## PLAY-06b.1 — touch input candidate (owner approved mobile plan)
+PLAY-06a exact f1cef9fc72e92a3e486431dc08cade1a05e47754 Actions 46930250953 jobs 143636563069/143636562229 success: 565 core +10 guard +43 web=618/618, zero fail/cancel/skip/todo; strict core/contract/web checks, tracked lock, Vite 4.96s and 7/7 Chromium (32.9s). PLAY-06a DONE for ephemeral desktop build. Recreate unpushed 2318072df6f0a1de06f577dcb3197cbf7d41bedb on same accepted parent with all runtime/test bytes unchanged. Pure TouchInput with 15% analog dead zone, two independent pointer IDs, bounded directions, quick-tap queue, explicit cast/hold, stable visible living enemy aim assistance with deterministic tie-break, manual drag override, target tap, no automatic casts. Summon fallback uses player position; projectile without target or explicit aim emits no cast. Separate active input source, reset on switching, pause/restart/visibility/blur/resize; native pointer capture/cancel and scoped touch-action; existing desktop path intact. Basic coarse-pointer control strip below existing viewport, static joystick knob for this candidate (visual movement/compact orientation layout next). No real-device claim. Nine new unit cases plus Chromium CDP two-finger smoke, expected 627 unit +8 browser, not run yet. No core/lock/old tests changes, no deployment/merge. All original gates remain. Next verify exact mobile input CI, then PLAY-06b.2 responsive landscape/portrait HUD, thumb feedback and safe areas; PLAY-06b.3 real/emulated device gates.
+
+Candidate preflight: target selection occurs after switching active input source; coincident target never invents arbitrary projectile direction; add boundary test.

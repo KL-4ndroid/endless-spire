@@ -1,6 +1,6 @@
 import { DesktopInput, canvasPoint, isControl } from './desktop-input.ts';
 /** Events are scoped to focused game canvas/host, not the whole page. */
-export function bindDesktop(host:HTMLElement,input:DesktopInput,active:()=>boolean,suspend:()=>void):()=>void {
+export function bindDesktop(host:HTMLElement,input:DesktopInput,active:()=>boolean,suspend:()=>void,activate:()=>void=()=>{}):()=>void {
   const point=(e:PointerEvent)=>{
     const canvas=host.querySelector('canvas');
     return canvas?canvasPoint(e.clientX,e.clientY,canvas.getBoundingClientRect()):null;
@@ -8,11 +8,11 @@ export function bindDesktop(host:HTMLElement,input:DesktopInput,active:()=>boole
   const down=(e:KeyboardEvent)=>{
     if(e.code==='Escape'&&active()){e.preventDefault();suspend();return;}
     if(!isControl(e.code)||!active()||e.ctrlKey||e.metaKey||e.altKey)return;
-    e.preventDefault();input.keyDown(e.code,e.repeat);
+    e.preventDefault();if(!e.repeat)activate();input.keyDown(e.code,e.repeat);
   };
   const up=(e:KeyboardEvent)=>input.keyUp(e.code);
   const move=(e:PointerEvent)=>{if(e.pointerType==='mouse'&&active())input.aim(point(e));};
-  const press=(e:PointerEvent)=>{if(e.pointerType!=='mouse'||e.button!==0||!active())return;const p=point(e);if(!p)return;e.preventDefault();host.focus({preventScroll:true});input.press(p);};
+  const press=(e:PointerEvent)=>{if(e.pointerType!=='mouse'||e.button!==0||!active())return;const p=point(e);if(!p)return;e.preventDefault();activate();host.focus({preventScroll:true});input.press(p);};
   const release=(e:PointerEvent)=>{if(e.button===0&&e.pointerType==='mouse')input.release();};
   const leave=()=>input.aim(null);
   const clear=()=>input.reset();
