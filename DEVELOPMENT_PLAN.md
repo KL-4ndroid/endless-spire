@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：92（LOG-0093）  
-目前里程碑：V0.5 P05-01b.3正式504/504結案；b.4a待拾取獎勵契約隔離候選（不發放）。  
+計畫修訂：93（LOG-0094）  
+目前里程碑：V0.5 P05-01b.4a 待拾取契約候選516/516通過、兩個exact blobs整合（不發放）。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對b.4a候選516/516及exact blobs；正式整合CI後b.4b同tick生成與b.4c schema/CAS相容，b.4d終止生命週期；b.5及原gate保留。
+下一個任務：核對b.4a正式整合CI516/516；通過後b.4b同tick生成與完整receipt coverage/activation契約，再b.4c schema/CAS相容、b.4d終止生命週期；b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a待拾取資料契約候選，b.4b–d原子掉落、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a待拾取契約候選516/516通過並整合、正式CI待驗；b.4b–d原子掉落、b.5完整驗收待完成。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -228,3 +228,6 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 
 - rev 92 / LOG-0093：Official Actions 46790800532/job143152445556 exact 1a489ebf241dd18fb9656dcd899eb20e78db5661 completed success, 494 core +10 guard=504/504, strict typecheck, zero fail/cancelled/skipped/todo, reward-combat blob f510e48543847fa3d825cb5c7c3b785a59ec6dd8 matches; archive15562081591; b.3 pure-core accepted. Stage b.4a detached pending-rewards schema1/rule triple contract and 12 tests; expected 506 core +10 guard=516, candidate not yet run. No Profile/Journal schema, tick/CAS/payout/consumption or lifecycle change.
 Pending scope = profileId/runNumber/runSeed/floor/encounterSerial; at most 151 complete receipt bundles (150 kills +1 first clear), each max3 equipment and max3 additional records. Store pre-tick fact plus exact generated values, canonical order by receipt ID, versioned equipment/loot/additional policies; rederive both planners and verify canonical equality. Trusted caller provides allowed current receipt IDs, pre-level/cycle/frontier bounds and occupied item/gem IDs; membership, scope, duplicate receipt and pending/owned collisions fail closed; empty initialization never backfills historical receipts. Whole-bundle omission cannot be detected from membership alone; b.4b/c must enforce authoritative creation/coverage from activation boundary, same candidate/CAS and explicit migration; partial pickup/overflow later P05-01c. First-clear bundle included only with eligible non-replay receipt; lifecycle treatment to be defined b.4d, avoid losing once-only reward on transition; no current grants. 2M char bounded serialization; correctness-first full recomputation per receipt not a realtime performance claim. b.4a does not change existing save schema or assets.
+
+- rev 93 / LOG-0094：Actions 46794531664/job143165215518 exact 7058429e7e2552d1f43f4cc7fa506c804aca2d6d success: baseline 494 core +10 guard=504/504; isolated git diff --check, strict typecheck, 506 core +10 guard=516/516; both zero fail/cancelled/skipped/todo. Private baseline archive15562809576. Integrated exact tested pending-rewards.ts blob add527770631855768f379c85fda970ab9ff362a and pending-rewards.test.mjs blob 5ffc0c832229b457d79a928e7757357dbb0a81c5 unchanged. Diagnostics: 20 seeded tower fixture contexts, 1616 receipt bundles, 428 detached equipment, 1839 additional reward records; maximum 151 bundles; all 12 tests passed. Not actual combat entitlement or payout. Remove isolated candidate files/step, retain same-repo read-only CI; verify official integrated 516/516 before b.4b.
+Pending schema1/rule triple, scope, bounds, recomputation, duplicate and occupied-ID checks and empty historical initialization accepted as detached pure core. No profile/journal schema, actual tick/CAS, ownership, consumption or lifecycle change. Whole receipt-bundle omission cannot be detected from membership alone; b.4b must derive exact fresh receipt coverage from authoritative before/after candidate and activation baseline, b.4c persist/validate that coverage atomically and fail closed on inconsistent save or historical acknowledgement. b.4d must preserve once-only first-clear entitlement on transitions and explicitly handle uncollected ordinary drops; no silent deletion or grants. Partial pickup, overflow, durable browser migration, performance and balance remain original gates.

@@ -95,3 +95,5 @@ LOG-0089: PR #3 merged and main verified486/486. New rewards branch; b.3a detach
 LOG-0090: b.3a candidate 496/496, exact integrated rules; official CI pending. b.3b real facts and subsequent gates retained.
 
 LOG-0093: b.3 official504/504; staged b.4a pending reward contract; b.4b–d, b.5 and original gates retained.
+
+LOG-0094: b.4a candidate516/516, exact blobs integrated; official CI pending. b.4b complete receipt coverage and same-tick candidate, b.4c/d and original gates retained.
