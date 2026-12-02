@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：116（LOG-0117）  
-目前里程碑：V0.5 c.1 正式585/585完成；P05-01c.2 完整獎勵組領取候選待驗收。  
+計畫修訂：117（LOG-0118）  
+目前里程碑：V0.5 c.1 正式585/585完成；c.2 候選584/585核心，1項測試前置失敗已修正待回歸。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.2 隔離候選 CI（預期595/595）；通過後原樣整合並核對正式CI，再進c.3。保留所有Guard與gate。
+下一個任務：核對 c.2 修正後隔離CI（預期595/595）；完整通過才原樣整合，再核對正式CI與進c.3。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -303,3 +303,7 @@ Actions 46826749101/job143273599258 exact dd56290e29e8eb620047754dc4dfefd3765fa2
 
 ## LOG-0117 — c.2 reward claim candidate
 c.1 official integrated Actions 46829165591/job143281639507 completed success at 22047fdf99700ff1674500d3042ec6062bf54851: strict typecheck, 575 core +10 guard=585/585, zero fail/cancel/skip/todo, all 81 logged blobs match tree eb500d0f5e320b0f5ed3dd190e344105283858ce (106 tracked), both inventory blobs exact, archive15579407267. c.1 staged complete. c.2 isolated reward-claim candidate reads complete validated V5 journal bytes, expected revision and selected receipt IDs only; stable claim-v1 receipt identity across active/archive, sorted bundle placement, item/gem/reward collision rejection, resource safe integer and 128-key limit, entire-batch failure, detached remaining receipt coverage and deterministic replan, no arbitrary grant, XP or journal writes. Uses legacy assets projection only because V5 cannot contain stash or claims; cannot chain candidates, not persistent replay protection. c.3 must atomically consume and persist inventory, balances, coverage and CAS/ack; c.4 phase policy/actual pickup and guard replacement, c.5 safe configuration, c.6 actual full enabled ascent. Ten proposed tests using real V5 floor clear and retreat plus boundary/corruption cases, expected 585 core +10 guard=595. Local checkout unavailable per LOG-0038; isolated validation required before exact integration. Preserve all prior tests, original guards, P05-02 durability, P05-03 balance and original release gates. No main merge.
+
+
+## LOG-0118 — c.2 resource namespace fixture correction
+Actions 46831106918/job143288114377 exact 35577b2aa1ffbbcbf47a358690cfda74d83b7c84 failed isolated candidate: baseline strict typecheck, 575 core +10 guard=585/585, zero fail/cancel/skip/todo; all 81 logged blobs match tree f9d88b5d59c622bd98104bd34c94ac861324ba7d (108 tracked), archive15579448762. Candidate strict typecheck passed; exact source 3c4961572649e82dbdf9e1af7521a2fd9ab90d6d and test feb900e8163d9f91c3268f7d9e6a181acdde08ec; core584/585, fail1, zero cancel/skip/todo; candidate guard not executed because test command failed. Nine of ten new tests passed. Failure at resource namespace test assert.ok(entry): seed42 actual 1F clear has no craft-shard reward, so the capacity check was never reached. Replace only that unintegrated test fixture with guaranteed first-clear gold, validated 128 other keys rejects new gold, 128 keys including gold permits increment, 127 other keys permits adding gold to exactly128. No production/candidate source or old test changes; no capacity relaxation or skipped test. Ten candidate cases still expected 585 core +10 guard=595. Retain isolated CI, verify exact revised test blob and unchanged source; integrate only on full success. c.3–c.6, P05-02/03 and original release gates retained. Local checkout unavailable per LOG-0038; no main merge.

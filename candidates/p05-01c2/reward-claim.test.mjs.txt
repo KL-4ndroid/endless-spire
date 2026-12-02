@@ -67,11 +67,21 @@ test('resource integer overflow rejects whole bundle; exact maximum is valid',()
   const edge=altered(f,x=>{x.save.profile.resources.gold=limit-10;});
   assert.equal(planRewardClaim(edge,f.j.save.revision,[id(f.first)],f.c,100).resources.gold,limit);
 });
-test('resource namespace capacity rejects adding a new key at 128 keys',()=>{
-  const f=fixture(),entry=f.entries.find(e=>e.additional.some(a=>a.kind==='resource'&&a.resource==='craft-shard'));
-  assert.ok(entry);
-  const bytes=altered(f,x=>{x.save.profile.resources={gold:7,...Object.fromEntries(Array.from({length:127},(_,i)=>['r'+i,0]))};});
-  assert.throws(()=>planRewardClaim(bytes,f.j.save.revision,[id(entry)],f.c,100),/capacity/);
+test('resource namespace capacity rejects a new key but permits an existing key at 128 keys',()=>{
+  const f=fixture(),entry=f.first;
+  assert.equal(entry.additional.find(a=>a.kind==='resource'&&a.resource==='gold')?.amount,10);
+  const keys=n=>Object.fromEntries(Array.from({length:n},(_,i)=>['r'+i,0]));
+  const full=altered(f,x=>{x.save.profile.resources=keys(128);});
+  assert.equal(Object.keys(readLifecycleJournal(full,f.c).save.profile.resources).length,128);
+  assert.throws(()=>planRewardClaim(full,f.j.save.revision,[id(entry)],f.c,100),/claim resource capacity/);
+  const existing=altered(f,x=>{x.save.profile.resources={gold:7,...keys(127)};});
+  const r=planRewardClaim(existing,f.j.save.revision,[id(entry)],f.c,100);
+  assert.equal(Object.keys(r.resources).length,128);assert.equal(r.resources.gold,17);
+  assert.deepEqual(r.resources,{gold:17,...keys(127)});
+  const spare=altered(f,x=>{x.save.profile.resources=keys(127);});
+  const added=planRewardClaim(spare,f.j.save.revision,[id(entry)],f.c,100);
+  assert.equal(Object.keys(added.resources).length,128);assert.equal(added.resources.gold,10);
+  assert.deepEqual(added.resources,{gold:10,...keys(127)});
 });
 test('tampered pending amount or missing bundle fails authoritative validation',()=>{
   const f=fixture();
