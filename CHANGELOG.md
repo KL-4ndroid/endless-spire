@@ -188,3 +188,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.3b: b.3a official496/496; staged actual combat reward acceptance (8 tests), no payout (LOG-0091).
 
 - P05-01b.3b: 504/504 isolated regression; integrated exact actual combat reward acceptance test. No payout; official CI pending (LOG-0092).
+
+- P05-01b.3 official504/504; staged b.4a detached pending reward version/validation candidate, no payout (LOG-0093).

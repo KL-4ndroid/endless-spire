@@ -93,3 +93,5 @@ LOG-0088: P05-01b.1/b.2 acceptance candidate 486/486, exact blob integrated; own
 LOG-0089: PR #3 merged and main verified486/486. New rewards branch; b.3a detached rules staged; b.3b real facts and b.4/b.5, original gates remain.
 
 LOG-0090: b.3a candidate 496/496, exact integrated rules; official CI pending. b.3b real facts and subsequent gates retained.
+
+LOG-0093: b.3 official504/504; staged b.4a pending reward contract; b.4b–d, b.5 and original gates retained.
