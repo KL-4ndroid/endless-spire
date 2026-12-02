@@ -184,3 +184,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.1–b.2: PR #3 merged, main 486/486 verified; staged b.3a detached additional reward candidate (LOG-0089).
 
 - P05-01b.3a: 496/496 candidate regression; integrated exact tested detached gem/resource/first-clear reward rules and shared validator. No payout; official CI pending (LOG-0090).
+
+- P05-01b.3b: b.3a official496/496; staged actual combat reward acceptance (8 tests), no payout (LOG-0091).
