@@ -211,3 +211,6 @@ Official d.4 CI46713532979 exact72d6d077 458/458. Split d.5 into a detached gene
 
 ## LOG-0084 — legendary generation verified and integrated
 Actions46773345404 exact0aee14ff, baseline458/458 and candidate468/468, strict typecheck; three exact tested blobs integrated, isolation removed. Actual planner-derived definitions, winning draw replacement, legacy ordinary compatibility, collision and recomputation, inventory swap and existing profile asset round-trip verified. No payout or migration; official integration CI first, then d.5b actual generated multi-legendary builds and battle/restore. P05-01b DOING.
+
+## LOG-0085 — generated mixed legendary combat candidate
+Official d.5a CI46774325970 exact712445e4 468/468. Staged test-only mixed builds from fixed actual planner outputs, preserved generated graphs and validated socket/equip APIs; two weapon alternatives with shared jewelry, actual combined combat/ownership, swap, independent removal, grid/scan, active checkpoint and profile configuration/restore. Short stationary summon and ordinary armor explicitly fixtures; production summon compile check. Ten new tests pending478; no runtime, payout or schema change. P05-01b DOING.

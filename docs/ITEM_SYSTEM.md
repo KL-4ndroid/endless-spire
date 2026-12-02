@@ -86,3 +86,6 @@ Explicit equipment-instance-legendary-v1 API uses trusted existing boss draw0 pr
 
 ## LOG-0084 — legendary generation verified
 Candidate468/468 and strict typecheck; three exact tested blobs integrated. Explicit detached legendary policy verified for all four definitions from planner outputs, original quantity/ordinary siblings/v2 API unchanged, collision and exact-record recomputation, legal equipment swap and profile asset serialization. No historical entitlement proof or actual payout; caller must use trusted same-tick plans and all occupied IDs. Official integration CI pending; d.5b legal mixed builds and b.2e remain.
+
+## LOG-0085 — generated mixed builds candidate
+Four fixed 20F planner outputs, generated weapon graph unmodified except validated attachment; two legal weapon choices with shared ring/amulet, ordinary fixture armor. Test swap asset conservation, no dual weapon, profile preparation configuration and active restore, no historical entitlement claim or payout. Pending478 CI.

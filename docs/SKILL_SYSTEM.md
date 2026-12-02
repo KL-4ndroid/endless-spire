@@ -76,3 +76,6 @@ All four individual runtime effects officially458/458. d.5a explicit detached ge
 
 ## LOG-0084 — generation verified, combined combat next
 Full468/468 candidate regression verifies detached generation and asset round-trip; exact tested blobs integrated, no combat changes. d.5b must equip real generated items and use validated socket/level/link rules, test the two legal weapon alternatives with ring and amulet, effects and owned kill provenance, swap and active checkpoint/grid/scan compatibility. No payout; official integration CI pending.
+
+## LOG-0085 — mixed legendary combat candidate
+Test real generated bow/venom or wand/chain, shared Rotbreath/Soul Ember, independent chest poison and helmet summon; combined arena events, attribution and independent removal, grid/scan and active checkpoint. Short stationary summon explicitly a test fixture, production definition compile retained. No runtime/tuning change, pending478 CI.

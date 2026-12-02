@@ -172,3 +172,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.5a: staged explicit detached legendary generation, unchanged v2 API, winning draw replacement, recomputed record validation and profile asset serialization tests. Official d.4 458/458 verified; candidate only, no payout (LOG-0083).
 
 - P05-01b.2d.5a: integrated exact tested detached legendary generation and asset validation after first full468/468 candidate regression. Existing v2 API and profile asset round-trip preserved; no actual settlement/payout (LOG-0084).
+
+- P05-01b.2d.5b: staged ten generated mixed legendary battle, swap, independent effect and active restore tests. Official d.5a 468/468 verified; test-only candidate, no payout (LOG-0085).
