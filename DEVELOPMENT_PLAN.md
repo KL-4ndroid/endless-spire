@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：115（LOG-0116）  
-目前里程碑：V0.5 P05-01c.1 隔離候選585/585通過，原樣整合後正式CI待核對。  
+計畫修訂：116（LOG-0117）  
+目前里程碑：V0.5 c.1 正式585/585完成；P05-01c.2 完整獎勵組領取候選待驗收。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對正式整合CI 585/585及兩個核心/測試blob，再進c.2完整獎勵組領取候選；原始Guard與全部gate保留。
+下一個任務：核對 c.2 隔離候選 CI（預期595/595）；通過後原樣整合並核對正式CI，再進c.3。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -299,3 +299,7 @@ Main merge a37bb1c45bfa6572e6c7e78b91539e583c1c4165 (PR #4 merged), Actions 4682
 
 ## LOG-0116 — c.1 inventory acceptance
 Actions 46826749101/job143273599258 exact dd56290e29e8eb620047754dc4dfefd3765fa29d completed success: baseline 565 core +10 guard=575/575; isolated strict typecheck and 575 core +10 guard=585/585; both zero failed/cancelled/skipped/todo. Exact checkout and all 79 logged baseline blobs match immutable tree 58b0131c990eb27242806e476b8b0d9e694b5c99; private baseline archive15578274143. All ten new inventory tests passed. Integrate exact tested inventory.ts blob e53032f1afc47692784b597e83691defc5b41b20 and inventory.test.mjs blob 5da5fe911092948a882ccdb96b5b65c4e3cab709 unchanged into packages/core/src and tests. Remove temporary isolated files/step, restore 10-minute official read-only workflow with inventory branch eligibility preserved. Existing tests unchanged. c.1 isolated acceptance complete; official integrated 585/585 still required. Inventory schema1 is detached candidate only; legacy projection, global socket gem/item ownership, bag-first overflow, atomic candidate rejection and canonical roundtrip verified under supplied test contexts; no persistent journal migration, actual pickup, resource payout or ownership commit. Capacity limits provisional, not final balance; no local full regression per LOG-0038. Next c.2 only after official integrated CI: whole receipt bundle candidate from validated active pending/first-clear retention, resource safe integer conservation, explicit claim identity, no duplicate or arbitrary input payout; preserve activation exclusions and guard, c.3 journal/claim coverage, c.4 combat integration, c.5 safe config, c.6 enabled 1–20F, P05-02 IndexedDB, P05-03 economy and original release gates. No main merge.
+
+
+## LOG-0117 — c.2 reward claim candidate
+c.1 official integrated Actions 46829165591/job143281639507 completed success at 22047fdf99700ff1674500d3042ec6062bf54851: strict typecheck, 575 core +10 guard=585/585, zero fail/cancel/skip/todo, all 81 logged blobs match tree eb500d0f5e320b0f5ed3dd190e344105283858ce (106 tracked), both inventory blobs exact, archive15579407267. c.1 staged complete. c.2 isolated reward-claim candidate reads complete validated V5 journal bytes, expected revision and selected receipt IDs only; stable claim-v1 receipt identity across active/archive, sorted bundle placement, item/gem/reward collision rejection, resource safe integer and 128-key limit, entire-batch failure, detached remaining receipt coverage and deterministic replan, no arbitrary grant, XP or journal writes. Uses legacy assets projection only because V5 cannot contain stash or claims; cannot chain candidates, not persistent replay protection. c.3 must atomically consume and persist inventory, balances, coverage and CAS/ack; c.4 phase policy/actual pickup and guard replacement, c.5 safe configuration, c.6 actual full enabled ascent. Ten proposed tests using real V5 floor clear and retreat plus boundary/corruption cases, expected 585 core +10 guard=595. Local checkout unavailable per LOG-0038; isolated validation required before exact integration. Preserve all prior tests, original guards, P05-02 durability, P05-03 balance and original release gates. No main merge.
