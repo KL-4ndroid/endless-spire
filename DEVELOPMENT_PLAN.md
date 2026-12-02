@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：117（LOG-0118）  
-目前里程碑：V0.5 c.1 正式585/585完成；c.2 候選584/585核心，1項測試前置失敗已修正待回歸。  
+計畫修訂：118（LOG-0119）  
+目前里程碑：V0.5 c.1 正式完成；c.2 隔離候選595/595通過，原樣整合後正式CI待核對。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.2 修正後隔離CI（預期595/595）；完整通過才原樣整合，再核對正式CI與進c.3。保留所有Guard與gate。
+下一個任務：核對 c.2 正式整合CI 595/595及兩個核心/測試blob，再進c.3a V6資料結構與V5無損遷移；保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -307,3 +307,7 @@ c.1 official integrated Actions 46829165591/job143281639507 completed success at
 
 ## LOG-0118 — c.2 resource namespace fixture correction
 Actions 46831106918/job143288114377 exact 35577b2aa1ffbbcbf47a358690cfda74d83b7c84 failed isolated candidate: baseline strict typecheck, 575 core +10 guard=585/585, zero fail/cancel/skip/todo; all 81 logged blobs match tree f9d88b5d59c622bd98104bd34c94ac861324ba7d (108 tracked), archive15579448762. Candidate strict typecheck passed; exact source 3c4961572649e82dbdf9e1af7521a2fd9ab90d6d and test feb900e8163d9f91c3268f7d9e6a181acdde08ec; core584/585, fail1, zero cancel/skip/todo; candidate guard not executed because test command failed. Nine of ten new tests passed. Failure at resource namespace test assert.ok(entry): seed42 actual 1F clear has no craft-shard reward, so the capacity check was never reached. Replace only that unintegrated test fixture with guaranteed first-clear gold, validated 128 other keys rejects new gold, 128 keys including gold permits increment, 127 other keys permits adding gold to exactly128. No production/candidate source or old test changes; no capacity relaxation or skipped test. Ten candidate cases still expected 585 core +10 guard=595. Retain isolated CI, verify exact revised test blob and unchanged source; integrate only on full success. c.3–c.6, P05-02/03 and original release gates retained. Local checkout unavailable per LOG-0038; no main merge.
+
+
+## LOG-0119 — c.2 reward claim acceptance
+Actions 46834642234/job143299957743 exact 67a6153bd81af155ef43c1b172b1fc1a36ee0bae completed success: baseline strict typecheck, 575 core +10 guard=585/585; corrected isolated strict typecheck, 585 core +10 guard=595/595; both zero fail/cancel/skip/todo. All 81 logged baseline blobs match immutable tree ef02c5208bd0383180ded08e94f6a4e566c3c4f1 (108 tracked), archive15582112905. All ten new claim tests passed, including corrected resource namespace boundary (128 other keys rejects adding gold, existing key increment at128 and new key at127 accepted), actual enabled 1F clear/retreat and bundle conservation. Integrate unchanged exact tested reward-claim.ts blob 3c4961572649e82dbdf9e1af7521a2fd9ab90d6d and reward-claim.test.mjs blob e1690a6aa038903a18c55ec801329212fc76d784. Remove isolated files and temporary workflow step, restore10-minute official read-only workflow, retain inventory branch eligibility. No old core or test changes. c.2 isolated acceptance complete; official integrated595/595 still required. This is a detached candidate from validated V5 bytes, NOT asset ownership commit, persisted claim/replay protection or a phase policy; no chaining candidate balances, no reroll/XP grant, no reinitialization. Proposed next subdivision c.3a explicit V6 envelope/V5 lossless migration, c.3b claim and coverage/ownership validators, c.3c atomic CAS and ack, c.3d fault/reload/corruption/competition acceptance; design boundaries subject to validation. Preserve original guards and c.4 actual lifecycle pickup, c.5 safe configuration, c.6 actual full enabled ascent, P05-02 IndexedDB, P05-03 economy and original release gates. Local full regression unavailable per LOG-0038; no main merge.
