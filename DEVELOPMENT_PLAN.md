@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：99（LOG-0100）  
-目前里程碑：V0.5 b.4d.1首次突破保留候選545/545通過、兩個exact blobs整合（不發放）。  
+計畫修訂：100（LOG-0101）  
+目前里程碑：V0.5 b.4d.1正式545/545；d.2死亡/重啟原子Journal V5隔離候選。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對b.4d.1正式整合CI545/545；通過後d.2死亡/重啟與首次突破保留原子Journal、d.3撤退/撤離、d.4樓層/配置；b.5及原gate保留。
+下一個任務：核對d.2候選553/553及exact blobs、正式整合CI後d.3撤退/撤離、d.4樓層/配置；b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1保留契約候選545/545通過並整合、正式CI待驗；d.2–4生命週期、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1正式545/545；d.2死亡/重啟候選、d.3–4生命週期、b.5完整驗收待完成。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -249,3 +249,6 @@ Proposed first-clear retention independent of encounter expiry; retain only earn
 
 - rev 99 / LOG-0100：Actions 46801397330/job143188444438 exact 75bce38fd5c6e1584d23fb276cb8e162dc21e027 success: baseline 527 core +10 guard=537/537; isolated git diff --check, strict typecheck, 535 core +10 guard=545/545; both zero fail/cancelled/skipped/todo. Private baseline archive15566618474. Integrated exact tested first-clear-retention.ts blob 5d4e0a00d15f6b9ff7a4b4c815e5f7690e908968 and first-clear-retention.test.mjs blob bed947f7a917df431b701e0eda9ef20fcf617d04 unchanged. Actual boosted 1–2F fixture diagnostic: 2 archived bundles, 3 additional reward records. All 8 tests passed. Remove isolated candidate files/step; retain existing read-only CI. Verify official integrated 545/545 before b.4d.2.
 Detached first-clear retention contract only: exclusive active/archive coverage of all post-activation first-clear receipts, immutable legacy frontier, max20 entries, exact recomputation, no historical backfill or ownership. Isolated tests compose actual profile transitions but do not commit the archive with Journal V4. Next d.2 must explicitly version and atomically persist retention plus current encounter, handle death tick receipt/XP authority, ordinary pending expiry and restart while preserving first-clear entitlement, latest ack and legacy compatibility; no reactivation on reload, no silent loss of committed assets. Use explicit disposition checks for final death tick, stale/fault/lost ack; preserve legacy paths, no proof against coordinated edits. d.3 retreat/extraction, d.4 advance/backtrack/config and non-silent ordinary drop handling, b.5 full acceptance, P05-01c pickup/overflow, P05-02 durable IndexedDB, P05-03 economy and all original gates remain.
+
+- rev 100 / LOG-0101：Official Actions 46802320400/job143191608425 exact 34b7e6a86205476b632b3ae2059630e23c0c7563 success, 535 core +10 guard=545/545, strict typecheck, zero fail/cancelled/skipped/todo, both d.1 blobs match, archive15567555476. Stage d.2 Journal V5 lifecycle extension to profile-transaction.ts and 8 tests; expected 543 core +10 guard=553. Explicit CAS activation v1–v4 to V5, existing APIs unchanged; atomic profile/ledger/retention/encounter/terminal disposition/ack. Death authoritative tick XP retained; reconstruct full old-cycle pending incl any fresh kills before explicit ordinary expiry, exact partition of active kill ledger into historical excluded and expired; first-clear entitlement validated separately. Restart from defeated retires active ledger once, new scope, retains permanent profile/streak reset and archive. No ownership or pickup.
+V5 opt-in staged only. Death disposition persists exact receipt IDs until restart, not a lifetime history of expired item values; old ledger retirement still authoritative. Legacy defeated profile must restart via legacy path before explicit activation. Normal start/step currently probes and recomputes accepted candidate, correctness-first not realtime. Fresh lethal-tick kills handled by exact delta/pre-context path; simultaneous lethal kill fixture still needed if diagnostic finalTickKills=0. Archive persistence test uses actual previously verified clear/advance fixture, not yet V5 advance. d.3 retreat/extraction, d.4 advance/backtrack/config/completed restart and non-silent ordinary drop handling remain; P05-01c pickup/overflow, P05-02 durable browser storage, P05-03 economy, b.5 full acceptance. No coordinated local save tamper proof, no local full regression. Candidate CI required before integration.
