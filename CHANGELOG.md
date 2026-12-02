@@ -238,3 +238,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - PLAY-00: typed real-core presentation adapter and isolated contract tests; no playable browser build yet.
 
 - PLAY-01a: browser stack candidate with genuine TowerRun session, fixed-tick clock and Chromium smoke; acceptance pending.
+
+- PLAY-01b: verify exact CI-produced lock and reproducible install; no runtime change, acceptance pending.
