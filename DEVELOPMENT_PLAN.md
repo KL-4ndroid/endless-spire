@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：112（LOG-0113）  
-目前里程碑：V0.5 b.5d候選575/575通過，原子交易與異常防護驗收整合；正式CI待核對。  
+計畫修訂：113（LOG-0114）  
+目前里程碑：V0.5 P05-01b 純核心分階段驗收結案（正式575/575）；P05-01c待開發。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對b.5d正式整合CI 575/575及exact blob；b.5e最終PR審查、階段結案及P05-01c交接。P05-01c前保留普通掉落guard。
+下一個任務：核對結案文件Commit與CI、PR #4保留Draft待owner決定是否合併；讀docs/HANDOFF_P05_01C.md後開始P05-01c.1。原始拾取guard與後續gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1正式545/545；d.2正式554/554；d.3正式561/561；d.4樓層/配置候選567/567通過並整合（普通掉落guard；正式CI待驗）、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DONE | 第二批純核心分階段驗收完成：b.1–b.5，正式565 core+10 guard=575/575；尚非正式拾取、持久化或完整reward-enabled ascent，保留普通掉落guard及原始gate；PR #4 draft未合併。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -288,3 +288,6 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 
 
 - rev 112 / LOG-0113：Actions 46820297860/job143252054876 exact 15786146b0226964c9795dd01db3a1a027a123d6 success: baseline 562 core +10 guard=572/572, isolated git diff --check, strict typecheck, 565 core +10 guard=575/575, zero fail/cancelled/skipped/todo for both suites; private archive15575514157. Integrate exact tested lifecycle-journal.test.mjs blob 7559537b7fb4c090925d59a573819a479aef2a4f; remove candidate and restore original 10-minute official read-only workflow. Actual clear retreat CAS/prewrite/lost ack/retry diagnostics ordinary20, retained1, conflictAttempts1, retryWrites0; competing same-revision actual combat CAS attempts1, winningReceipts1, losingCandidateReceipts1, revision22; corruption active8/archived6/writes0. No runtime change, reactivation, pickup, payout or checkpoint edits. Memory adapter only; no IndexedDB durability or coordinated historical tamper proof. b.5d candidate acceptance complete; verify official integrated 565 core +10 guard=575/575 and exact blob before b.5e final review/closeout. P05-01c handoff draft blob 5fba19729b62dbf4e76071e78f06f186261357e0 remains provisional until final head/CI verified; no c implementation started. Original ordinary pending guard, full reward-enabled 1–20F/pickup, P05-01c–f, P05-02 durability, P05-03 economy and device/browser/build/lint/e2e/release gates retained. No local checkout per LOG-0038; no main merge.
+
+
+- rev 113 / LOG-0114：Official Actions 46822394289/job143259079603 exact 96e3578eaa2ee2597e66af187d78f24cc0dd9c48 success: strict typecheck, 565 core +10 guard=575/575, zero fail/cancelled/skipped/todo; exact lifecycle-journal blob 7559537b7fb4c090925d59a573819a479aef2a4f, private archive15576831798. All 79 logged blobs in workflow's selected tracked paths match immutable tree 3f5c848c7f12bad8a5d3bf319536fc0939fe2914 (28 core TS, 44 test files including guard); 103 total tracked blobs, remaining 24 docs/workflow not individually listed in CI. No candidate files. b.5d actual retreat ordinary20/retained1/conflictAttempts1/retryWrites0; competing CAS attempts1/winningReceipts1/losingCandidateReceipts1/revision22; corruption active8/archived6/writes0. PR #4 at tested head 25 commits ahead, 0 behind main, 24 changed files (6 core, 7 tests +1435 lines/zero deletions, 10 docs, 1 workflow adding branch eligibility only). Reviewed six changed reward modules, including V5 decode/activation/commit path (scope and targeted static review, not independent external security audit). b.5a–e staged core acceptance complete; P05-01b DONE only in pure-core staged scope, P05-01 parent stays DOING; no main merge or ready-for-review change. b.5b actual legacy 1–20F 1596 owned kills + independent V5 20F boss/first-clear (not full enabled ascent); b.5c natural90 ticks/91 reloads and continuous V5 lifecycle; b.5d memory CAS not IndexedDB. P05-01c must add explicit ownership/claim coverage, overflow and full enabled ascent before replacing ordinary pending guard. No reactivation, no silent loss, no coordinated historical tamper proof. P05-01d–f, P05-02 durable storage, P05-03 economy and all original device/browser/build/lint/e2e/release gates remain. Local checkout unavailable per LOG-0038. Documentation-only closeout; verify new HEAD CI and unchanged core/test blobs before c implementation. New handoff docs/HANDOFF_P05_01C.md; proposed c.1–c.6 subdivision, decisions remain provisional.
