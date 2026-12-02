@@ -4,7 +4,8 @@
     "src/core/**/*.ts",
     "src/runtime/battle-view.ts",
     "src/runtime/clock.ts",
-    "src/runtime/starter.ts"
+    "src/runtime/starter.ts",
+    "src/runtime/desktop-input.ts"
   ],
   "compilerOptions": {
     "types": []

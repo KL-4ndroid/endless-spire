@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+test('desktop movement, actual casting and focus-safe pause',async({page},info)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');const v=page.getByTestId('viewport');
+ await expect(v).toHaveAttribute('data-ready','true',{timeout:30000});
+ await page.getByRole('button',{name:'開始 1F 測試'}).click();
+ await expect(v).toBeFocused();
+ await page.keyboard.down('d');
+ await expect.poll(async()=>Number(await v.getAttribute('data-player-x'))).toBeGreaterThan(8);
+ await page.keyboard.up('d');
+ await expect.poll(async()=>Number(await v.getAttribute('data-render-enemies'))).toBeGreaterThan(0);
+ const canvas=page.locator('canvas');const bounds=await canvas.boundingBox();if(!bounds)throw new Error('Canvas missing');
+ const tx=Number(await v.getAttribute('data-target-x')),ty=Number(await v.getAttribute('data-target-y'));
+ await page.mouse.move(bounds.x+tx/800*bounds.width,bounds.y+ty/480*bounds.height);
+ await page.mouse.down();
+ await expect.poll(async()=>Number(await v.getAttribute('data-accepted-casts'))).toBeGreaterThan(0);
+ await page.mouse.up();
+ await expect.poll(async()=>Number(await v.getAttribute('data-impacts')),{timeout:5000}).toBeGreaterThan(0);
+ await expect(page.getByRole('progressbar',{name:'魔力'})).toBeVisible();
+ await page.keyboard.down('d');await page.keyboard.press('Escape');await page.keyboard.up('d');
+ await expect(page.getByTestId('paused')).toHaveText('已暫停');
+ const x=await v.getAttribute('data-player-x');
+ await page.getByRole('button',{name:'繼續'}).click();
+ await expect.poll(async()=>Number(await v.getAttribute('data-render-tick'))).toBeGreaterThan(15);
+ await page.waitForTimeout(250);expect(await v.getAttribute('data-player-x')).toBe(x);
+ await v.screenshot({path:info.outputPath('desktop-combat.png')});
+ await expect(page.getByRole('alert')).toHaveCount(0);expect(errors).toEqual([]);
+});
