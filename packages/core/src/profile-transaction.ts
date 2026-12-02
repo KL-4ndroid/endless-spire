@@ -195,3 +195,126 @@ export function commitRewardProfileAction(store:ProfileAtomicStore,expectedRevis
   check(store.compareAndSwap(previous,next),'compare-and-swap conflict');
   return {status:'committed',save:validated.save,receipts:candidate.receipts,rewards:validated.rewards};
 }
+
+
+// Staged Journal V5: retain first-clear entitlement and support terminal death.
+// Keep V1–V4 entrypoints unchanged. Later lifecycle batches extend V5 explicitly.
+import { initializeFirstClearRetention, validateFirstClearRetention, planFirstClearRetirement, type FirstClearRetention } from './first-clear-retention.ts';
+import { appendPendingRewards, type PendingContext } from './pending-rewards.ts';
+export const LIFECYCLE_JOURNAL_SCHEMA_VERSION=5;
+export const MAX_LIFECYCLE_JOURNAL_CHARS=MAX_REWARD_JOURNAL_CHARS+2*MAX_PENDING_CHARS+65_536;
+export type DeathDisposition=Readonly<{revision:number;excludedKillIds:readonly string[];expiredKillIds:readonly string[]}>;
+export type LifecycleJournal=Readonly<{schemaVersion:typeof LIFECYCLE_JOURNAL_SCHEMA_VERSION;save:ProfileSave;last:LastCommit|null;rewards:EncounterRewards|null;retention:FirstClearRetention;death:DeathDisposition|null}>;
+export type LifecycleCommitResult=Readonly<{status:'committed'|'already-committed';journal:LifecycleJournal;receipts:readonly Receipt[]}>;
+const lifecycleSorted=(ids:readonly string[])=>[...ids].sort();
+const lifecycleEqual=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
+function encodeLifecycle(j:LifecycleJournal):string{
+  const text=canonical(j);check(text.length<=MAX_LIFECYCLE_JOURNAL_CHARS,'lifecycle journal size');return text;
+}
+function decodeLifecycle(text:string,c:ProfileContent):LifecycleJournal{
+  const raw=parseCheckpoint(text,MAX_LIFECYCLE_JOURNAL_CHARS);
+  fields(raw,'death,last,retention,rewards,save,schemaVersion');
+  check(raw.schemaVersion===LIFECYCLE_JOURNAL_SCHEMA_VERSION&&object(raw.save)&&raw.save.schemaVersion===3,'lifecycle journal version');
+  const j=decode(canonical({schemaVersion:3,save:raw.save,last:raw.last}),c),tower=profileTowerSnapshot(j.save,c);
+  if(tower.phase==='defeated'){
+    check(raw.rewards===null&&j.last!==null&&JSON.parse(j.last.action).kind==='step','terminal reward/ack');
+    const d=raw.death;fields(d,'excludedKillIds,expiredKillIds,revision');
+    check(d.revision===j.save.revision,'death disposition revision');
+    const excluded=d.excludedKillIds,expired=d.expiredKillIds;
+    for(const ids of [excluded,expired])check(Array.isArray(ids)&&ids.length<=150&&ids.every(id=>typeof id==='string')&&lifecycleEqual(ids,lifecycleSorted(ids)),'death disposition IDs');
+    check(Array.isArray(excluded)&&Array.isArray(expired),'death disposition arrays');
+    check(lifecycleEqual(lifecycleSorted([...excluded,...expired]),lifecycleSorted(j.save.ledger.activeKillIds)),'death disposition coverage');
+    const gone=new Set(expired);
+    check(j.last.receipts.every(r=>r.kind==='death'||(r.kind==='kill'&&gone.has(r.id))),'terminal reward acknowledgement');
+    const retention=validateFirstClearRetention(raw.retention,j.save,[],c);
+    return {schemaVersion:LIFECYCLE_JOURNAL_SCHEMA_VERSION,save:j.save,last:j.last,rewards:null,retention,death:{revision:j.save.revision,excludedKillIds:[...excluded],expiredKillIds:[...expired]}};
+  }
+  check(raw.death===null,'unexpected death disposition');
+  const rewards=validateEncounterRewards(raw.rewards,j.save,c);
+  if(j.save.revision>rewards.activatedAtRevision){
+    check(j.last!==null,'missing lifecycle acknowledgement');
+    const action=JSON.parse(j.last.action) as ProfileAction;
+    check(action.kind==='start'||action.kind==='step','lifecycle action not integrated');
+    const pending=new Set(rewards.pending.entries.map(e=>e.fact.receiptId));
+    check(j.last.receipts.every(r=>(r.kind==='kill'||r.kind==='first-clear')&&pending.has(r.id)),'lifecycle acknowledgement scope');
+  }
+  const retention=validateFirstClearRetention(raw.retention,j.save,rewards.pending.entries.filter(e=>e.fact.kind==='first-clear'),c);
+  return {schemaVersion:LIFECYCLE_JOURNAL_SCHEMA_VERSION,save:j.save,last:j.last,rewards,retention,death:null};
+}
+export function readLifecycleJournal(text:string,c:ProfileContent):LifecycleJournal{return decodeLifecycle(text,c);}
+/** One-time CAS upgrade from legacy or staged V4; never reinitialize a V5.
+ * Legacy defeated saves must use their existing restart before activation. */
+export function activateLifecycleJournal(store:ProfileAtomicStore,expectedRevision:number,c:ProfileContent):Readonly<{status:'activated'|'already-enabled';journal:LifecycleJournal}>{
+  check(safeInt(expectedRevision,0,Number.MAX_SAFE_INTEGER),'expected revision');
+  const previous=store.read(),raw=parseCheckpoint(previous,MAX_LIFECYCLE_JOURNAL_CHARS);
+  if(raw.schemaVersion===LIFECYCLE_JOURNAL_SCHEMA_VERSION){
+    const journal=decodeLifecycle(previous,c);check(journal.save.revision===expectedRevision,'stale revision');return {status:'already-enabled',journal};
+  }
+  const j=raw.schemaVersion===REWARD_JOURNAL_SCHEMA_VERSION?decodeReward(previous,c):decode(previous,c);
+  check(j.save.revision===expectedRevision,'stale revision');
+  const rewards='rewards' in j?j.rewards:initializeEncounterRewards(j.save,c);
+  const retention=initializeFirstClearRetention(j.save,rewards,c);
+  const next=encodeLifecycle({schemaVersion:LIFECYCLE_JOURNAL_SCHEMA_VERSION,save:j.save,last:j.last,rewards,retention,death:null}),journal=decodeLifecycle(next,c);
+  check(store.compareAndSwap(previous,next),'compare-and-swap conflict');
+  return {status:'activated',journal};
+}
+export class MemoryLifecycleJournalStore implements ProfileAtomicStore{
+  private value:string;
+  constructor(initial:string,c:ProfileContent){
+    const raw=parseCheckpoint(initial,MAX_LIFECYCLE_JOURNAL_CHARS);
+    if(raw.schemaVersion===LIFECYCLE_JOURNAL_SCHEMA_VERSION)decodeLifecycle(initial,c);
+    else if(raw.schemaVersion===REWARD_JOURNAL_SCHEMA_VERSION)decodeReward(initial,c);
+    else decode(initial,c);
+    this.value=initial;
+  }
+  read(){return this.value;}
+  compareAndSwap(expected:string,next:string){if(this.value!==expected)return false;this.value=next;return true;}
+}
+/** Death expires ordinary uncollected bundles, including fresh owned kills on
+ * the lethal tick. XP is already settled by the authoritative profile candidate.
+ * Retain ledger IDs until the existing restart retires them; no payout. */
+export function commitLifecycleProfileAction(store:ProfileAtomicStore,expectedRevision:number,action:ProfileAction,c:ProfileContent):LifecycleCommitResult{
+  check(safeInt(expectedRevision,0,Number.MAX_SAFE_INTEGER-1),'expected revision');
+  const fingerprint=actionText(action),previous=store.read(),j=decodeLifecycle(previous,c);
+  if(j.save.revision===expectedRevision+1&&j.last?.revision===j.save.revision&&j.last.action===fingerprint)return {status:'already-committed',journal:j,receipts:j.last.receipts};
+  check(j.save.revision===expectedRevision,'stale revision');
+  const a=JSON.parse(fingerprint) as ProfileAction,before=profileTowerSnapshot(j.save,c);
+  let next:LifecycleJournal;
+  if(j.rewards===null){
+    check(before.phase==='defeated'&&a.kind==='restart','defeated requires restart');
+    const candidate=prepareProfileTransaction(j.save,expectedRevision,a,c),after=profileTowerSnapshot(candidate.save,c);
+    check(after.phase==='preparation'&&after.floor===1&&after.runNumber===before.runNumber+1&&candidate.receipts.length===0&&candidate.settlementFacts.length===0,'restart transition');
+    check(candidate.save.ledger.activeKillIds.length===0&&candidate.save.ledger.retiredKills===j.save.ledger.retiredKills+j.save.ledger.activeKillIds.length,'restart ledger retirement');
+    const rewards=initializeEncounterRewards(candidate.save,c);
+    next={...j,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards,death:null};
+  }else{
+    check(a.kind==='start'||a.kind==='step','lifecycle/configuration not integrated');
+    // Correctness-first probe; normal same-encounter path is independently
+    // recomputed by the accepted b.4b candidate. Optimize only after parity tests.
+    const candidate=prepareProfileTransaction(j.save,expectedRevision,a,c),after=profileTowerSnapshot(candidate.save,c);
+    if(after.phase!=='defeated'){
+      const t=prepareEncounterRewardTransaction(j.save,j.rewards,expectedRevision,a,c);
+      next={...j,save:t.save,last:{revision:t.save.revision,action:fingerprint,receipts:t.receipts},rewards:t.rewards,death:null};
+    }else{
+      check(a.kind==='step'&&before.phase==='fighting'&&after.runNumber===before.runNumber&&after.runSeed===before.runSeed&&after.floor===before.floor&&after.replay===before.replay&&after.replaySerial===before.replaySerial,'death scope');
+      check(candidate.save.survival.cycle===j.save.survival.cycle+1&&candidate.save.survival.frontier===0&&candidate.save.profile.deathCount===j.save.profile.deathCount+1&&candidate.save.profile.highestCleared===j.save.profile.highestCleared,'death progression');
+      const oldIds=new Set(j.save.ledger.activeKillIds),newIds=new Set(candidate.save.ledger.activeKillIds);
+      check(j.save.ledger.activeKillIds.every(id=>newIds.has(id)),'death retired active receipts');
+      const fresh=lifecycleSorted(candidate.save.ledger.activeKillIds.filter(id=>!oldIds.has(id)));
+      const kills=candidate.receipts.filter(r=>r.kind==='kill'),deaths=candidate.receipts.filter(r=>r.kind==='death');
+      check(deaths.length===1&&candidate.receipts.length===kills.length+1&&lifecycleEqual(lifecycleSorted(kills.map(r=>r.id)),fresh)&&lifecycleEqual(kills.map(r=>r.id),candidate.settlementFacts.map(f=>f.receiptId))&&candidate.settlementFacts.every(f=>f.kind==='kill'),'death fresh receipt coverage');
+      const oldClear=j.save.profileId+'/first-clear/'+before.floor;
+      const allowed=lifecycleSorted([...candidate.save.ledger.activeKillIds,...(!before.replay&&j.save.ledger.firstClearIds.includes(oldClear)?[oldClear]:[])]);
+      const ctx:PendingContext={scope:j.rewards.pending.scope,allowedReceiptIds:allowed,maxPreLevel:candidate.save.profile.level,cycle:j.save.survival.cycle,maxPreFrontier:j.save.survival.frontier,ownedItemIds:candidate.save.profile.equipment.items.map(i=>i.id),ownedGemIds:candidate.save.profile.gems.map(g=>g.id)};
+      const pending=appendPendingRewards(j.rewards.pending,ctx,c.catalog,j.save.profile.level,j.save.survival,candidate.settlementFacts);
+      check(pending.entries.every(e=>e.fact.kind==='kill'),'death active milestone must not expire');
+      const excludedKillIds=j.rewards.excludedReceiptIds.filter(id=>oldIds.has(id)),expiredKillIds=pending.entries.map(e=>e.fact.receiptId);
+      check(lifecycleEqual(lifecycleSorted([...excludedKillIds,...expiredKillIds]),lifecycleSorted(candidate.save.ledger.activeKillIds)),'death disposition coverage');
+      const retention=planFirstClearRetirement(j.retention,j.save,j.rewards,c);
+      next={...j,save:candidate.save,last:{revision:candidate.save.revision,action:fingerprint,receipts:candidate.receipts},rewards:null,retention,death:{revision:candidate.save.revision,excludedKillIds:lifecycleSorted(excludedKillIds),expiredKillIds:lifecycleSorted(expiredKillIds)}};
+    }
+  }
+  const bytes=encodeLifecycle(next),journal=decodeLifecycle(bytes,c);
+  check(store.compareAndSwap(previous,bytes),'compare-and-swap conflict');
+  return {status:'committed',journal,receipts:journal.last?.receipts??[]};
+}

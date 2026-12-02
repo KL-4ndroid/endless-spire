@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：101（LOG-0102）  
-目前里程碑：V0.5 d.2候選553/553通過；補強死亡同tick擊殺邊界測試，候選554/554待驗。  
+計畫修訂：102（LOG-0103）  
+目前里程碑：V0.5 d.2死亡/重啟候選554/554及同tick擊殺通過、兩個exact blobs整合（不發放）。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對d.2補強候選554/554及exact blobs/正數finalTickKills、正式整合CI後d.3撤退/撤離、d.4樓層/配置；b.5及原gate保留。
+下一個任務：核對d.2正式整合CI554/554；通過後d.3安全撤退/戰鬥撤離、d.4樓層/配置；b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1正式545/545；d.2候選553/553通過、補強同tick擊殺554待驗；d.3–4生命週期、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b正式525/525；b.4c正式537/537；b.4d.1正式545/545；d.2候選554/554通過並整合、正式CI待驗；d.3–4生命週期、b.5完整驗收待完成。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -255,3 +255,6 @@ V5 opt-in staged only. Death disposition persists exact receipt IDs until restar
 
 - rev 101 / LOG-0102：Actions 46805325009/job143201778489 exact 0186215a3b269e54b5a9eddce61fb243ef95007e success: baseline 535 core +10 guard=545/545; isolated git diff --check, strict typecheck, 543 core +10 guard=553/553, both zero fail/cancelled/skipped/todo; both candidate blobs match, archive15569065257. Diagnostic expired2, finalTickKills0, deathCount1, revision91. All 8 tests pass but simultaneous lethal tick owned kill not directly exercised. Keep tested runtime candidate blob e271198dd008ff11cd04e0f236681ed3b0864c8d unchanged; add one explicit same-tick death/kill test, expected 544 core +10 guard=554. Candidate not yet integrated; revalidate exact two blobs before official integration.
 Test-only deterministic high-life combat searches actual same-step owned kill and player damage, then edits only pre-tick life in a validated checkpoint to replay lethal engine outcome; no synthetic receipt injection. Requires positive finalTickKills, exact direct profile/receipt parity and healthy XP parity, death precedence, exact fresh expired IDs, excluded history, permanent assets/retention unchanged, prewrite rollback and lost ack replay without extra write. Checkpoint fixture is not production balance or historical reachability proof. Existing V5 opt-in, legacy APIs, ordinary death behavior and pickup/ownership unchanged; no local full regression. d.3/d.4, b.5, P05-01c/P05-02/P05-03 retained.
+
+- rev 102 / LOG-0103：Actions 46806449944/job143205580681 exact 5fb8e9c3cd2ac31520ed8eddbf9949b100bae5ce success: baseline 535 core +10 guard=545/545; isolated git diff --check, strict typecheck, 544 core +10 guard=554/554; both zero fail/cancelled/skipped/todo. Private baseline archive15569355944. Integrated exact tested profile-transaction.ts blob e271198dd008ff11cd04e0f236681ed3b0864c8d and lifecycle-journal.test.mjs blob 5631c5f2256b253b80964e0bb4c54b61cb518827 unchanged. Diagnostics ordinary death expired2/finalTickKills0/deathCount1/revision91; explicit same-tick lethal kill finalTickKills1/expired1/revision94. All 9 d.2 tests passed, including positive final-tick kill XP parity, exact expiry, CAS prewrite rollback and lost-ack retry. Remove isolated candidate files/step; retain existing read-only CI. Verify official integrated 554/554 before d.3.
+Opt-in staged Journal V5 with nested Profile V3 and first-clear retention; legacy v1–v4 APIs unchanged. Atomic death state preserves permanent profile and XP, expires ordinary bundles with exact excluded/expired receipt partition, retains first-clear entitlement and latest ack; restart retires active kills once and starts 1F fresh scope. Death disposition is current terminal record, not lifetime item-value history. Legacy defeated saves must restart via legacy path before activation. Same-tick test uses actual combat with controlled pre-tick life edit, not production balance or historical reachability proof; archive cross-death fixture uses prior pure clear/advance, actual V5 advance pending. d.3 next: reuse authoritative begin/cancel extraction, channel cancellation priority (death, clear, damage, input), safe retreat/extraction completion with fresh final-tick kill XP and ordinary expiry, first-clear retention, retired receipt counts, exact ack/CAS and no scope reinitialization on reload. d.4 advance/backtrack/config/completed restart, b.5 full acceptance, P05-01c pickup/overflow, P05-02 durable IndexedDB, P05-03 economy and original gates remain. No coordinated local tamper proof, no local full regression.
