@@ -4,7 +4,6 @@ on:
     branches: [feature/playable-alpha]
 permissions:
   contents: read
-  actions: read
 jobs:
   play-contract:
     runs-on: ubuntu-latest
@@ -22,14 +21,7 @@ jobs:
           git rev-parse HEAD
           git diff --exit-code a37bb1c45bfa6572e6c7e78b91539e583c1c4165 HEAD -- packages/core scripts .githooks package.json .github/workflows/core-recovery.yml
           node scripts/check-push-docs.mjs --range a37bb1c45bfa6572e6c7e78b91539e583c1c4165 "$(git rev-parse HEAD)"
-      - name: Retrieve exact verified lock artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: play-web-lock-candidate
-          run-id: 46894746116
-          github-token: ${{ github.token }}
-          path: apps/web
-      - name: Verify lock bytes
+      - name: Verify tracked lock bytes
         working-directory: apps/web
         run: |
           printf '%s\n' '3dd641c0f64a670b45359f8ff92e6a1c7ae21f66b1d7967e8e219e8650ce9d9e  package-lock.json' | sha256sum -c -
@@ -55,23 +47,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - name: Retrieve exact verified lock artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: play-web-lock-candidate
-          run-id: 46894746116
-          github-token: ${{ github.token }}
-          path: apps/web
-      - name: Verify lock bytes
+      - name: Verify tracked lock bytes
         working-directory: apps/web
         run: |
           printf '%s\n' '3dd641c0f64a670b45359f8ff92e6a1c7ae21f66b1d7967e8e219e8650ce9d9e  package-lock.json' | sha256sum -c -
           test "$(git hash-object package-lock.json)" = cc7d40c74beeecb9babc0e4630ee11c75c1a5fae
       - name: Install exact lock
         run: npm ci --workspaces=false --ignore-scripts --no-audit --no-fund
-      - name: Relay verified lock bytes for guarded commit
-        run: |
-          node --input-type=module -e 'import {readFileSync} from "node:fs"; const s=readFileSync("package-lock.json").toString("base64"); for(let i=0;i<s.length;i+=1000) console.log("PLAY_LOCK_B64:"+String(i/1000).padStart(3,"0")+":"+s.slice(i,i+1000)); console.log("PLAY_LOCK_END:"+Math.ceil(s.length/1000));'
       - name: Typecheck web
         run: npm run typecheck --workspaces=false
       - name: Build production candidate
