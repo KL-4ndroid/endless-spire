@@ -62,6 +62,22 @@ jobs:
         run: npx --no-install playwright install --with-deps chromium
       - name: Browser smoke
         run: npm run test:e2e --workspaces=false
+      - name: Package tested static build
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          mkdir -p alpha-candidate
+          cp -a dist alpha-candidate/dist
+          node --input-type=module -e 'import {writeFileSync} from "node:fs"; writeFileSync("alpha-candidate/RELEASE.json",JSON.stringify({commit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,coreBaseline:"a37bb1c45bfa6572e6c7e78b91539e583c1c4165",lockSha256:"3dd641c0f64a670b45359f8ff92e6a1c7ae21f66b1d7967e8e219e8650ce9d9e",scope:"session-only private development preview"},null,2)+"\n")'
+          cd alpha-candidate
+          { find dist -type f -print0 | sort -z | xargs -0 sha256sum; sha256sum RELEASE.json; } > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpha-build-candidate-${{ github.sha }}
+          path: apps/web/alpha-candidate
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -103,4 +119,40 @@ jobs:
           name: play-webkit-report
           path: apps/web/test-results-webkit
           if-no-files-found: ignore
+          retention-days: 7
+  alpha-package-gate:
+    needs: [play-contract, browser-candidate, mobile-webkit-candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: alpha-build-candidate-${{ github.sha }}
+          path: alpha-candidate
+      - name: Verify exact tested build identity and manifest
+        working-directory: alpha-candidate
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f RELEASE.json
+          test -f SHA256SUMS
+          sha256sum -c SHA256SUMS
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          release = json.loads(Path("RELEASE.json").read_text())
+          assert release["commit"] == os.environ["GITHUB_SHA"]
+          assert release["runId"] == os.environ["GITHUB_RUN_ID"]
+          assert release["coreBaseline"] == "a37bb1c45bfa6572e6c7e78b91539e583c1c4165"
+          assert release["lockSha256"] == "3dd641c0f64a670b45359f8ff92e6a1c7ae21f66b1d7967e8e219e8650ce9d9e"
+          expected = {str(p) for p in Path("dist").rglob("*") if p.is_file()} | {"RELEASE.json"}
+          entries = [line.split("  ", 1)[1] for line in Path("SHA256SUMS").read_text().splitlines()]
+          assert len(entries) == len(expected) and set(entries) == expected
+          assert {str(p) for p in Path(".").rglob("*") if p.is_file()} == expected | {"SHA256SUMS"}
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpha-approved-${{ github.sha }}
+          path: alpha-candidate
+          if-no-files-found: error
           retention-days: 7
