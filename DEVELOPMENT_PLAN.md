@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：121（LOG-0122）  
-目前里程碑：V0.5 c.3a 正式607/607完成；c.3b 領取權利/資產守恆候選待驗收。  
+計畫修訂：122（LOG-0123）  
+目前里程碑：V0.5 c.3a 正式完成；c.3b 隔離候選619/619通過，原樣整合後正式CI待核對。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.3b 隔離CI（預期619/619）；通過後原樣整合並核對正式CI，再進c.3c原子提交與防重。保留所有Guard與gate。
+下一個任務：核對 c.3b 正式整合CI 619/619及兩個核心/測試blob，再進c.3c原子資產提交與防重；保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -323,3 +323,7 @@ Actions 46844582315/job143333484940 exact 685a5d585bbfca7af36b4a4b78ebfebfd51f64
 
 ## LOG-0122 — c.3b coverage candidate
 c.3a official integrated Actions 46848308259/job143346166375 exact 909bad89ea0a47fb1247b8d2a9e4401751827d10 success: strict typecheck, 597 core +10 guard=607/607, zero fail/cancel/skip/todo; all 85 logged blobs match tree 600beabd447c73d2c58b84b07898ed5b6e5c6d9c (110 tracked), exact migration source/test blobs, archive15587004417. c.3a staged complete. c.3b isolated detached coverage validator: immutable migration-only V6 baseline plus cumulative selected receipt IDs, recompute complete claim records and inventory/resources from trusted V5 entitlements, reject exact-field/identity/partition/asset mismatch; partition active/archived/claimed and legacy first-clear, current or latest-retreated ordinary pending/claimed/historical/expired. Older retired kills only count in V5; repeated scope first-clear exclusion is not a second entitlement. Cross-source identity checks even with empty selection. Canonical reload, deterministic ordering, no caller balances, no XP/Build mutations, no actual write/payout; baseline remains unchanged evidence, only projected remaining IDs claimable in future native transaction. This bounded same-snapshot approach is a staged design decision, not a lifetime ledger or coordinated tamper proof. c.3c must persist coverage and claim revision/ack atomically, reject already claimed IDs; c.3d fault and reload, c.4 native lifecycle retirement and claim coverage/ownership rebasing, c.5 safe config, c.6 full enabled ascent, P05-02 IndexedDB, P05-03 balance and original release gates remain. Twelve proposed tests include actual clear/retreat/death/legacy kill and corruption; expected 609 core +10 guard=619. Local checkout unavailable per LOG-0038; isolated CI required before exact integration. No old core/test or guard change, no main merge.
+
+
+## LOG-0123 — c.3b coverage acceptance
+Actions 46863557806/job143398854619 exact 4c42fc1c44f83938fbb95f9e033541eb2c606f49 completed success: baseline strict typecheck, 597 core +10 guard=607/607; isolated strict typecheck, 609 core +10 guard=619/619; both zero fail/cancel/skip/todo. All 85 logged baseline blobs match immutable tree dad943e22e3c61ce8edea7d591c282c0ca532441 (112 tracked), archive15596315124. All twelve new coverage tests passed, including actual clear/retreat/death, historical exclusions, repeated encounter first-clear entitlement, full/partial asset conservation, corruption, capacity, wrong snapshot and migration-only isolation. Integrate unchanged exact tested claim-coverage.ts blob ccd0184dbf5e7c529a29f674ae7a40a705460828 and claim-coverage.test.mjs blob d452d790d19f39f324abc4a3303d87e8e6e79722. Remove isolated files/step, restore10-minute official read-only workflow and retain inventory branch eligibility. c.3b isolated acceptance complete; official integrated619/619 still required. Coverage is detached same-snapshot recomputation against immutable migration-only V6 baseline, not a lifetime ledger or actual asset write. c.3c must persist coverage and distinct claim transaction revision/ack atomically, reject previously claimed IDs, retain immutable evidence and original guard. c.3d faults/reload/competition, c.4 native lifecycle and retirement/rebasing, c.5 safe config, c.6 full enabled ascent, P05-02 IndexedDB, P05-03 economy and original release gates remain. Local full regression unavailable per LOG-0038; no main merge.
