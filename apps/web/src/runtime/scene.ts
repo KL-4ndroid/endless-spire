@@ -43,6 +43,7 @@ export function mountGame(parent: HTMLElement, session: Session, ready: () => vo
       parent.dataset.renderTick=String(s.arena?.tick??0);
       parent.dataset.renderFloor=String(s.floor);parent.dataset.renderRun=String(s.runNumber);parent.dataset.renderPhase=s.phase;
       parent.dataset.renderEnemies=String(f.enemies.length);
+      parent.dataset.renderMinions=String(f.minions.length);
       parent.dataset.renderWindups=String(f.enemies.filter(e=>e.windup).length);
       parent.dataset.renderTelegraphs=String(f.warnings.length);
       parent.dataset.renderSpawn=String(f.spawn?.positions.length??0);

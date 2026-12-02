@@ -8,7 +8,8 @@
     "src/runtime/desktop-input.ts",
     "src/runtime/combat-fx.ts",
     "src/runtime/tower-flow.ts",
-    "src/runtime/session.ts"
+    "src/runtime/session.ts",
+    "src/runtime/practice-build.ts"
   ],
   "compilerOptions": {
     "types": []

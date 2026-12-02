@@ -254,3 +254,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - PLAY-05a: core-gated tower progression, session-only retry and floor summary; candidate pending.
 
 - PLAY-05b: native Node TypeScript strip-compatible Session constructor; acceptance pending.
+
+- PLAY-06a: validated ephemeral practice build candidate; mobile control proposal and acceptance gates, no mobile implementation yet.

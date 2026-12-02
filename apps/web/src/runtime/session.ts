@@ -4,6 +4,7 @@ import { starterBuild } from './starter.ts';
 import { DesktopInput } from './desktop-input.ts';
 import { CombatFx } from './combat-fx.ts';
 import { transition,type TowerAction } from './tower-flow.ts';
+import { defaultChoice,validatedChoice,type BuildChoice } from './practice-build.ts';
 
 export class Session {
   readonly adapter = new CoreAdapter(42);
@@ -13,6 +14,11 @@ export class Session {
   reducedEffects=false;
   snapshot = this.adapter.snapshot();
   build: ReturnType<typeof starterBuild>|null=null;
+  choice:BuildChoice=defaultChoice();
+  applyChoice(choice:BuildChoice):string|null{
+    if(this.failed||this.snapshot.phase!=='preparation')return '只可在樓層準備階段套用';
+    try{const candidate=validatedChoice(choice);this.build=candidate.build;this.choice=candidate.choice;this.snapshot=this.adapter.snapshot();this.publish(this.snapshot);return null;}catch(e){return e instanceof Error?e.message:String(e);}
+  }
   paused = true;
   failed = false;
   casts=0; impacts=0;
