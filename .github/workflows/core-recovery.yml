@@ -11,7 +11,7 @@ jobs:
   core-baseline:
     if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/v0.1-core' || github.head_ref == 'feature/v0.5-loot' || github.head_ref == 'feature/v0.5-rewards'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,3 +40,12 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Verify isolated P05-01b.5b candidate
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-rewards'
+        run: |
+          cp candidates/p05-01b5b/lifecycle-journal.test.mjs.txt packages/core/tests/lifecycle-journal.test.mjs
+          git hash-object packages/core/tests/lifecycle-journal.test.mjs
+          git diff --check
+          npm run typecheck
+          npm run test
+          npm run test:push-docs

@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：106（LOG-0107）  
-目前里程碑：V0.5 d.4候選567/567通過、兩個exact blobs整合；b.5前交接。  
+計畫修訂：107（LOG-0108）  
+目前里程碑：V0.5 b.5a正式基準567/567與79 blobs稽核完成；b.5b終局候選待CI。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對d.4正式整合CI567/567；新對話接續b.5完整掉落生命週期驗收（20F終局、自然撤離、交叉生命週期與原子交易），P05-01c解除暫時拾取guard，原gate保留。
+下一個任務：驗證b.5b隔離候選全回歸559 core +10 guard=569，精確blob核對後整合；接續b.5c自然撤離及交叉生命週期，P05-01c正式拾取前保留guard。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -270,3 +270,6 @@ Temporary fail-closed guard on ordinary pending is staged-only, not final game d
 
 - rev 106 / LOG-0107：Actions 46811242253/job143221709825 exact efb66a75c01af4c6e250dd535f26663e83516f93 success: baseline 551 core +10 guard=561/561; isolated git diff --check, strict typecheck, 557 core +10 guard=567/567; both zero fail/cancelled/skipped/todo. Private baseline archive15571607057. Integrated exact tested profile-transaction.ts blob 00db79caee911b26984834e8f4a8bb60010dab24 and lifecycle-journal.test.mjs blob be3aea335d508ae532166b1bf6eda76fffd2569c unchanged. Six new tests passed. Diagnostics replay floor1/serial1/ordinary20/frontier1; earlier death finalTickKills1, safe retreat expired20/retained1, extraction fresh1/expired1 all retained. Remove isolated candidate files/step; restore official workflow. Verify official integrated 567/567 before b.5.
 Handoff boundary before b.5: staged Journal V5 floor transitions/configuration accepted by candidate tests; ordinary unresolved kill bundles fail closed on advance/backtrack/completed restart until P05-01c atomic pickup/overflow. Historical-clear activation/replay fixture verifies legal transition, not normal reward-enabled full ascent. No reinitialization, manual deletion or historical exclusion trick. Dedicated actual20F completed restart test, natural uninterrupted extraction and clear-cancellation, full cross-lifecycle acceptance and durable browser storage still outstanding. Suggested b.5a baseline/audit, b.5b terminal20F/Boss/restart, b.5c cross-lifecycle/extraction, b.5d atomic/fault/corruption/conservation, b.5e staged acceptance and P05-01c handoff. Distinguish staged acceptance from pickup-integrated final gate; retain P05-01c–f, P05-02 durability, P05-03 balance and original release gates. No payout, no local full regression, no merge main. P05-01b remains DOING. User requested stop here and continue b.5 in new conversation.
+
+
+- rev 107 / LOG-0108：Official Actions 46812876438/job143227230466 exact 448db38fa3be45959faaf61140a116b688256a44: strict typecheck, 557 core +10 guard=567/567, zero fail/cancelled/skipped/todo, all 79 logged tracked blobs match immutable Git tree (28 core TS sources, 44 test files incl guard), no candidates; archive15572340481. b.5a audit passed. Local Git DNS fails; isolated remote verification per LOG-0038. b.5b test-only candidate: two new tests, expected 559 core +10 guard=569. Actual legacy profile ascent 1–20F without skips; first V5 activation on independent historical completed profile verifies legal restart, fault/lost ack; separate first activation in 20F preparation verifies actual Boss/first-clear pending rewards, reload, guard blocks restart without writes. Never deactivate or reinitialize an enabled reward journal; no pickup, payout or runtime change. Candidate workflow timeout temporarily 20 min for two complete regressions and ascent; restore on integration. New tests not yet run. Normal reward-enabled 1–20F and pickup-integrated restart remain P05-01c gates. b.5c natural extraction/clear cancellation, b.5d atomicity/conservation/corruption, b.5e staged conclusion/PR review, P05-01c–f, P05-02 durability, P05-03 balance and original device/release gates retained. No main merge.
