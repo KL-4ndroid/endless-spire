@@ -1,5 +1,5 @@
 import { canonical, check, object, parseCheckpoint, safeInt } from './checkpoint.ts';
-import { readClaimTransactions, commitClaimTransaction, MAX_CLAIM_TRANSACTION_CHARS, type ClaimTransactionJournal, type ClaimAck } from './claim-transaction.ts';
+import { readClaimTransactions, rebuildClaimTransactions, MAX_CLAIM_TRANSACTION_CHARS, type ClaimTransactionJournal, type ClaimAck } from './claim-transaction.ts';
 import { planClaimLifecycleRebase } from './claim-rebase.ts';
 import { commitExplicitPickup, type PickupCommand } from './explicit-pickup.ts';
 import { profileTowerSnapshot, type ProfileAction, type ProfileContent, type Receipt } from './profile.ts';
@@ -72,7 +72,7 @@ function response(status:Result['status'],state:NativeClaimJournal):Result{
   return {status,state,receipts:[],pickupAck:{profileId:j.coverage.profileId,sourceRevision:j.base.revision,claimRevision:j.claimRevision,receiptIds:[...batch.receiptIds],claims:j.coverage.claims.filter(x=>selected.has(x.receiptId))}};
 }
 /** Rebuild the V6 evidence on the successor of the SAME encounter.
- * Replay previous accepted claim batches privately, never publish them twice.
+ * Reconstruct all previously accepted ordered batches once, without grants.
  * Bounded by existing per-encounter receipts, no history of individual ticks.
  * All retirement/death/extraction actions remain behind later gates. */
 function successor(j:ClaimTransactionJournal,a:ProfileAction,c:ProfileContent,stashCapacity:number):string{
@@ -82,9 +82,7 @@ function successor(j:ClaimTransactionJournal,a:ProfileAction,c:ProfileContent,st
   const after=profileTowerSnapshot(r.lifecycle.save,c);
   check(['fighting','floor-cleared','completed'].includes(after.phase)&&after.extractionStartedTick===null&&before.runNumber===after.runNumber&&before.runSeed===after.runSeed&&before.floor===after.floor&&before.replaySerial===after.replaySerial&&before.replay===after.replay,'native retirement deferred');
   check(r.lifecycle.save.ledger.retiredKills===j.base.lifecycle.save.ledger.retiredKills&&same(r.lifecycle.retention,j.base.lifecycle.retention)&&same(r.lifecycle.rewards?.pending.scope,j.base.lifecycle.rewards?.pending.scope),'native scope changed');
-  const m=scratch(canonical({...j.base,revision:r.lifecycle.save.revision,lifecycle:r.lifecycle}));
-  for(let i=0;i<j.batches.length;i++){const b=j.batches[i]!;const x=commitClaimTransaction(m,j.coverage.profileId,r.lifecycle.save.revision,i,b.receiptIds,c,stashCapacity);check(x.status==='committed','native private replay');}
-  const rebased=readClaimTransactions(m.read(),c,stashCapacity);
+  const rebased=rebuildClaimTransactions(canonical({...j.base,revision:r.lifecycle.save.revision,lifecycle:r.lifecycle}),j.batches,c,stashCapacity);
   check(same(rebased.coverage,r.coverage)&&same(rebased.batches,j.batches)&&rebased.claimRevision===j.claimRevision,'native rebase parity');
   return innerText(rebased);
 }

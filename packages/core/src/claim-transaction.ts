@@ -47,6 +47,20 @@ function derive(base:ClaimJournal,batches:readonly Batch[],c:ProfileContent,stas
   check(equal(byId([...inventory.equipment.items,...inventory.stash]),byId([...aggregate.inventory.equipment.items,...aggregate.inventory.stash]))&&equal(byId(inventory.gems),byId(aggregate.inventory.gems))&&equal(inventory.equipment.equipped,aggregate.inventory.equipment.equipped),'transaction asset conservation');
   return {schemaVersion:CLAIM_JOURNAL_SCHEMA_VERSION,formatVersion:CLAIM_TRANSACTION_FORMAT,base,claimRevision:batches.length,batches,coverage:{...aggregate,inventory}};
 }
+function orderedBatches(raw:unknown):Batch[]{
+  check(Array.isArray(raw)&&raw.length<=MAX_CLAIM_RECEIPTS,'transaction batch capacity');
+  return raw.map(b=>{exact(b,'receiptIds');const receiptIds=selection(b.receiptIds);check(equal(receiptIds,b.receiptIds),'transaction batch order');return {receiptIds};});
+}
+/** Detached reconstruction of validated immutable V6 evidence and ordered
+ * batches. Not authorization, migration, acknowledgement or a store writer.
+ * Native successor independently checks scope and coverage before CAS. */
+export function rebuildClaimTransactions(baseBytes:string,batches:unknown,c:ProfileContent,stashCapacity:number):ClaimTransactionJournal{
+  const base=readClaimJournal(baseBytes,c,stashCapacity);
+  const expected=derive(base,orderedBatches(batches),c,stashCapacity);
+  const bytes=canonical(expected.batches.length?expected:expected.base);
+  check(bytes.length<=MAX_CLAIM_TRANSACTION_CHARS,'transaction size');
+  return expected;
+}
 /** Reads both explicit migration-only V6 (logical zero transactions) and the
  * distinct committed V6 variant. Every committed field is recomputed. */
 export function readClaimTransactions(text:string,c:ProfileContent,stashCapacity:number):ClaimTransactionJournal{
@@ -55,7 +69,7 @@ export function readClaimTransactions(text:string,c:ProfileContent,stashCapacity
   exact(raw,'base,batches,claimRevision,coverage,formatVersion,schemaVersion');
   check(raw.schemaVersion===CLAIM_JOURNAL_SCHEMA_VERSION&&raw.formatVersion===CLAIM_TRANSACTION_FORMAT&&Array.isArray(raw.batches)&&raw.batches.length>0&&raw.batches.length<=MAX_CLAIM_RECEIPTS&&raw.claimRevision===raw.batches.length,'transaction version/revision');
   const base=readClaimJournal(canonical(raw.base),c,stashCapacity);
-  const batches:Batch[]=raw.batches.map(b=>{exact(b,'receiptIds');const receiptIds=selection(b.receiptIds);check(equal(receiptIds,b.receiptIds),'transaction batch order');return {receiptIds};});
+  const batches=orderedBatches(raw.batches);
   const expected=derive(base,batches,c,stashCapacity);
   check(equal(raw,expected),'transaction recomputation mismatch');
   return expected;
