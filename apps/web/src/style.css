@@ -12,6 +12,7 @@
 .touch-controls{display:none;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.touch-stick,.touch-cast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.touch-stick{display:grid;place-items:center;width:120px;height:120px;flex:0 0 120px;border-radius:50%;border:2px solid #526f7e;background:#172c38;position:relative}.touch-knob{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#375967;color:#e5edf0;font-size:12px;pointer-events:none}.touch-cast{width:88px;height:88px;flex:0 0 88px;border-radius:50%;font-weight:700;background:#234654}.touch-controls p{font-size:12px;color:#aabcc5;text-align:center}@media(any-pointer:coarse){.touch-controls{display:flex}.viewport{touch-action:none}main{padding:12px}.hud{gap:5px}.hud div{min-width:75px;padding:5px 8px}.hud strong{font-size:15px}header{margin-bottom:8px}.touch-controls p{margin:0}.touch-stick{width:112px;height:112px;flex-basis:112px}}
 
 /* Mobile layout: controls reserve space, never cover the arena. Desktop unchanged. */
+.combat-layout{display:contents}
 .mobile-floor,.mobile-help{display:none}
 .touch-knob{transform:translate(var(--stick-x,0px),var(--stick-y,0px));will-change:transform}
 .touch-stick[aria-disabled=true]{opacity:.55}
@@ -42,13 +43,18 @@
   main[data-phase=fighting] .fx-toggle{margin-left:auto}
 }
 @media(any-pointer:coarse) and (orientation:landscape){
-  main[data-phase=fighting]{max-width:none;gap:4px}
+  main[data-phase=fighting]{display:block;max-width:none}
+  /* Allocate the live viewport after HUD and controls take their intrinsic height.
+     Keep paused menus outside this region, so pause/resume cannot shrink the arena. */
+  main[data-phase=fighting] .combat-layout{display:flex;flex-direction:column;gap:4px;height:calc(100vh - max(10px,env(safe-area-inset-top,0px)) - max(12px,env(safe-area-inset-bottom,0px)));height:calc(100dvh - max(10px,env(safe-area-inset-top,0px)) - max(12px,env(safe-area-inset-bottom,0px)));min-height:0}
+  main[data-phase=fighting] .combat-layout>.tower-record,main[data-phase=fighting] .combat-layout>.floor-progress,main[data-phase=fighting] .combat-layout>.resources,main[data-phase=fighting] .combat-layout>.controls{flex:0 0 auto}
+  main[data-phase=fighting] .controls{min-height:48px}
   main[data-phase=fighting] .tower-record{padding:4px 8px}
   main[data-phase=fighting] .floor-progress{font-size:10px}
   main[data-phase=fighting] .floor-progress progress{height:5px}
   main[data-phase=fighting] .resources .resource progress{height:7px}
-  main[data-phase=fighting] .battle-stage{display:grid;grid-template-columns:minmax(92px,112px) minmax(0,1fr) minmax(88px,104px);align-items:center;gap:6px}
-  main[data-phase=fighting] .battle-stage .viewport{grid-column:2;grid-row:1;justify-self:center;width:min(100%,max(160px,calc((100vh - 140px) * 1.6666667)));width:min(100%,max(160px,calc((100dvh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.6666667)))}
+  main[data-phase=fighting] .battle-stage{display:grid;flex:1 1 0;min-height:0;grid-template-columns:minmax(92px,112px) minmax(0,1fr) minmax(88px,104px);grid-template-rows:minmax(0,1fr);align-items:center;gap:6px}
+  main[data-phase=fighting] .battle-stage .viewport{grid-column:2;grid-row:1;justify-self:center;width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto}
   main[data-phase=fighting] .touch-controls{display:contents}
   main[data-phase=fighting] .touch-controls p{display:none}
   main[data-phase=fighting] .touch-stick{grid-column:1;grid-row:1;justify-self:center;width:104px;height:104px}

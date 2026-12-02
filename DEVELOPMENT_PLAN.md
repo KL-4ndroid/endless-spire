@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-03  
-計畫修訂：126（LOG-0127）  
-目前里程碑：PLAY-06b.1 已驗收627/627＋瀏覽器8/8；PLAY-06b.2 版面候選。
+計畫修訂：127（LOG-0128）  
+目前里程碑：PLAY-06b.2 單元627/627、瀏覽器8/9；PLAY-06b.2r 橫向越界修正候選。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對 PLAY-06b.1 完整627及 PLAY-06b.2 exact CI 627單元＋9瀏覽器，通過後 PLAY-06b.3。
+下一個任務：核對 PLAY-06b.2r exact CI 627單元＋11瀏覽器，通過後 PLAY-06b.3 手機相容性驗收。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -337,3 +337,6 @@ Candidate preflight: target selection occurs after switching active input source
 
 ## PLAY-06b.2 — responsive mobile combat layout candidate
 PLAY-06b.1 exact 3e226392b5602c67077cf2b5215c772ea82b10d1 Actions 46932523700 browser 143645013104 success: Vite 6.18s, Chromium 8/8 (36.6s), actual CDP dual touch. Artifact 15634494575 downloaded and inspected: 390 CSS px portrait shows controls below fold, excess debug/HUD, static knob. Contract 143645012862 success: 565 core +10 guard +52 web=627/627, zero fail/cancel/skip/todo; strict checks. PLAY-06b.1 DONE for emulated input baseline. Owner-approved mobile sequence: compact fighting-only HUD, portrait controls below canvas, landscape side columns outside arena, CSS viewport-fit=cover and safe-area env padding, vh fallback/dvh max canvas width preserving 5:3, 48px buttons, skill/cooldown text on cast control, hide debug/header and active-only build menus while fighting (read-only paused menu remains accessible). Visual thumb displacement follows actual TouchInput movement, fixed 30px display radius, active cast feedback, reset on pause/terminal; no React per-frame state or core changes. Existing Phaser FIT fixed logical viewport and desktop layout preserved. New Chromium emulation portrait/landscape/rotation/joystick feedback test, expected 627 units +9 browser, not run. Real Safari/Android, smallest devices, browser chrome, density benchmarks remain unverified; no forced fullscreen, no public deployment, no main/core/lock/old tests changes. Candidate only until predecessor and exact new CI pass. Next PLAY-06b.3 compatibility and input interruption matrix.
+
+## PLAY-06b.2r — landscape viewport height repair
+Exact predecessor e31ee602fdd8d738eede40e47e27c3aba8daea4a Actions 46933004455 contract 143646884639 success: 565 core +10 guard +52 web=627/627 zero fail/cancel/skip/todo, strict typechecks and pinned lock. Browser 143646884518 built Vite 5.57s, 8/9 pass; mobile-layout.spec.ts line 34 pause button bottom 406.984375 > allowed 391 after landscape resume (844x390). Existing portrait/rotation/thumb assertions preceding this point and other 8 browsers passed. Keep failed regression intact. Replace estimated 140px canvas-height deduction with fighting-only landscape combat-layout flex region using actual intrinsic HUD/control sizes and safe-area-aware vh/dvh height; allocate remainder to grid arena, retain Phaser FIT 800x480 (host may letterbox), keep paused build panel outside so it cannot shrink arena. Default display:contents keeps desktop/portrait layout. Add two compact landscape cases 568x320 and 667x375: all controls within viewport, min 48px pause, separate side controls, actual canvas 5:3/inside host, unchanged arena height on pause/resume. No gameplay/core/input authority changes, no dependency/lock/previous test changes; expected 627 unit +11 Chromium, unrun. No deployment, no merge, no real-device/performance claim. PLAY-06b.2 remains DOING until exact repair CI accepted. Next PLAY-06b.3 interruption and browser compatibility only after gate. Branch-local IDs.
