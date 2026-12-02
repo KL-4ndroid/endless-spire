@@ -10,3 +10,48 @@
 .build-panel{margin-top:14px;border:1px solid #304453;background:#15212d;border-radius:8px;padding:14px}.build-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.build-heading h2,.build-panel h3{margin:0;font-size:17px}.build-heading p{margin:4px 0;font-size:13px;color:#aabcc5}.build-panel fieldset{border:0;margin:12px 0 0;padding:0;min-width:0}.build-panel legend{font-size:13px;color:#aabcc5;margin-bottom:6px}.build-panel label{font-size:13px;margin-right:10px}.build-panel input{accent-color:#75d9d0}.build-select{display:block;margin:12px 0}.build-select select{background:#101923;color:#e5edf0;border:1px solid #427c81;border-radius:4px;padding:6px}.support-grid,.talent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:10px 0}.talent-grid button{font-size:12px;padding:6px}.talent-grid button[aria-pressed=true]{background:#35554a;border-color:#83ac90}.build-panel h3 span{font-size:12px;color:#aabcc5}.socket-row{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.socket{border:1px solid #52616a;border-radius:5px;padding:8px;font-size:11px;color:#aabcc5}.socket.active,.socket.linked{border-color:#75d9d0;color:#e5edf0}.socket.inactive{border-color:#bd8a68}.build-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.build-actions span{font-size:12px;color:#aabcc5}.build-preview{margin-top:12px}.build-preview dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:8px 0}.build-preview dl div{background:#101923;padding:8px;border-radius:5px}.build-preview dt{font-size:11px;color:#aabcc5}.build-preview dd{margin:4px 0 0;font-size:14px;color:#e5edf0}
 
 .touch-controls{display:none;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.touch-stick,.touch-cast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.touch-stick{display:grid;place-items:center;width:120px;height:120px;flex:0 0 120px;border-radius:50%;border:2px solid #526f7e;background:#172c38;position:relative}.touch-knob{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#375967;color:#e5edf0;font-size:12px;pointer-events:none}.touch-cast{width:88px;height:88px;flex:0 0 88px;border-radius:50%;font-weight:700;background:#234654}.touch-controls p{font-size:12px;color:#aabcc5;text-align:center}@media(any-pointer:coarse){.touch-controls{display:flex}.viewport{touch-action:none}main{padding:12px}.hud{gap:5px}.hud div{min-width:75px;padding:5px 8px}.hud strong{font-size:15px}header{margin-bottom:8px}.touch-controls p{margin:0}.touch-stick{width:112px;height:112px;flex-basis:112px}}
+
+/* Mobile layout: controls reserve space, never cover the arena. Desktop unchanged. */
+.mobile-floor,.mobile-help{display:none}
+.touch-knob{transform:translate(var(--stick-x,0px),var(--stick-y,0px));will-change:transform}
+.touch-stick[aria-disabled=true]{opacity:.55}
+.touch-cast{display:grid;align-content:center;justify-items:center;gap:4px;padding:6px}
+.touch-cast small{font-size:10px;line-height:1.2;font-weight:400;max-width:78px}
+.touch-cast[data-held=true]{background:#38677a;border-color:#a7e9e4;box-shadow:0 0 0 3px #75d9d033}
+@media(any-pointer:coarse){
+  main{padding:12px;padding-top:max(10px,env(safe-area-inset-top));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom));padding-left:max(10px,env(safe-area-inset-left))}
+  main button{min-height:48px}
+  .desktop-help{display:none}.mobile-help{display:inline}
+  .touch-controls{margin:6px 0}
+  .touch-cast{width:96px;height:96px;flex-basis:96px}
+  main[data-phase=fighting]{display:flex;flex-direction:column;gap:7px}
+  main[data-phase=fighting] header,main[data-phase=fighting] .hud,main[data-phase=fighting] .legend,main[data-phase=fighting] .skillbar{display:none}
+  main[data-phase=fighting] .tower-record{margin:0;padding:7px 10px;gap:5px;font-size:12px}
+  main[data-phase=fighting] .mobile-floor{display:inline;font-weight:700;color:#f1c78a}
+  main[data-phase=fighting] .run-record{display:none}
+  main[data-phase=fighting] .floor-progress,main[data-phase=fighting] .resources{margin:0}
+  main[data-phase=fighting] .resources{gap:8px}
+  main[data-phase=fighting] .resource{min-width:85px;font-size:12px}
+  main[data-phase=fighting] .controls{margin:0;gap:6px;align-items:center}
+  main[data-phase=fighting] .start-control{display:none}
+  main[data-phase=fighting] .resume-control:disabled{display:none}
+  main[data-phase=fighting][data-paused=false] .build-panel,main[data-phase=fighting][data-paused=false] #game-help{display:none}
+  main[data-phase=fighting] .build-panel{margin-top:4px}
+  main[data-phase=fighting] .battle-stage{min-width:0}
+  main[data-phase=fighting] .controls button{padding:8px 12px}
+  main[data-phase=fighting] .fx-toggle{margin-left:auto}
+}
+@media(any-pointer:coarse) and (orientation:landscape){
+  main[data-phase=fighting]{max-width:none;gap:4px}
+  main[data-phase=fighting] .tower-record{padding:4px 8px}
+  main[data-phase=fighting] .floor-progress{font-size:10px}
+  main[data-phase=fighting] .floor-progress progress{height:5px}
+  main[data-phase=fighting] .resources .resource progress{height:7px}
+  main[data-phase=fighting] .battle-stage{display:grid;grid-template-columns:minmax(92px,112px) minmax(0,1fr) minmax(88px,104px);align-items:center;gap:6px}
+  main[data-phase=fighting] .battle-stage .viewport{grid-column:2;grid-row:1;justify-self:center;width:min(100%,max(160px,calc((100vh - 140px) * 1.6666667)));width:min(100%,max(160px,calc((100dvh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.6666667)))}
+  main[data-phase=fighting] .touch-controls{display:contents}
+  main[data-phase=fighting] .touch-controls p{display:none}
+  main[data-phase=fighting] .touch-stick{grid-column:1;grid-row:1;justify-self:center;width:104px;height:104px}
+  main[data-phase=fighting] .touch-cast{grid-column:3;grid-row:1;justify-self:center;width:92px;height:92px}
+}
+@media(any-pointer:coarse) and (max-width:359px){.touch-controls p{font-size:10px}.touch-stick{width:104px;height:104px;flex-basis:104px}.touch-cast{width:84px;height:84px;flex-basis:84px}.resource{min-width:90px}}

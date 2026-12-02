@@ -7,7 +7,7 @@ import { FxRenderer } from './fx-render.ts';
 import { Session } from './session.ts';
 export { Session } from './session.ts';
 
-export function mountGame(parent: HTMLElement, session: Session, ready: () => void): Phaser.Game {
+export function mountGame(parent: HTMLElement, session: Session, ready: () => void,stick:HTMLElement|null=null,cast:HTMLElement|null=null): Phaser.Game {
   class PreviewScene extends Phaser.Scene {
     private graphics!: Phaser.GameObjects.Graphics;
     private fxRenderer!:FxRenderer;
@@ -15,18 +15,29 @@ export function mountGame(parent: HTMLElement, session: Session, ready: () => vo
     private drawn:TowerView|null=null;
     private last = 0;
     private lastPublished = 0;
+    private lastTouch='';
+    private feedback(){
+      if(!stick||!cast)return;
+      const active=!session.paused&&!session.failed&&session.snapshot.phase==='fighting'&&session.inputSource==='touch';
+      const p=active?session.touch.movement:{x:0,y:0},held=active&&session.touch.casting;
+      const x=Math.round(p.x*30),y=Math.round(p.y*30),key=[x,y,held].join(':');
+      if(key===this.lastTouch)return;this.lastTouch=key;
+      stick.style.setProperty('--stick-x',x+'px');stick.style.setProperty('--stick-y',y+'px');stick.dataset.offsetX=String(x);stick.dataset.offsetY=String(y);
+      cast.dataset.held=String(held);
+    }
     private readonly projection = new BattleProjection();
     constructor() { super('preview'); }
-    create() {this.graphics=this.add.graphics();this.fxRenderer=new FxRenderer(this);this.lastReduced=session.reducedEffects;this.last=performance.now();this.draw(session.snapshot);ready();}
+    create() {this.graphics=this.add.graphics();this.fxRenderer=new FxRenderer(this);this.lastReduced=session.reducedEffects;this.last=performance.now();this.draw(session.snapshot);this.feedback();ready();}
     update() {
       const now=performance.now(), delta=now-this.last;this.last=now;
-      if(document.hidden||delta>1000){if(!session.paused)session.suspend();return;}
+      if(document.hidden||delta>1000){if(!session.paused)session.suspend();this.feedback();return;}
+      this.feedback();
       if(session.paused||session.failed){if(this.lastReduced!==session.reducedEffects||this.drawn!==session.snapshot)this.draw(session.snapshot);return;}
       try {
         const ticks=session.clock.advance(delta,()=>{const result=session.step();this.projection.record(result);return result.phase==='fighting';});
         if(ticks===0&&this.lastReduced===session.reducedEffects)return;
         const s=session.snapshot;this.draw(s);
-        if(s.phase!=='fighting')session.pause();
+        if(s.phase!=='fighting'){session.pause();this.feedback();}
         if(now-this.lastPublished>=100||s.phase!=='fighting'){this.lastPublished=now;session.publish(s);}
       }catch(e){session.fail(e);}
     }
