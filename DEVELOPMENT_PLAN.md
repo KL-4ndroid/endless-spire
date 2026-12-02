@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：129（LOG-0130）  
-目前里程碑：V0.5 c.3 正式644/644完成；c.4a 隔離656/656通過，原樣整合待正式CI。  
+計畫修訂：130（LOG-0131）  
+目前里程碑：V0.5 c.4a 正式656/656完成；c.4b.1 主動拾取階段限制候選待驗收。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.4a 正式整合CI（預期656/656）及精確檔案雜湊；通過後再進c.4b原生拾取/原子生命週期。保留所有Guard與gate。
+下一個任務：核對 c.4b.1 隔離CI（預期668/668）；通過後原樣整合，再進c.4b.2原子生命週期與跨快照權利證據。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -355,3 +355,7 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 
 ## LOG-0130 — c.4a isolated acceptance and exact integration
 Actions 46896618452/job143514641108 exact 0d1b5e8bebf88f9241fd9a38f1c4db5da201cf70 completed success: baseline strict typecheck, 634 core +10 guard=644/644; isolated strict typecheck, 646 core +10 guard=656/656; both zero fail/cancel/skip/todo. All 90 logged tracked blob paths match the immutable checkout, and candidate hashes match CI: claim-rebase.ts cabbd4d8f416cb115300e9cf1d4cd24dbc74909f and claim-rebase.test.mjs 7accef9baf1e87007903a027c51653d05881e140; private source archive15614395710. All twelve candidate tests pass. Integrate the exact tested blobs unchanged at packages/core/src/claim-rebase.ts and packages/core/tests/claim-rebase.test.mjs, remove temporary candidate files/CI step, restore official read-only 10-minute workflow retaining inventory branch eligibility. No existing core/test files or ordinary pending guard changed. Official integrated strict typecheck, 646 core +10 guard=656/656 still required; do not mark c.4a complete or start c.4b before verified official CI. Detached single-action successor only: no native persistence, continuous cross-floor commits, guard replacement, lifetime claim proof or IndexedDB durability. Next c.4b explicit native pickup and atomic lifecycle integration, then c.4c–e, c.5–6, P05-02/03 and all original gates. Local full checkout not used; remote recovery per LOG-0038. Node20 actions deprecation warning non-fatal; action upgrade not in scope. No main merge or changes to other branches.
+
+
+## LOG-0131 — c.4a official acceptance and c.4b.1 explicit pickup candidate
+Official c.4a Actions 46903397536/job143538840122 exact c0963b701914b30998e09077cccb421ea9f799de success: strict typecheck, 646 core +10 guard=656/656, zero fail/cancel/skip/todo; 92/92 logged tracked blobs match immutable checkout (117 tracked), exact c.4a source/test blobs, archive15615962425. c.4a staged complete. c.4b split into b.1 explicit pickup command and phase gate, then b.2 native persisted lifecycle successor and bounded cross-snapshot coverage before broader lifecycle acceptance. b.1 isolated candidate validates exact pickup command fields, trusted profile/source/claim revisions and receipt bundle selection; provisional phase policy: active ordinary in fighting only when not extracting, active bundles on floor-cleared/completed, archived milestone in preparation only, reject defeated/extracting, no mixed scopes. Phase and IDs from validated immutable V6, pinned same bytes through existing whole-record CAS, lost-ack retry validated and unchanged; no client amounts or implicit grants. Twelve candidate tests: actual fighting/clear/retreat/defeat/extraction, unknown/stale commands, capacity, prewrite/lost ack, competing CAS, detached return. Expected 658 core +10 guard=668/668, unverified. This is one immutable snapshot, not native continuous gameplay or spatial pickup; clear auto-collection, cross-snapshot evidence, native successor commit, death/retreat and floor transitions remain; keep V5 ordinary pending guard and original tests unchanged. Phase policy is provisional and conservative until full integration; no change to approved combat or progression goals. No IndexedDB durability or UI wiring, no main merge/other branch changes; remote isolated CI per LOG-0038.
