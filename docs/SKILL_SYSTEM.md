@@ -79,3 +79,6 @@ Full468/468 candidate regression verifies detached generation and asset round-tr
 
 ## LOG-0085 — mixed legendary combat candidate
 Test real generated bow/venom or wand/chain, shared Rotbreath/Soul Ember, independent chest poison and helmet summon; combined arena events, attribution and independent removal, grid/scan and active checkpoint. Short stationary summon explicitly a test fixture, production definition compile retained. No runtime/tuning change, pending478 CI.
+
+## LOG-0086 — mixed legendary combat verified
+Full478/478 candidate regression proves both generated weapon alternatives execute volley or chain finale plus poison spread and natural expiry in one arena, independent jewelry removal, unique owned kills, grid/scan and active checkpoint parity, safe profile configuration/restore and original summon definition compile. Test-only short summon and enemy fixtures; no runtime/tuning change. Exact tested blob integrated, official CI pending; b.2e remains.

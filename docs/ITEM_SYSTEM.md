@@ -89,3 +89,6 @@ Candidate468/468 and strict typecheck; three exact tested blobs integrated. Expl
 
 ## LOG-0085 — generated mixed builds candidate
 Four fixed 20F planner outputs, generated weapon graph unmodified except validated attachment; two legal weapon choices with shared ring/amulet, ordinary fixture armor. Test swap asset conservation, no dual weapon, profile preparation configuration and active restore, no historical entitlement claim or payout. Pending478 CI.
+
+## LOG-0086 — generated mixed builds verified
+Candidate478/478 and strict typecheck; exact test blob integrated. Four generated 20F legendary records, unchanged graphs except legal gem attachment, weapon alternatives with ring/amulet, asset-preserving swap, legal configuration and profile round-trip verified. No actual entitlement/payout, schema or runtime change. Official integration CI pending; b.2e full generation matrix and lifecycle acceptance remain.

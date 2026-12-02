@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：84（LOG-0085）  
-目前里程碑：V0.5 P05-01b.2d.5a 正式468/468；b.2d.5b 多傳奇實戰隔離候選（不發放）。  
+計畫修訂：85（LOG-0086）  
+目前里程碑：V0.5 P05-01b.2d.5b 多傳奇實戰候選478/478，整合exact tested blob（不發放）。  
 目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
-下一個任務：b.2d.5b隔離CI（預期478）與exact blob整合及正式CI，再b.2e完整裝備驗收；b.3–b.5及原gate保留。
+下一個任務：核對b.2d.5b正式整合CI478/478，再b.2e完整裝備生成/生命週期驗收；b.3–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -211,3 +211,5 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev83 / LOG-0084：Actions46773345404/job143092318420 exact0aee14ff，基準458/458、候選458 core+10 guard=468/468、strict typecheck、zero fail/cancelled/skipped/todo；三exact tested blobs整合，移除隔離步驟。四種由實際planner輸出生成、替換原draw、普通API相容、重算拒偽、合法inventory與profile round-trip通過；不接結算或發放。正式CI後d.5b，P05-01b DOING。
 
 - rev84 / LOG-0085：正式712445e4 Actions46774325970 468/468。d.5b測試專用隔離候選，20F確定性planner run2726/82/122/13生成四件、原graph保留，inventory socket/equip建立bow+ring+amulet與wand+ring+amulet，兩種混合實戰、來源/去重、卸除獨立、swap、grid/scan、active checkpoint及profile安全配置/還原，10新測試預期478。短召喚fixture明示；無runtime/掉落/資產交易改動。P05-01b DOING。
+
+- rev85 / LOG-0086：Actions46775321181/job143099135130 exact aaf8a869，基準468/468、候選468 core+10 guard=478/478、strict typecheck、zero fail/cancelled/skipped/todo；exact mixed test blob整合，移除隔離步驟。兩組實際生成傳奇Build同場三效果、獨立卸除、swap、資產保留、checkpoint/profile/grid/scan驗證通過。b.2d全部子項候選已驗收整合；正式CI後b.2e，無實際發放，P05-01b DOING。

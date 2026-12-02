@@ -174,3 +174,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.2d.5a: integrated exact tested detached legendary generation and asset validation after first full468/468 candidate regression. Existing v2 API and profile asset round-trip preserved; no actual settlement/payout (LOG-0084).
 
 - P05-01b.2d.5b: staged ten generated mixed legendary battle, swap, independent effect and active restore tests. Official d.5a 468/468 verified; test-only candidate, no payout (LOG-0085).
+
+- P05-01b.2d.5b: integrated exact tested generated mixed legendary build tests after first full478/478 candidate regression. Real combined effects, independent removal, swap, ownership events and active restore verified; no actual payout (LOG-0086).

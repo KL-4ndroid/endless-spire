@@ -214,3 +214,6 @@ Actions46773345404 exact0aee14ff, baseline458/458 and candidate468/468, strict t
 
 ## LOG-0085 — generated mixed legendary combat candidate
 Official d.5a CI46774325970 exact712445e4 468/468. Staged test-only mixed builds from fixed actual planner outputs, preserved generated graphs and validated socket/equip APIs; two weapon alternatives with shared jewelry, actual combined combat/ownership, swap, independent removal, grid/scan, active checkpoint and profile configuration/restore. Short stationary summon and ordinary armor explicitly fixtures; production summon compile check. Ten new tests pending478; no runtime, payout or schema change. P05-01b DOING.
+
+## LOG-0086 — generated mixed legendary builds verified
+Actions46775321181 exact aaf8a869, baseline468/468 and candidate478/478, strict typecheck; exact mixed test blob integrated, isolation removed. Both generated legal weapon alternatives with shared jewelry execute three real effects in one arena, independent removal, owned kills, asset-preserving swap, grid/scan, active arena and profile restore verified. Short summon and armor/level20 fixtures remain explicit; production summon compile verified. No runtime, payout or migration changes. Official integration CI first, then b.2e complete equipment generation acceptance; P05-01b DOING.
