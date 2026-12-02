@@ -351,3 +351,81 @@ test('archived first-clear survives legal safe transitions and configuration aft
   const j=open(store,c);assert.deepEqual(j.retention,retreated.retention);assert.deepEqual(j.rewards.excludedReceiptIds,['p1/first-clear/1']);
   assert.equal(j.save.profile.highestCleared,1);assert.equal(j.save.profile.deathCount,0);
 });
+
+ // b.5b independent legacy and enabled terminal paths: never discard V5 pending.
+import {generateTowerFloor} from '../src/tower.ts';
+let terminalLegacy;
+function legacyToFinalFloor(){
+  if(terminalLegacy)return terminalLegacy;
+  const {s,c}=fixture();
+  let p=s;
+  const history=[];
+  for(let floor=1;floor<20;floor++){
+    assert.equal(snap(p,c).floor,floor);
+    assert.equal(snap(p,c).phase,'preparation');
+    p=plain(p,{kind:'start'},c).save;
+    for(let tick=0;tick<1500&&snap(p,c).phase==='fighting';tick++)p=plain(p,command(p,c),c).save;
+    const t=snap(p,c),total=generateTowerFloor(t.runSeed,floor).total;
+    assert.equal(t.phase,'floor-cleared');assert.equal(t.arena.waveProgress.defeated,total);assert.equal(t.ownedKills,total);
+    assert.equal(p.profile.highestCleared,floor);history.push(total);
+    p=plain(p,{kind:'advance'},c).save;
+  }
+  assert.equal(snap(p,c).floor,20);assert.equal(p.ledger.firstClearIds.length,19);
+  return terminalLegacy={s,c,p,history};
+}
+test('b.5b actual legacy 1-20F completion then first V5 activation permits atomic completed restart',()=>{
+  const {s,c,p,history}=legacyToFinalFloor();
+  let q=plain(p,{kind:'start'},c).save;
+  for(let tick=0;tick<1500&&snap(q,c).phase==='fighting';tick++)q=plain(q,command(q,c),c).save;
+  const final=snap(q,c),total=generateTowerFloor(final.runSeed,20).total;
+  assert.equal(final.phase,'completed');assert.equal(final.floor,20);
+  assert.equal(final.arena.waveProgress.defeated,total);assert.equal(final.ownedKills,total);
+  assert.equal(q.profile.highestCleared,20);assert.equal(q.ledger.firstClearIds.length,20);
+  assert.deepEqual(assets(q),assets(s));
+  const store=enabled(q,c),before=open(store,c),action={kind:'restart',seed:43};
+  assert.equal(before.retention.legacyThroughFloor,20);assert.equal(before.rewards.pending.entries.length,0);
+  const bytes=store.read();assert.throws(()=>apply(store,c,{kind:'advance'}));assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,false),q.revision,action,c),/fault/);assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,true),q.revision,action,c),/fault/);
+  const persisted=store.read(),reopened=reOpen(persisted,c),ack=commitLifecycleProfileAction(reopened,q.revision,action,c),out=ack.journal;
+  assert.equal(ack.status,'already-committed');assert.deepEqual(out.save,plain(q,action,c).save);
+  assert.deepEqual(out.save.profile,q.profile);assert.deepEqual(out.save.survival,q.survival);
+  assert.deepEqual(out.retention,before.retention);assert.equal(out.rewards.pending.entries.length,0);
+  assert.equal(out.save.ledger.retiredKills,q.ledger.retiredKills+total);
+  assert.deepEqual(out.save.ledger.activeKillIds,[]);assert.deepEqual(out.save.ledger.firstClearIds,q.ledger.firstClearIds);
+  assert.equal(snap(out.save,c).floor,1);assert.equal(snap(out.save,c).phase,'preparation');assert.equal(snap(out.save,c).runNumber,final.runNumber+1);
+  assert.equal(reopened.read(),persisted);
+  console.log('b.5b actual legacy ascent coverage',JSON.stringify({floors:history.length+1,kills:history.reduce((a,b)=>a+b,0)+total,terminalKills:total,highest:out.save.profile.highestCleared}));
+});
+test('b.5b actual reward-enabled 20F Boss and first-clear bundles survive reload and block premature restart',()=>{
+  const {c,p}=legacyToFinalFloor(),store=enabled(p,c),initial=open(store,c);
+  assert.equal(initial.retention.legacyThroughFloor,19);
+  apply(store,c,{kind:'start'});
+  for(let tick=0;tick<1500;tick++){
+    const before=open(store,c),t=snap(before.save,c);
+    if(t.phase!=='fighting')break;
+    apply(store,c,command(before.save,c));
+  }
+  const end=open(store,c),final=snap(end.save,c),floor=generateTowerFloor(final.runSeed,20),total=floor.total;
+  assert.equal(final.phase,'completed');assert.equal(final.arena.waveProgress.defeated,total);assert.equal(final.ownedKills,total);
+  assert.equal(end.save.profile.highestCleared,20);
+  const entries=end.rewards.pending.entries,ordinary=entries.filter(e=>e.fact.kind==='kill'),milestones=entries.filter(e=>e.fact.kind==='first-clear');
+  assert.equal(ordinary.length,total);assert.deepEqual(ordinary.map(e=>e.fact.receiptId).sort(),end.save.ledger.activeKillIds.slice().sort());
+  const bossId=floor.plan.waves.flatMap(w=>w.enemies).find(e=>e.boss).id,boss=ordinary.find(e=>e.fact.enemyId===bossId);
+  assert.ok(boss);assert.ok(boss.equipment.length>=2&&boss.equipment.length<=3);
+  assert.equal(boss.additional.filter(r=>r.kind==='gem').length,1);
+  assert.equal(boss.additional.find(r=>r.kind==='resource'&&r.resource==='craft-shard').amount,2);
+  assert.ok(boss.additional.find(r=>r.kind==='resource'&&r.resource==='gold').amount>0);
+  assert.equal(milestones.length,1);assert.equal(milestones[0].fact.receiptId,'p1/first-clear/20');
+  assert.equal(milestones[0].equipment.length,0);
+  assert.equal(milestones[0].additional.find(r=>r.kind==='gem').gem.definitionId,'summon-wisp');
+  assert.equal(milestones[0].additional.find(r=>r.kind==='resource'&&r.resource==='gold').amount,200);
+  assert.equal(milestones[0].additional.find(r=>r.kind==='resource'&&r.resource==='craft-shard').amount,4);
+  assert.deepEqual(end.retention,initial.retention);assert.deepEqual(assets(end.save),assets(p));
+  const bytes=store.read(),reopened=reOpen(bytes,c);assert.deepEqual(open(reopened,c),end);
+  assert.equal(activateLifecycleJournal(reopened,end.save.revision,c).status,'already-enabled');assert.equal(reopened.read(),bytes);
+  let writes=0;const adapter={read:()=>reopened.read(),compareAndSwap:()=>{writes++;return false;}};
+  assert.throws(()=>commitLifecycleProfileAction(adapter,end.save.revision,{kind:'restart',seed:43},c),/ordinary pending rewards require pickup/);
+  assert.equal(writes,0);assert.equal(reopened.read(),bytes);assert.deepEqual(open(reopened,c),end);
+  console.log('b.5b terminal reward coverage',JSON.stringify({ordinary:ordinary.length,bossEquipment:boss.equipment.length,bossAdditional:boss.additional.length,milestones:milestones.length,guardWrites:writes}));
+});

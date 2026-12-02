@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：107（LOG-0108）  
-目前里程碑：V0.5 b.5a正式基準567/567與79 blobs稽核完成；b.5b終局候選待CI。  
+計畫修訂：108（LOG-0109）  
+目前里程碑：V0.5 b.5b候選569/569通過、20F終局與Boss獎勵驗收整合；正式CI待核對。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：驗證b.5b隔離候選全回歸559 core +10 guard=569，精確blob核對後整合；接續b.5c自然撤離及交叉生命週期，P05-01c正式拾取前保留guard。
+下一個任務：核對b.5b正式整合CI 569/569及exact blob；接續b.5c交叉生命週期、自然撤離、清場取消及重載。P05-01c前保留普通掉落guard。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -273,3 +273,6 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 
 
 - rev 107 / LOG-0108：Official Actions 46812876438/job143227230466 exact 448db38fa3be45959faaf61140a116b688256a44: strict typecheck, 557 core +10 guard=567/567, zero fail/cancelled/skipped/todo, all 79 logged tracked blobs match immutable Git tree (28 core TS sources, 44 test files incl guard), no candidates; archive15572340481. b.5a audit passed. Local Git DNS fails; isolated remote verification per LOG-0038. b.5b test-only candidate: two new tests, expected 559 core +10 guard=569. Actual legacy profile ascent 1–20F without skips; first V5 activation on independent historical completed profile verifies legal restart, fault/lost ack; separate first activation in 20F preparation verifies actual Boss/first-clear pending rewards, reload, guard blocks restart without writes. Never deactivate or reinitialize an enabled reward journal; no pickup, payout or runtime change. Candidate workflow timeout temporarily 20 min for two complete regressions and ascent; restore on integration. New tests not yet run. Normal reward-enabled 1–20F and pickup-integrated restart remain P05-01c gates. b.5c natural extraction/clear cancellation, b.5d atomicity/conservation/corruption, b.5e staged conclusion/PR review, P05-01c–f, P05-02 durability, P05-03 balance and original device/release gates retained. No main merge.
+
+
+- rev 108 / LOG-0109：Actions 46814264023/job143231825816 exact 8d68cf94621f4622f6f159be37e5c6b3970010b0 success: baseline 557 core +10 guard=567/567, isolated git diff --check, strict typecheck, 559 core +10 guard=569/569, zero fail/cancelled/skipped/todo in both suites; private baseline archive15571194692. Integrate exact tested lifecycle-journal.test.mjs blob 1eff97dc872869b2e4c198ce88fa98267575ad55; remove isolated candidate and restore original 10-minute official read-only workflow. Actual legacy profile 1–20F ascent: 1596 owned kills, 150 at 20F, highest20 retained after restart; independent first activation before 20F yielded 150 ordinary pending bundles, boss equipment3/additional3 (gem, gold, shards2), first-clear1 (summon-wisp, gold200, shards4), premature restart writes0. Both new tests pass, including prewrite fault, lost ack, exact reload and no reinitialization. Historical legacy ascent and reward-enabled 20F are distinct test paths; not a full reward-enabled 1–20F playthrough or pickup-integrated restart. No runtime changes or payout. b.5b candidate acceptance complete; verify official integrated 569/569 and exact blob before b.5c. Next: natural uninterrupted extraction and clear cancellation, cross-lifecycle retention and reload; b.5d atomicity/conservation/fault/corruption, b.5e staged conclusion/PR review. P05-01c–f, P05-02 durability, P05-03 balance and all original gates retained. No local full regression; remote recovery per LOG-0038. No main merge.
