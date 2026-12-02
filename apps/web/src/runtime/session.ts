@@ -4,6 +4,7 @@ import { starterBuild } from './starter.ts';
 import { DesktopInput } from './desktop-input.ts';
 import { TouchInput } from './touch-input.ts';
 import { CombatFx } from './combat-fx.ts';
+import { PerfDiagnostics } from './perf-diagnostics.ts';
 import { transition,type TowerAction } from './tower-flow.ts';
 import { defaultChoice,validatedChoice,type BuildChoice } from './practice-build.ts';
 
@@ -16,6 +17,7 @@ export class Session {
   selectInput(source:'desktop'|'touch'){if(this.inputSource!==source){this.input.reset();this.touch.reset();this.inputSource=source;}}
   resetInput(){this.input.reset();this.touch.reset();}
   readonly fx = new CombatFx();
+  readonly perf = new PerfDiagnostics();
   reducedEffects=false;
   snapshot = this.adapter.snapshot();
   build: ReturnType<typeof starterBuild>|null=null;
@@ -39,11 +41,14 @@ export class Session {
     if(this.failed)return false;
     try{const next=transition(this.adapter,action);if(!next)return false;this.pause();this.snapshot=next;this.casts=0;this.impacts=0;this.publish(next);return true;}catch(e){this.fail(e);return false;}
   }
-  step(){
+  step(now?:()=>number){
     const before=this.snapshot;
     const player=before.arena?.player;
     const skill=this.build?.skills[0];
-    const result=this.adapter.step(before.arena&&this.inputSource==='touch'?this.touch.sample(before.arena,skill?.id,skill?.definitionId==='summon-wisp'):player?this.input.sample(player,skill?.id):{});
+    const intent=before.arena&&this.inputSource==='touch'?this.touch.sample(before.arena,skill?.id,skill?.definitionId==='summon-wisp'):player?this.input.sample(player,skill?.id):{};
+    const started=now?.();
+    const result=this.adapter.step(intent);
+    if(now&&started!==undefined)this.perf.core(now()-started);
     if(result.combat.castId!==null)this.casts++;
     this.impacts+=result.combat.impacts.length;
     this.snapshot=this.adapter.snapshot();

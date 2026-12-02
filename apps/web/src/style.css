@@ -61,3 +61,5 @@
   main[data-phase=fighting] .touch-cast{grid-column:3;grid-row:1;justify-self:center;width:92px;height:92px}
 }
 @media(any-pointer:coarse) and (max-width:359px){.touch-controls p{font-size:10px}.touch-stick{width:104px;height:104px;flex-basis:104px}.touch-cast{width:84px;height:84px;flex-basis:84px}.resource{min-width:90px}}
+
+.perf-panel{margin-top:14px;border:1px solid #304453;border-radius:8px;padding:14px;background:#15212d}.perf-panel h2{font-size:17px;margin:0}.perf-panel label{display:flex;align-items:center;gap:6px;font-size:13px;margin:8px 0}.perf-panel dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.perf-panel dl div{background:#101923;padding:8px;border-radius:5px}.perf-panel dt{color:#aabcc5;font-size:11px}.perf-panel dd{margin:4px 0 0;font-size:14px}.perf-panel textarea{width:100%;font:12px monospace;color:#e5edf0;background:#101923;border:1px solid #304453;border-radius:5px;resize:vertical}@media(any-pointer:coarse){main[data-phase=fighting][data-paused=false] .perf-panel{display:none}}

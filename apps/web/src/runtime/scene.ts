@@ -34,7 +34,14 @@ export function mountGame(parent: HTMLElement, session: Session, ready: () => vo
       this.feedback();
       if(session.paused||session.failed){if(this.lastReduced!==session.reducedEffects||this.drawn!==session.snapshot)this.draw(session.snapshot);return;}
       try {
-        const ticks=session.clock.advance(delta,()=>{const result=session.step();this.projection.record(result);return result.phase==='fighting';});
+        const measure=session.perf.enabled;
+        if(measure)session.perf.frame(delta);
+        const ticks=session.clock.advance(delta,()=>{
+          const started=measure?performance.now():0;
+          const result=session.step(measure?()=>performance.now():undefined);
+          if(measure){session.perf.session(performance.now()-started);const a=session.snapshot.arena;if(a)session.perf.population(a.enemies.filter(e=>e.life>0).length,a.shots.length,session.snapshot.floor);}
+          this.projection.record(result);return result.phase==='fighting';
+        });
         if(ticks===0&&this.lastReduced===session.reducedEffects)return;
         const s=session.snapshot;this.draw(s);
         if(s.phase!=='fighting'){session.pause();this.feedback();}

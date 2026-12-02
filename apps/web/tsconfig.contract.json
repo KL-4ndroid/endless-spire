@@ -10,7 +10,8 @@
     "src/runtime/tower-flow.ts",
     "src/runtime/session.ts",
     "src/runtime/practice-build.ts",
-    "src/runtime/touch-input.ts"
+    "src/runtime/touch-input.ts",
+    "src/runtime/perf-diagnostics.ts"
   ],
   "compilerOptions": {
     "types": []

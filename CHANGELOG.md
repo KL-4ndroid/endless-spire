@@ -266,3 +266,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - PLAY-06b.3a: pagehide suspension and independent Chromium cancellation/WebKit mobile smoke; candidate pending.
 
 - PLAY-06b.3b: preceding 627/627 +12 Chromium +1 WebKit verified; private CI-gated static build artifact and physical device acceptance/deployment runbook; candidate pending.
+
+- PLAY-07a: gated Alpha package verified 627/627 +12 Chromium +1 WebKit, local opt-in bounded diagnostic candidate pending.

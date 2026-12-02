@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+test('opt-in local performance report follows real fighting ticks, not paused wall time',async({page})=>{
+ await page.goto('/');
+ const v=page.getByTestId('viewport');
+ await expect(v).toHaveAttribute('data-ready','true',{timeout:30000});
+ await page.getByRole('checkbox',{name:'啟用效能診斷'}).check();
+ await page.getByRole('button',{name:'開始 1F 測試'}).click();
+ await expect.poll(async()=>Number(await v.getAttribute('data-render-tick'))).toBeGreaterThan(15);
+ await page.getByRole('button',{name:'暫停',exact:true}).click();
+ await expect(page.getByTestId('paused')).toHaveText('已暫停');
+ await page.getByRole('button',{name:'產生 JSON 報告'}).click();
+ const read=async()=>JSON.parse(await page.getByTestId('perf-report').inputValue());
+ const first=await read();
+ expect(first.frame.totalSamples).toBeGreaterThan(0);
+ expect(first.coreStep.totalSamples).toBeGreaterThan(0);
+ expect(first.sessionStep.totalSamples).toBe(first.coreStep.totalSamples);
+ expect(first.frame.p95Ms).toBeGreaterThan(0);expect(first.memoryBytes).toBeNull();
+ await page.waitForTimeout(200);await page.getByRole('button',{name:'產生 JSON 報告'}).click();expect(await read()).toEqual(first);
+ await page.getByRole('button',{name:'清除診斷資料'}).click();
+ await page.getByRole('button',{name:'產生 JSON 報告'}).click();expect((await read()).frame.totalSamples).toBe(0);
+ await page.getByRole('checkbox',{name:'啟用效能診斷'}).uncheck();
+ await page.getByRole('button',{name:'繼續',exact:true}).click();
+ const tick=Number(await v.getAttribute('data-render-tick'));
+ await expect.poll(async()=>Number(await v.getAttribute('data-render-tick'))).toBeGreaterThan(tick+5);
+ await page.getByRole('button',{name:'暫停',exact:true}).click();
+ await page.getByRole('button',{name:'產生 JSON 報告'}).click();expect((await read()).frame.totalSamples).toBe(0);
+ await expect(page.getByRole('alert')).toHaveCount(0);
+});

@@ -8,6 +8,7 @@ import { bindTouch } from './runtime/touch-bindings.ts';
 import { fraction } from './runtime/battle-view.ts';
 import { floorInfo,towerActions,towerSummary,TOWER_FLOORS } from './runtime/tower-flow.ts';
 import { BuildPanel } from './build-panel.tsx';
+import { PerfPanel } from './perf-panel.tsx';
 import { defaultChoice,gemName } from './runtime/practice-build.ts';
 import './style.css';
 
@@ -59,6 +60,7 @@ function App(){
     <section className="controls"><button className="start-control" disabled={!ready||!allowed.start||!!error} onClick={()=>{session.current?.start();setPaused(session.current?.paused??true);focus();}}>{floor===1?'開始 1F 測試':'開始 '+floor+'F 挑戰'}</button><button disabled={!ready||phase!=='fighting'||!!error} className="pause-control" onClick={()=>{session.current?.suspend();setPaused(true);}}>暫停</button><button disabled={!ready||phase!=='fighting'||!paused||!!error} className="resume-control" onClick={()=>{const s=session.current;if(!s)return;s.resume(!document.hidden);setPaused(s.paused);focus();}}>繼續</button><label className="fx-toggle"><input type="checkbox" checked={reduced} onChange={e=>{setReduced(e.target.checked);if(session.current)session.current.reducedEffects=e.target.checked;}}/>減少特效</label><span className="pause-state" data-testid="paused">{paused?'已暫停':'執行中'}</span></section>
     </div>
     <BuildPanel applied={session.current?.choice??defaultChoice()} editable={ready&&phase==='preparation'&&!error} onApply={choice=>session.current?session.current.applyChoice(choice):'遊戲尚未初始化'}/>
+    <PerfPanel perf={session.current?.perf} editable={paused||phase!=='fighting'}/>
     {error&&<p role="alert">執行錯誤：{error}</p>}
     <p className="hint" id="game-help">WASD / 方向鍵移動 · 滑鼠瞄準 · 點擊或按住左鍵施放 · Space 持續施放（需滑鼠瞄準） · Esc 暫停。點選畫面取得鍵盤焦點。本版最高樓層只保留於本次工作階段；手機可使用左側搖桿與右側技能鍵；永久養成尚未接入。</p>
   </main>;
