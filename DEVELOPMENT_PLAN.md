@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：111（LOG-0112）  
-目前里程碑：V0.5 b.5c正式572/572通過；b.5d原子交易、競爭交易、異常資料候選待CI。  
+計畫修訂：112（LOG-0113）  
+目前里程碑：V0.5 b.5d候選575/575通過，原子交易與異常防護驗收整合；正式CI待核對。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：驗證b.5d隔離候選565 core +10 guard=575及exact blob；通過後整合、正式CI、b.5e結案與P05-01c交接。P05-01c前保留普通掉落guard。
+下一個任務：核對b.5d正式整合CI 575/575及exact blob；b.5e最終PR審查、階段結案及P05-01c交接。P05-01c前保留普通掉落guard。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -285,3 +285,6 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 
 
 - rev 111 / LOG-0112：Official Actions 46819126335/job143248139376 exact 4558c305dc7921d62e6a0f336d8007780d122eb2 success: strict typecheck, 562 core +10 guard=572/572, zero fail/cancelled/skipped/todo; exact lifecycle-journal blob c6a1cb410ea38e8bdd5d7abca544627ca3ea245f, archive15575660559. Actual natural extraction90 ticks/expired3/reloads91/run2, clear cancellation ordinary20/first-clear1/retired0, continuous V5 kills40/firstClears1/retained1/deaths1/run4. b.5c official acceptance complete. Stage b.5d isolated test-only candidate blob 7559537b7fb4c090925d59a573819a479aef2a4f, exact prefix of accepted b.5c, three new cases expected 565 core +10 guard=575: real pending clear retreat CAS conflict/prewrite failure/lost acknowledgement and three retries with exact assets and receipts; actual competing same-revision combat action commits winner and rejects losing overwrite/retry; 8 active and 6 archived reward corruption mutations rejected before write. Candidate not yet run. Fault adapters are memory-only, not IndexedDB proof or coordinated historical tamper detection. No checkpoint manipulation, reactivation, pickup, payout or runtime changes. Temporary workflow timeout 30 minutes for two full regressions (official single suite took ~8 minutes); restore original workflow after integration. Local checkout unavailable per LOG-0038. Next b.5e staged conclusion, final PR review and P05-01c handoff after verified integrated CI. P05-01c–f, P05-02 durable storage, P05-03 economy and original device/release gates retained; full reward-enabled ascent and pickup-integrated lifecycle require P05-01c. No main merge.
+
+
+- rev 112 / LOG-0113：Actions 46820297860/job143252054876 exact 15786146b0226964c9795dd01db3a1a027a123d6 success: baseline 562 core +10 guard=572/572, isolated git diff --check, strict typecheck, 565 core +10 guard=575/575, zero fail/cancelled/skipped/todo for both suites; private archive15575514157. Integrate exact tested lifecycle-journal.test.mjs blob 7559537b7fb4c090925d59a573819a479aef2a4f; remove candidate and restore original 10-minute official read-only workflow. Actual clear retreat CAS/prewrite/lost ack/retry diagnostics ordinary20, retained1, conflictAttempts1, retryWrites0; competing same-revision actual combat CAS attempts1, winningReceipts1, losingCandidateReceipts1, revision22; corruption active8/archived6/writes0. No runtime change, reactivation, pickup, payout or checkpoint edits. Memory adapter only; no IndexedDB durability or coordinated historical tamper proof. b.5d candidate acceptance complete; verify official integrated 565 core +10 guard=575/575 and exact blob before b.5e final review/closeout. P05-01c handoff draft blob 5fba19729b62dbf4e76071e78f06f186261357e0 remains provisional until final head/CI verified; no c implementation started. Original ordinary pending guard, full reward-enabled 1–20F/pickup, P05-01c–f, P05-02 durability, P05-03 economy and device/browser/build/lint/e2e/release gates retained. No local checkout per LOG-0038; no main merge.

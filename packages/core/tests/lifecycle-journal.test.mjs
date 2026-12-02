@@ -562,3 +562,89 @@ test('b.5c one continuously enabled journal retains earned milestone across clea
   assert.deepEqual(open(reOpen(store.read(),c),c),again);
   console.log('b.5c continuous lifecycle coverage',JSON.stringify({kills:kills.size,firstClears:firsts.size,retained:archive.entries.length,deaths:again.save.profile.deathCount,run:snap(again.save,c).runNumber}));
 });
+
+
+// b.5d: fault injection is confined to in-memory CAS adapters. All
+// rewards and receipts originate from real profile/journal transitions.
+test('b.5d pending clear retreat handles CAS conflict, prewrite fault and lost acknowledgement with exact asset conservation',()=>{
+  const {s,c,bytes,j}=clearRetreatFixture(),store=reOpen(bytes,c),action={kind:'retreat'};
+  const expected=plain(j.save,action,c),ordinary=j.rewards.pending.entries.filter(e=>e.fact.kind==='kill'),milestones=j.rewards.pending.entries.filter(e=>e.fact.kind==='first-clear');
+  assert.ok(ordinary.length>0);assert.equal(milestones.length,1);
+  let attempts=0;
+  const conflict={read:()=>store.read(),compareAndSwap:(old,next)=>{attempts++;assert.equal(old,bytes);assert.notEqual(next,old);return false;}};
+  assert.throws(()=>commitLifecycleProfileAction(conflict,j.save.revision,action,c),/compare-and-swap conflict/);
+  assert.equal(attempts,1);assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,false),j.save.revision,action,c),/fault/);assert.equal(store.read(),bytes);
+  assert.throws(()=>commitLifecycleProfileAction(fault(store,true),j.save.revision,action,c),/fault/);
+  const persisted=store.read(),reopened=reOpen(persisted,c),out=open(reopened,c);
+  assert.deepEqual(out.save,expected.save);assert.deepEqual(out.last.receipts,expected.receipts);
+  assert.deepEqual(out.retention.entries,milestones);assert.deepEqual(out.retreat.expiredKillIds,ordinary.map(e=>e.fact.receiptId).sort());
+  assert.deepEqual(out.retreat.excludedKillIds,[]);assert.equal(out.save.ledger.retiredKills,j.save.ledger.retiredKills+ordinary.length);
+  assert.deepEqual(out.save.profile,j.save.profile);assert.deepEqual(out.save.survival,j.save.survival);assert.deepEqual(assets(out.save),assets(s));
+  let retries=0;const adapter={read:()=>reopened.read(),compareAndSwap:()=>{retries++;return false;}};
+  for(let i=0;i<3;i++){const ack=commitLifecycleProfileAction(adapter,j.save.revision,action,c);assert.equal(ack.status,'already-committed');assert.deepEqual(ack.journal,out);assert.deepEqual(ack.receipts,expected.receipts);}
+  assert.throws(()=>commitLifecycleProfileAction(adapter,j.save.revision,{kind:'advance'},c),/stale/);
+  assert.equal(retries,0);assert.equal(reopened.read(),persisted);
+  console.log('b.5d retreat atomicity coverage',JSON.stringify({ordinary:ordinary.length,retained:milestones.length,conflictAttempts:attempts,retryWrites:retries}));
+});
+test('b.5d actual competing same-revision combat action wins CAS without loser receipts or overwrite',()=>{
+  const {s,c}=fixture(),store=enabled(s,c);apply(store,c,{kind:'start'});
+  let prepared;
+  for(let i=0;i<500;i++){
+    const j=open(store,c),action=command(j.save,c),direct=plain(j.save,action,c);
+    if(direct.receipts.some(r=>r.kind==='kill')){prepared={j,action,direct};break;}
+    apply(store,c,action);
+  }
+  assert.ok(prepared);const {j,action}=prepared,bytes=store.read(),winner={kind:'step',movement:{x:1,y:0}};
+  assert.notDeepEqual(winner,action);
+  const expected=plain(j.save,winner,c);
+  let attempts=0,winning;
+  const racing={read:()=>store.read(),compareAndSwap:(old,next)=>{
+    attempts++;assert.equal(old,bytes);assert.notEqual(next,old);
+    winning=commitLifecycleProfileAction(store,j.save.revision,winner,c);
+    assert.equal(winning.status,'committed');return store.compareAndSwap(old,next);
+  }};
+  assert.throws(()=>commitLifecycleProfileAction(racing,j.save.revision,action,c),/compare-and-swap conflict/);
+  assert.equal(attempts,1);assert.ok(winning);
+  const persisted=store.read(),reopened=reOpen(persisted,c),out=open(reopened,c);
+  assert.deepEqual(out,winning.journal);assert.deepEqual(out.save,expected.save);assert.deepEqual(winning.receipts,expected.receipts);
+  assert.deepEqual(assets(out.save),assets(s));
+  const adapter={read:()=>reopened.read(),compareAndSwap:()=>{throw Error('unexpected retry write');}};
+  assert.throws(()=>commitLifecycleProfileAction(adapter,j.save.revision,action,c),/stale/);
+  const ack=commitLifecycleProfileAction(adapter,j.save.revision,winner,c);assert.equal(ack.status,'already-committed');
+  assert.deepEqual(ack.journal,out);assert.deepEqual(ack.receipts,winning.receipts);assert.equal(reopened.read(),persisted);
+  console.log('b.5d concurrent CAS coverage',JSON.stringify({attempts,winningReceipts:winning.receipts.length,losingCandidateReceipts:prepared.direct.receipts.length,revision:out.save.revision}));
+});
+test('b.5d malformed active and retained rewards are rejected before any store write',()=>{
+  const {c,bytes,j}=clearRetreatFixture(),store=reOpen(bytes,c),active=JSON.parse(bytes);
+  const attacks=[
+    x=>x.rewards.pending.entries.pop(),
+    x=>x.rewards.pending.entries.push(copy(x.rewards.pending.entries[0])),
+    x=>x.rewards.pending.scope.runSeed=(x.rewards.pending.scope.runSeed+1)>>>0,
+    x=>x.rewards.pending.entries.find(e=>e.fact.kind==='kill').additional.find(r=>r.kind==='resource'&&r.resource==='gold').amount++,
+    x=>x.rewards.pending.entries.find(e=>e.fact.kind==='kill').fact.preCycle++,
+    x=>x.rewards.pending.entries.find(e=>e.fact.kind==='first-clear').additional.find(r=>r.kind==='resource'&&r.resource==='gold').amount++,
+    x=>x.last.revision--,
+    x=>x.rewards.revision--
+  ];
+  let writes=0;
+  function rejected(raw,action){
+    const bad=JSON.stringify(raw),adapter={read:()=>bad,compareAndSwap:()=>{writes++;return false;}};
+    assert.throws(()=>readLifecycleJournal(bad,c));
+    assert.throws(()=>commitLifecycleProfileAction(adapter,raw.save.revision,action,c));
+  }
+  for(const alter of attacks){const bad=copy(active);alter(bad);rejected(bad,{kind:'retreat'});}
+  assert.equal(store.read(),bytes);assert.deepEqual(open(store,c),j);
+  apply(store,c,{kind:'retreat'});const retired=store.read(),archive=JSON.parse(retired);
+  const archiveAttacks=[
+    x=>x.retention.entries.pop(),
+    x=>x.retention.entries.push(copy(x.retention.entries[0])),
+    x=>x.retention.entries[0].additional.find(r=>r.kind==='resource'&&r.resource==='gold').amount++,
+    x=>x.retention.entries[0].fact.preCycle=x.save.survival.cycle+1,
+    x=>x.retreat.expiredKillIds.pop(),
+    x=>x.retreat.retiredBefore++
+  ];
+  for(const alter of archiveAttacks){const bad=copy(archive);alter(bad);rejected(bad,{kind:'start'});}
+  assert.equal(writes,0);assert.equal(store.read(),retired);assert.deepEqual(open(store,c),readLifecycleJournal(retired,c));
+  console.log('b.5d corruption rejection coverage',JSON.stringify({active:attacks.length,archived:archiveAttacks.length,writes}));
+});
