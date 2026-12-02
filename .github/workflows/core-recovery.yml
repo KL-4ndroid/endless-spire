@@ -40,3 +40,13 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Verify isolated P05-01b.2e candidate
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-loot'
+        run: |
+          cp candidates/p05-01b2e/equipment-acceptance.test.mjs.txt packages/core/tests/equipment-acceptance.test.mjs
+          git hash-object packages/core/tests/equipment-acceptance.test.mjs
+          git add -N packages/core/tests/equipment-acceptance.test.mjs
+          git diff --check
+          npm run typecheck
+          npm run test
+          npm run test:push-docs

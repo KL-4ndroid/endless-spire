@@ -92,3 +92,6 @@ Four fixed 20F planner outputs, generated weapon graph unmodified except validat
 
 ## LOG-0086 — generated mixed builds verified
 Candidate478/478 and strict typecheck; exact test blob integrated. Four generated 20F legendary records, unchanged graphs except legal gem attachment, weapon alternatives with ring/amulet, asset-preserving swap, legal configuration and profile round-trip verified. No actual entitlement/payout, schema or runtime change. Official integration CI pending; b.2e full generation matrix and lifecycle acceptance remain.
+
+## LOG-0087 — complete equipment generation acceptance candidate
+Official Actions 46776550174/job143103427541 exact 447b926e, 468 core + 10 guard = 478/478, strict typecheck, no failures/cancellations/skips/todos; mixed test blob bb50b5fb173e772ee7a0ba283870fe1a410358a1 matches. Staged eight test-only acceptance cases covering 20 floors × 3 fixed encounter contexts, rank bounds, affixes, sockets, same-seed/order/partition, v2 compatibility, rejection, inventory and profile round-trip. Counts are measured by CI diagnostics, not claimed yet. Expected 476 core + 10 guard = 486. No actual reward payout, runtime, schema or balance changes. Prior four legendary effects and mixed combat evidence retained. Local Git DNS failed; isolated read-only CI required before integration.
