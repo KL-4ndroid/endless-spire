@@ -16,7 +16,9 @@ export class Session {
   paused = true;
   failed = false;
   casts=0; impacts=0;
-  constructor(readonly publish: (s: TowerView) => void, readonly error: (message: string) => void) {}
+  readonly publish: (s: TowerView) => void;
+  readonly error: (message: string) => void;
+  constructor(publish: (s: TowerView) => void,error: (message: string) => void) {this.publish=publish;this.error=error;}
   start(): void {
     if (this.failed || this.snapshot.phase !== 'preparation') return;
     try { const build=this.build??starterBuild(); this.snapshot=this.adapter.startFloor(build);this.build=build;this.casts=0;this.impacts=0;this.input.reset();this.clock.reset();this.paused=false;this.publish(this.snapshot); }

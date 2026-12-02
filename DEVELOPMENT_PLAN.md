@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-03  
-計畫修訂：122（LOG-0123）  
-目前里程碑：PLAY-04 已驗收604/604＋瀏覽器4/4；PLAY-05a 高塔循環候選待驗收。
+計畫修訂：123（LOG-0124）  
+目前里程碑：PLAY-05 瀏覽器5/5、核心565及Guard10通過；Node載入失敗，PLAY-05b修正待驗收。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對 PLAY-05a exact CI 610單元＋5瀏覽器；通過後 PLAY-06。
+下一個任務：核對 PLAY-05b exact CI 610單元＋5瀏覽器；通過後重新整理 PLAY-06a 候選。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -323,3 +323,6 @@ PLAY-03a exact 9b46d50da3ff1b0c02dcc76ed5b31c94fc61226b Actions 46910660835 jobs
 
 ## PLAY-05a — real tower lifecycle candidate
 PLAY-04a exact 736893e6e8217b0bb193b624038fbd273e681b59 Actions 46921827340 jobs 143605190778/143605191235 success: 565 core +10 guard +29 web=604/604 zero failures/cancel/skip/todo, Chromium 4/4, Vite 5.34s; artifact 15627188143 exists (not visually inspected this turn). PLAY-04 DONE for bounded event-feedback baseline only; full multi-build/browser and performance gates remain. PLAY-05 DOING: pure Session extracted from scene, real adapter advance/restart only at core-allowed phases, explicit separate preparation/start, same seed retry for reproducible practice, retains current compiled starter and session highest from core, no permanent-profile claims. Floor kind/total generated from core, real wave progress and owned kills, clear/death/completion panels and 20F limit, renderer refresh on paused transition and stale FX/diagnostic reset. Six new headless unit cases including 20F traversal with clearly test-only boosted fixture, actual later death/retry and production Session death/retry, plus one Chromium actual defeat/retry smoke; expected 610 unit +5 browser, not run yet. Browser clear/elite/Boss full playthrough and starter balance not yet evidenced. Desktop session-only, no loot/XP/save, no touch, no deployment or release acceptance. No packages/core, lock, existing tests or other branch modifications. Branch-local IDs; all original gates retained. Next verify exact CI, fix if needed, then PLAY-06 build UI.
+
+## PLAY-05b — native Node type-strip compatibility repair
+Exact predecessor 7640abb0ae6fadbb560106a0e3c73aeeb7254cbf Actions 46925355951 browser job 143618433842 success, Vite 4.06s, Chromium 5/5; core job 143618432741 failed despite strict core/contract/web typechecks, 565/565 core and 10/10 guard passing. Web test runner recorded 29 passes and one file-level failure: tower-flow.test.mjs cannot load Session due to ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX (Node 22.16.0 --experimental-strip-types does not erase constructor parameter properties). Replace parameter properties with explicitly declared readonly fields plus constructor assignment; no behavior/test/runtime config change, no transform flag or test skip. Re-run expected 610 units (565+10+35) and 5 browser. PLAY-06a candidate commit 9a4828074e0082de52b9d168313e30252c53ca3c was prepared against predecessor but preflight blocked its ref update when failure appeared; not part of active branch, must rebase/recreate with fresh revision and log after PLAY-05 repair acceptance. Practice UI proposed explicit nonpersistent level-3 mode, two temporary talent points and actual core gem compilation; not yet shipped. No permanent profile/XP/loot, no deployment, no main/core/lock/test changes. Branch-local IDs, all acceptance gates retained.
