@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
-更新日期：2026-12-01  
-計畫修訂：59（LOG-0060）  
-目前里程碑：第一階段正式整合CI 374/374；使用者授權合併main與建立下一階段分支，結案流程待驗證。  
-目前分支：feature/v0.1-core（PR #2 合併準備）；main 原 V0.0；預計下一分支 feature/v0.5-loot。  
-下一個任務：先完成授權的PR #2 merge、main全回歸、checkpoint tag及feature/v0.5-loot交接；P05-01b仍TODO。
+更新日期：2026-12-02  
+計畫修訂：87（LOG-0088）  
+目前里程碑：V0.5 P05-01b.2e 候選486/486通過、exact blob整合，準備使用者授權第二階段checkpoint合併（不發放）。  
+目前分支：feature/v0.5-loot（以main fac952ec8479c768c36eab97be931fadff7d4619 為基底）；第一階段 feature/v0.1-core / PR #2 已合併。  
+下一個任務：核對b.2e正式整合CI486/486後合併PR #3至main並驗證main，保留分支歷史；再由新feature分支進b.3，b.4–b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | TODO | V0.5 第二批：種子掉落、稀有度/詞綴/物品等級/特殊資格分離、技能石/資源/首次突破獎勵；生存增益與樓層上限。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：種子掉落、稀有度/詞綴/物品等級/特殊資格分離、技能石/資源/首次突破獎勵；生存增益與樓層上限。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -161,3 +161,59 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 - rev 58 / LOG-0059：Actions 46649859352 完整成功（364 core+10 guard=374/374），20 TS strict typecheck，6新增測試；精確整合 lifecycle test blob，無runtime變更。P05-01a純核心DONE，P05-01b仍TODO；建立第一階段交接點 docs/HANDOFF_P05_01B.md，下一對話先核對正式CI再開始掉落。父項及原gate維持，不合併main。
 
 - rev 59 / LOG-0060：正式ea4c839 Actions 46651029245 374/374已確認；使用者明確授權六步結案。CI擴充為main push與兩個同repo feature PR，保留原三gate/源碼archive；一次性checkpoint tag job僅在指定舊main的合併push且core gate成功時建立，不覆寫tag。先驗證此文件/CI提交再merge，保留歷史分支，未改runtime、未開發P05-01b；原gate維持。
+
+- rev 60 / LOG-0061：PR #2 merge commit fac952ec8479c768c36eab97be931fadff7d4619 已驗證tree與已測feature完全相同；main Actions 46653456696 374/374、strict typecheck、tag v0.5-core-checkpoint.1 指向同SHA。新feature/v0.5-loot由main直接子commit建立，交接文件同步；移除已完成的一次性tag job，新分支CI保留只讀三gate。P05-01b TODO，不改runtime；新分支CI待核對，原gate保留。
+
+- rev 61 / LOG-0062：新分支正式 CI 46654162922 exact checkout 2efbc1c，364 core+10 guard=374/374、strict typecheck。容器 DNS 仍無法 checkout，沿用只讀隔離候選 CI。b.1 暫定 loot-prototype-v1、獨立數量/權重/ilvl/特殊資格、receipt domain RNG、affix count，12 新測試，預期386；候選尚未測/整合。b.2–b.5 依交接原驗收，父項與耐久/經濟/實機 gate 保留。
+
+- rev 62 / LOG-0063：Actions 46655823445/job 142671864537 exact checkout 0216c345，baseline374/374、candidate376 core+10 guard=386/386，strict typecheck、zero fail/cancelled/skipped/todo。整合兩個exact tested blobs，移除隔離候選和專屬CI步驟。P05-01b DOING；下一步正式整合CI核對及b.2裝備實例/傳奇質變，原gate不移除。
+
+- rev 63 / LOG-0064：正式7b80286 Actions46659633327 386/386、strict typecheck、兩b.1 blob一致。b.2a隔離候選：角色檔案內可逆base36 item ID、完整drop receipt對應、occupied ID拒絕碰撞、排序基底及全pool詞綴可行性、獨立子seed、普通/魔法/稀有實例；12新測試預期398，待CI，不改runtime。b.2b–e及所有原gate保留。
+
+- rev 64 / LOG-0065：Actions46661457651/job142691828545 exact fc65830f，基準386/386、candidate388 core+10 guard=398/398，strict typecheck、zero fail/cancelled/skipped/todo。整合三個exact tested blobs及移除隔離步驟；P05-01b DOING。下一步正式整合CI再進b.2b，原gate保留。
+
+- rev 65 / LOG-0066：正式83a1e940 Actions46662890184 398/398、strict typecheck、三b.2a blobs一致。b.2b隔離候選socket-drop-v1：部位/ilvl孔上限、截斷正規化count權重、獨立count/color/link RNG、相鄰55%連線、空孔與既有編譯器；equipment-instance-v2只新增graph結果，原身份/基底/詞綴維持。10新測試預期408，待CI；保留原12測試並更新其中graph預期。P05-01b DOING，原gate保留。
+
+- rev 66 / LOG-0067：Actions46671847362/job142728911794 exact3094bdc5，基準398/398、candidate398 core+10 guard=408/408，strict typecheck、zero fail/cancelled/skipped/todo；四exact tested blobs整合，移除隔離步驟。P05-01b DOING；先正式整合CI，再b.2c。傳奇定義與發放分開，真實效果驗收前不啟用傳奇掉落；原gate保留。
+
+- rev 67 / LOG-0068：正式809df03 Actions46672946385 408/408、strict typecheck、四b.2b blobs一致。b.2c隔離候選legendary-preview-v1：四固定原創定義、可信ID/base與scope、10/20F真boss首draw資格及獨立2/4% preview、不可注入效果、10新測試預期418。純預演，不改Rarity/Item/現有掉落；b.2d實際效果及合法裝備/啟用門檻仍TODO。P05-01b DOING。
+
+- rev 68 / LOG-0069：Actions46674413056/job142738147855 exact d022d2b，基準408/408、candidate408 core+10 guard=418/418，strict typecheck、zero fail/cancelled/skipped/todo；兩exact tested blobs整合，移除隔離步驟。P05-01b DOING。先正式整合CI，再分批：b.2d.1 可信傳奇Item/definition與裝備限定、裂羽之弓local volley及實戰；b.2d.2 腐息之環毒素擊殺擴散及防遞迴；b.2d.3 魂燼自然到期爆發與死亡互斥；b.2d.4 雷殛連鎖末端爆發；b.2d.5 四效果合併/合法生成啟用門檻及相容性，然後b.2e完整驗收。未驗收效果不進有效裝備池；完整實際發放仍待b.4/P05-01c。
+
+- rev 69 / LOG-0070：正式4acbadef Actions46677534305 418/418、strict typecheck、兩b.2c blobs一致。b.2d.1隔離候選：ItemRarity獨立legendary、可信legendaryId、splitfeather限定、合法base/ilvl/零隨機詞綴、既有裝備圖及inventory驗證；local socketed attack projectile替換成3且不疊scatter。10新測試含實際arena/restore，預期428，待CI。不啟用實際掉落；其他三件仍拒絕。P05-01b DOING。
+
+- rev 70 / LOG-0071：Actions46679591186/job142756929562 exact a51efc47，基準408 core+10 guard=418/418，候選strict typecheck通過、417/418 core，fail1/cancelled0/skipped0/todo0；候選guard未執行。scatter完整Build deepEqual僅per-skill required順序不一致，修正遵守compileGemLinks順序且已有multi-projectile原樣返回，擴充既有測試不減斷言/不增test數。兩隔離txt修正，正式core不變；待428完整回歸。不進d.2，P05-01b DOING。
+
+- rev 71 / LOG-0072：Actions46682085447/job142765913813 exact4601e4b6，基準418/418、修正候選418 core+10 guard=428/428、strict typecheck、zero fail/cancelled/skipped/todo；三exact tested blobs整合，移除隔離步驟。裂羽之弓具實戰效果，原scatter完整Build parity及pierce/venom相容性通過。尚無傳奇發放。P05-01b DOING；正式CI後進d.2。
+
+- rev72 / LOG-0073：正式997939b1 Actions46684258679 428/428。b.2d.2隔離候選可信rotbreath、裝備限定全域一次、原玩家direct poison DOT kill後35半徑最近6目標、同已計算magnitude/完整duration、下一tick開始、derived skill ID非遞迴與checkpoint驗證、普通擊殺結算保留。10新測試預期438，待CI；其餘兩傳奇及掉落停用。P05-01b DOING。
+
+- rev73 / LOG-0074：Actions46686493155/job142781771128 exact86fb3baf，基準418 core+10 guard=428/428、strict typecheck；六候選blob一致，隔離typecheck TS2353 arena.ts:335:48 excess property castId；候選core/guard未執行。依既有ArenaDot pattern先建立具名const spread:ArenaDot再交addAilment，保留castId、全部10新測試及原規則、不用any/type assertion、不改正式核心。待438重驗；P05-01b DOING。
+
+- rev74 / LOG-0075：Actions46687363422/job142784923839 exact ed268d23，基準428/428、修正候選428 core+10 guard=438/438、strict typecheck、zero fail/cancelled/skipped/todo；六exact tested blobs整合，移除隔離步驟。腐息之環實戰、非遞迴、來源/半徑/目標上限/雙戒/既有DOT及checkpoint parity通過。P05-01b DOING；正式CI後進d.3，無實際掉落。
+
+- rev75 / LOG-0076：正式7d8fe490 Actions46693464630 438/438。b.2d.3隔離候選可信soul-ember ilvl39；裝備且有召喚技能時能力啟用，自然到期原移除邊界捕獲存活minion、敵方行動後若owner存活且未clear才爆發，沿既有已編譯deathBurst火焰半徑/傷害，最近16、獨立minion source/expiry tag、無雙觸發及新save欄位。10新測試預期448，待CI；雷殛及掉落停用。P05-01b DOING。
+
+- rev76 / LOG-0077：Actions46695519302/job142814297179 exact8c76c035，基準438/438、候選strict typecheck、437/438 core，fail1；候選guard未執行。case246期待minion死亡實際0，fixture玩家初始生命100、敵攻100且首windup同距離鎖player；靜態根因為玩家先死清理。提高該fixture owner生命至10000、保留原死亡/爆發/零expiry斷言並增加首鎖、實際來源、死亡tick4及最後存活tick邊界（duration3/12、keystone on/off），10測試數不變。只改隔離test；正式core未變，待448重驗。P05-01b DOING。
+
+- rev77 / LOG-0078：Actions46696844891/job142819101063 exact6c48b8c9，基準438/438、候選strict typecheck、437/438 core，fail1，候選guard未執行。case246新增first hit斷言失敗，前輪玩家先死根因未能證實。改用正式arena.test.mjs已通過的近戰range6撤退miss、guardian 30-tick mark場景，分別驗證真實minion kill及最後存活tick31（duration30/120）、keystone on/off、不重發，保留原1 death及0 expiry；只改隔離test，不改戰鬥規則。待448重驗；P05-01b DOING。
+
+- rev78 / LOG-0079：Actions46698512656/job142825153813 exact64e3db8b，基準438/438、候選strict typecheck、437/438 core、fail1；候選guard未執行。case246 line63 miss.targetId==='player'失敗；確認普通melee hit/miss摘要均無targetId，應以先前windupTargets及CombatEvent判定對象。修正單一錯欄位斷言，要求enemyId、miss、零傷害、owner生命不變、無敵人對player damage；保留既有全部死亡/時間/爆發斷言與Boss目標驗證。測試加每tick before/after locks、minion、actions/events/impacts，失敗輸出完整當前scenario，成功輸出關鍵轉折。只改隔離test，待448重驗。P05-01b DOING。
+
+- rev79 / LOG-0080：Actions46701779728/job142836991415 exact bc765e32，基準438/438、修正候選438 core+10 guard=448/448、strict typecheck、zero fail/cancelled/skipped/todo；六exact tested blobs整合，移除隔離步驟。逐tick六場景證實melee tick8、guardian tick31實際minion kill，有/無death policy及最後存活tick皆零expiry，原自然到期正常。P05-01b DOING；正式CI後進d.4，無實際掉落。
+
+- rev80 / LOG-0081：正式1221b42e Actions46709081363 448/448。b.2d.4隔離候選可信thunder-end ilvl39，僅自身socket lightning projectile且實際chain>0，首條有跳躍的chain末端每cast一次，半徑35/最近6尚未被該cast命中目標、已編譯閃電傷害50%/不暴擊/無額外ailment或linked trigger，原source/cast、跨pellet hitIds去重；新增可選cast.finaleUsed及restore驗證，舊普通cast不改shape。10新測試預期458，待CI。四件皆候選可裝備，未啟用生成或發放。P05-01b DOING。
+
+- rev81 / LOG-0082：Actions46710104641/job142866914972 exact4da69e13，基準448/448、候選448 core+10 guard=458/458、strict typecheck、zero fail/cancelled/skipped/todo；六exact tested blobs整合，移除隔離步驟。雷殛實際末跳/跨pellet once-per-cast/去重/歸屬/抗性/trigger隔離及in-flight checkpoint通過，四可信傳奇核心效果俱備，無實際生成或發放。正式CI後d.5，P05-01b DOING。
+
+- rev82 / LOG-0083：正式72d6d077 Actions46713532979 458/458。將d.5拆a合法生成/資產序列化、b合法組合實戰；a隔離候選新增顯式equipment-instance-legendary-v1純生成API，僅可信boss draw0 preview勝出時替換原draw，沿2/4%及固定定義/ID/socket RNG，未勝與兄弟draw exact v2。重算detached record拒偽、碰撞全批失敗、既有inventory/profile序列化10測試預期468。舊API及實際結算不變，無資產發放。P05-01b DOING。
+
+- rev83 / LOG-0084：Actions46773345404/job143092318420 exact0aee14ff，基準458/458、候選458 core+10 guard=468/468、strict typecheck、zero fail/cancelled/skipped/todo；三exact tested blobs整合，移除隔離步驟。四種由實際planner輸出生成、替換原draw、普通API相容、重算拒偽、合法inventory與profile round-trip通過；不接結算或發放。正式CI後d.5b，P05-01b DOING。
+
+- rev84 / LOG-0085：正式712445e4 Actions46774325970 468/468。d.5b測試專用隔離候選，20F確定性planner run2726/82/122/13生成四件、原graph保留，inventory socket/equip建立bow+ring+amulet與wand+ring+amulet，兩種混合實戰、來源/去重、卸除獨立、swap、grid/scan、active checkpoint及profile安全配置/還原，10新測試預期478。短召喚fixture明示；無runtime/掉落/資產交易改動。P05-01b DOING。
+
+- rev85 / LOG-0086：Actions46775321181/job143099135130 exact aaf8a869，基準468/468、候選468 core+10 guard=478/478、strict typecheck、zero fail/cancelled/skipped/todo；exact mixed test blob整合，移除隔離步驟。兩組實際生成傳奇Build同場三效果、獨立卸除、swap、資產保留、checkpoint/profile/grid/scan驗證通過。b.2d全部子項候選已驗收整合；正式CI後b.2e，無實際發放，P05-01b DOING。
+
+- rev 86 / LOG-0087：Official Actions 46776550174/job143103427541 exact 447b926e, 468 core + 10 guard = 478/478, strict typecheck, no failures/cancellations/skips/todos; mixed test blob bb50b5fb173e772ee7a0ba283870fe1a410358a1 matches. Staged eight test-only acceptance cases covering 20 floors × 3 fixed encounter contexts, rank bounds, affixes, sockets, same-seed/order/partition, v2 compatibility, rejection, inventory and profile round-trip. Counts are measured by CI diagnostics, not claimed yet. Expected 476 core + 10 guard = 486. No actual reward payout, runtime, schema or balance changes. Prior four legendary effects and mixed combat evidence retained. Local Git DNS failed; isolated read-only CI required before integration.
+
+- rev 87 / LOG-0088：Actions 46780061431/job 143115575597 exact d8e22522, baseline 468 core + 10 guard = 478/478; isolated candidate git diff --check, strict typecheck, 476 core + 10 guard = 486/486, zero fail/cancelled/skipped/todo. Exact tested blob 77d74cb24e088a5cc35649481a97bb4ffc41d003 integrated. Coverage: 60 generated encounter contexts, 4,788 synthetic owned-kill facts, 1,224 detached equipment results, all 20 floors, three ranks, nine bases, ordinary rarity and counts 0–6, socket constraints, order/partition, v2 compatibility, inventory and profile round-trip. Prior verified four legendary effects and mixed builds retained. No runtime or schema changes, actual loot payout or historical entitlement. Owner authorized stage-two checkpoint merge; first verify official integrated CI on exact head, then merge PR #3 without force, preserve history and verify main. P05-01b.1/b.2 pure-core accepted after official CI; b.3–b.5 remain, no release claim.

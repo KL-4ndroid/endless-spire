@@ -85,3 +85,7 @@ LOG-0053: P04-03 pure-core lifecycle acceptance DONE, five integrated tests and 
 LOG-0059: P05-01a pure-core acceptance DONE, 6 integrated cases and full374/374. Phase handoff to P05-01b (TODO); read HANDOFF_P05_01B.md, verify final integration CI first. All original gates preserved.
 
 LOG-0060: official 374/374 confirmed, authorized stable-core checkpoint merge preparation. Preserve main/feature history, validate main, create v0.5-core-checkpoint.1 and feature/v0.5-loot on success. No new loot work or release claim.
+
+LOG-0061: PR #2 merged, main fac952ec8479c768c36eab97be931fadff7d4619 validated 374/374, tag v0.5-core-checkpoint.1. Next feature/v0.5-loot, P05-01b TODO; verify new branch CI before implementation. No release claim.
+
+LOG-0088: P05-01b.1/b.2 acceptance candidate 486/486, exact blob integrated; owner-authorized checkpoint merge pending official integrated CI. Next b.3 reward definitions; no payout/storage/balance/device or release claim.

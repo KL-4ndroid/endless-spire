@@ -139,3 +139,87 @@ P05-01a DONE (pure core). Actions 46649859352: baseline368/368, candidate364 cor
 
 ## LOG-0060 — authorized checkpoint merge preparation
 Official ea4c839 CI 46651029245 confirmed 374/374, exact checkout. Owner authorized merge/tag/main verification/new feature branch/handoff. Expand read-only core workflow to main push and same-repo core/loot PRs; one-shot scoped tag job only for merge from recorded old main after successful tests. Pending workflow validation and actual merge/tag. P05-01b TODO; no gameplay or release changes.
+
+## LOG-0061 — stable core merged and next-stage handoff
+PR #2 merged with full history; main fac952ec8479c768c36eab97be931fadff7d4619, tree identical to tested feature 89497da. Main Actions 46653456696: 374/374, strict typecheck; tag v0.5-core-checkpoint.1 verified at same SHA. Next branch feature/v0.5-loot from main with documentation-only handoff and removal of completed one-shot tag job. New branch CI to verify. P05-01b TODO; all original gates remain.
+
+## LOG-0062 — deterministic loot policy candidate
+New branch baseline CI 46654162922 exact 2efbc1c, 374/374, strict typecheck. P05-01b DOING; isolated b.1 candidate only, 12 new tests (386 expected), not verified or integrated. Provisional quantity, relative rarity weights, ilvl and special eligibility separate, receipt-based identity/domain seeds and existing affix count feasibility. No items, ownership, legendary behavior, gems/resources or first-clear rewards. DNS checkout unavailable; read-only isolated CI recovery. Next verify candidate and integrate exact blobs, then b.2–b.5. All original gates remain.
+
+## LOG-0063 — deterministic loot policy verified and integrated
+Actions 46655823445 exact base 0216c345, 374 baseline and 386 candidate tests passed, strict typecheck; two exact tested blobs moved into core. P05-01b.1 pure planning verified, P05-01b DOING. No item instantiation, actual payout, persistence or final economy. Next confirm official integration CI, then b.2 equipment instances and genuine legendary Build behavior. All gates remain.
+
+## LOG-0064 — equipment instance candidate
+Official b.1 CI46659633327 386/386, exact 7b80286. b.2a staged profile-scoped reversible IDs, complete receipt mapping, collision rejection, sorted level-eligible base pool and affix feasibility, independent base/affix RNG, non-legendary detached instances with empty graphs. 12 tests pending isolated CI (398 expected). No payout, ownership or runtime changes; b.2b sockets, b.2c/d legendary definition/actual behavior, b.2e acceptance and all original gates remain.
+
+## LOG-0065 — equipment instances verified and integrated
+Actions46661457651 exact fc65830f, 386 baseline and 398 candidate tests passed, strict typecheck; three exact tested blobs integrated, isolation removed. b.2a pure detached normal/magic/rare instances validated; no sockets, legendary, ownership or actual payout. P05-01b DOING. Next official 398 regression then b.2b independent socket generation; all original gates retained.
+
+## LOG-0066 — generated socket graph candidate
+Official b.2a 398/398 Actions46662890184 exact 83a1e940. Staged socket-drop-v1 independent count/color/link streams and generation-only kind/ilvl caps; equipment-instance-v2 preserves v1 ID/base/affix, adds empty generated graphs. 10 new tests, existing12 retained with graph expectation updated; candidate408 expected, pending CI. No actual payout or ownership; no legacy graph migration. P05-01b DOING, all original gates retained.
+
+## LOG-0067 — generated sockets verified and integrated
+Actions46671847362 exact3094bdc5, 398 baseline and 408 candidate tests passed, strict typecheck; four exact tested blobs integrated, isolation removed. Real generated socket/equip/Build changes and v1 identity/base/affix parity verified. No actual payout or ownership. P05-01b DOING; confirm official integration CI then b.2c trusted legendary definitions/eligibility, with payout disabled until actual b.2d behavior validated. All original gates retained.
+
+## LOG-0068 — legendary definition and eligibility candidate
+Official b.2b CI46672946385 exact809df03 408/408. Staged legendary-preview-v1 trusted four definitions and true10/20F boss draw0 eligibility, independent provisional2/4% chance, deterministic preview validation. No actual legendary Item/rarity/payout or effects. 10 new tests pending isolated418 CI. b.2d all four runtime effects, actual item and activation gates remain TODO, then b.2e/b.3–b.5. P05-01b DOING, all original gates retained.
+
+## LOG-0069 — legendary definitions verified and integrated
+Actions46674413056 exact d022d2b, 408 baseline and 418 candidate tests passed, strict typecheck; two exact tested blobs integrated, isolation removed. Legendary preview only, no enabled Item/effect or payout. P05-01b DOING; official integration CI first, then b.2d.1 trusted item model and actual local attack volley, d.2 poison spread, d.3 natural summon expiry, d.4 chain finale, d.5 combined generation/effect gate; b.2e and all original gates remain.
+
+## LOG-0070 — splitfeather item and local volley candidate
+Official b.2c CI46677534305 exact4acbadef 418/418. Staged trusted legendary item model, only splitfeather enabled for pure core fixtures, exact fixed definition/level/base/no random affix validation, equipped local attack projectile replacement to3 using existing inventory/Build/arena path. No payout, other three definitions disabled. 10 tests incl real pack clear and checkpoint parity pending isolated428 CI. P05-01b DOING, d.2–5 and original gates retained.
+
+## LOG-0071 — splitfeather candidate regression correction
+Actions46679591186 exact a51efc47: baseline418/418, isolated typecheck passed, candidate417/418 core; one scatter exact Build mismatch due only to reordered per-skill required array. Candidate guard not executed. Preserve existing compiled skill when volley already present; otherwise insert multi-projectile after projectile in canonical order. Keep deep equality, extend existing case for pierce/venom. Two candidate files changed, official core unchanged; full428 revalidation pending. P05-01b DOING, no payout, no d.2 until gates pass.
+
+## LOG-0072 — splitfeather verified and integrated
+Actions46682085447 exact4601e4b6, baseline418/418 and corrected candidate428/428, strict typecheck. Three exact tested blobs integrated, isolation removed. Trusted legendary item and real local volley, canonical scatter Build parity, pierce/venom, pack clear/dedupe and checkpoint/grid/scan verified. No payout; other three definitions disabled. Official integration CI first, then d.2 poison spread; P05-01b DOING and all original gates retained.
+
+## LOG-0073 — Rotbreath poison spread candidate
+Official d.1 CI46684258679 exact997939b1 428/428. Staged trusted rotbreath equipped-only nonstacking capability, original direct player poison DOT kill copies resolved poison to nearest6 within35, derived skill ID provenance, no recursive spread/instant damage, normal owned kill events. Existing checkpoint shape, validates derived specs. 10 new tests pending isolated438 CI. No actual payout, other two definitions disabled; P05-01b DOING, all original gates retained.
+
+## LOG-0074 — Rotbreath candidate type correction
+Actions46686493155 exact86fb3baf baseline428/428; six isolated blobs matched, candidate typecheck TS2353 at arena.ts:335:48, candidate core/guard not run. Use typed ArenaDot local value before existing addAilment, retaining castId and all original fields. No runtime rule, test, schema or active core change. Full438 candidate revalidation pending; P05-01b DOING, no payout or d.3 until gates pass.
+
+## LOG-0075 — Rotbreath verified and integrated
+Actions46687363422 exact ed268d23, baseline428/428 and corrected candidate438/438, strict typecheck; six exact tested blobs integrated, isolation removed. Actual poison spread, cap/radius/order, ownership, no recursion, duplicate ring, linked effects and restore/grid/scan verified. No actual legendary payout; remaining two definitions disabled. Official integration CI first, then d.3 natural summon expiry burst; P05-01b DOING and all original gates retained.
+
+## LOG-0076 — Soul Ember natural expiry candidate
+Official d.2 CI46693464630 exact7d8fe490 438/438. Staged trusted amulet and equipped summon-only capability, capture living natural expirations at original removal boundary, one fire area burst per minion after enemy actions if owner alive and encounter active, compiled burst radius/damage and nearest16, no death/terminal/replacement duplication. Existing checkpoint shape; ten tests pending448 candidate CI. No payout; remaining definition disabled, P05-01b DOING.
+
+## LOG-0077 — Soul Ember death fixture correction
+Actions46695519302 exact8c76c035 baseline438/438; isolated strict typecheck passed, 437/438 core, death case expected1 actual0, candidate guard not run. Static root cause: initial enemy lock targets player and 100 damage defeats 100-life owner before minion death. Correct only fixture maxLife10000, retain all assertions and add explicit lock/hit/owner survival/source/death tick and final living tick coverage with both policies. No runtime or active core changes; full448 candidate revalidation pending.
+
+## LOG-0078 — Soul Ember death fixture second correction
+Actions46696844891 exact6c48b8c9 baseline438/438, candidate437/438 core and strict typecheck passed; first hit assertion failed, prior root cause unconfirmed. Replace fixture with already-regressed melee range6 retreat/miss and guardian mark tick31 scenarios, genuine compiled equipped soul-ember, verify owned minion kill, owner survival, last living tick, both keystone states and no repeated expiry/death. Only isolated test changed, full448 revalidation pending.
+
+## LOG-0079 — Soul Ember action contract and tick diagnostics
+Actions46698512656 exact64e3db8b baseline438/438, candidate437/438 core and strict typecheck passed. Case246 miss assertion expected optional targetId absent from ordinary melee action summaries. Use prior lock, enemy ID, zero-damage miss and unchanged life/no player damage; preserve all actual death, expiry, and guardian checks. Add bounded per-tick diagnostic with before/after lifecycle, locks, actions/events/impacts; failure prints current full scenario then rethrows. Candidate test only, full448 pending.
+
+## LOG-0080 — Soul Ember verified and integrated
+Actions46701779728 exact bc765e32, baseline438/438 and corrected candidate448/448, strict typecheck; six exact tested blobs integrated, isolation removed. Six tick traces verify melee tick8 and guardian tick31 actual minion death, both keystone states and last living tick, no expiry duplication. Normal expiry, mitigation, capacity, terminal cleanup and checkpoint/grid/scan verified. No actual payout; thunder-end disabled. Official integration CI first, then d.4; P05-01b DOING.
+
+## LOG-0081 — Thunder End chain finale candidate
+Official d.3 CI46709081363 exact1221b42e 448/448. Staged trusted wand, socket-local lightning projectile chain, first actual chain path finale once per cast, radius35 nearest6 fresh cast targets, half resolved lightning, no crit/ailment/linked proc, owned events and cross-pellet dedupe. Optional enabled cast flag persists on checkpoint; ten new tests pending458 candidate CI. No legendary generation/payout; P05-01b DOING.
+
+## LOG-0082 — Thunder End verified and integrated
+Actions46710104641 exact4da69e13, baseline448/448 and candidate458/458, strict typecheck; six exact tested blobs integrated, isolation removed. Actual chain finale, once-per-cast shared hit dedupe, owned events, mitigation, linked proc isolation and checkpoint/grid/scan verified. All four trusted core effects implemented, no actual legendary generation/payout. Official integration CI first, then d.5 combined effects, lawful instantiation and serialization compatibility. P05-01b DOING.
+
+## LOG-0083 — legendary generation candidate (d.5a)
+Official d.4 CI46713532979 exact72d6d077 458/458. Split d.5 into a detached generation/asset serialization and b generated multi-legendary battle/restore. Explicit versioned generation API replaces only winning boss draw0; legacy v2, ordinary siblings, preview chance and identity unchanged. Recompute untouched records, validate graph and catalog, collision preflight, existing profile asset serialization tests. Ten new tests pending468 CI. No settlement/payout/migration. P05-01b DOING.
+
+## LOG-0084 — legendary generation verified and integrated
+Actions46773345404 exact0aee14ff, baseline458/458 and candidate468/468, strict typecheck; three exact tested blobs integrated, isolation removed. Actual planner-derived definitions, winning draw replacement, legacy ordinary compatibility, collision and recomputation, inventory swap and existing profile asset round-trip verified. No payout or migration; official integration CI first, then d.5b actual generated multi-legendary builds and battle/restore. P05-01b DOING.
+
+## LOG-0085 — generated mixed legendary combat candidate
+Official d.5a CI46774325970 exact712445e4 468/468. Staged test-only mixed builds from fixed actual planner outputs, preserved generated graphs and validated socket/equip APIs; two weapon alternatives with shared jewelry, actual combined combat/ownership, swap, independent removal, grid/scan, active checkpoint and profile configuration/restore. Short stationary summon and ordinary armor explicitly fixtures; production summon compile check. Ten new tests pending478; no runtime, payout or schema change. P05-01b DOING.
+
+## LOG-0086 — generated mixed legendary builds verified
+Actions46775321181 exact aaf8a869, baseline468/468 and candidate478/478, strict typecheck; exact mixed test blob integrated, isolation removed. Both generated legal weapon alternatives with shared jewelry execute three real effects in one arena, independent removal, owned kills, asset-preserving swap, grid/scan, active arena and profile restore verified. Short summon and armor/level20 fixtures remain explicit; production summon compile verified. No runtime, payout or migration changes. Official integration CI first, then b.2e complete equipment generation acceptance; P05-01b DOING.
+
+## LOG-0087 — equipment acceptance candidate
+Official Actions 46776550174/job143103427541 exact 447b926e, 468 core + 10 guard = 478/478, strict typecheck, no failures/cancellations/skips/todos; mixed test blob bb50b5fb173e772ee7a0ba283870fe1a410358a1 matches. Staged eight test-only acceptance cases covering 20 floors × 3 fixed encounter contexts, rank bounds, affixes, sockets, same-seed/order/partition, v2 compatibility, rejection, inventory and profile round-trip. Counts are measured by CI diagnostics, not claimed yet. Expected 476 core + 10 guard = 486. No actual reward payout, runtime, schema or balance changes. Prior four legendary effects and mixed combat evidence retained. Local Git DNS failed; isolated read-only CI required before integration.
+
+## LOG-0088 — equipment acceptance verified and checkpoint preparation
+Actions 46780061431/job 143115575597 exact d8e22522, baseline 468 core + 10 guard = 478/478; isolated candidate git diff --check, strict typecheck, 476 core + 10 guard = 486/486, zero fail/cancelled/skipped/todo. Exact tested blob 77d74cb24e088a5cc35649481a97bb4ffc41d003 integrated. Coverage: 60 generated encounter contexts, 4,788 synthetic owned-kill facts, 1,224 detached equipment results, all 20 floors, three ranks, nine bases, ordinary rarity and counts 0–6, socket constraints, order/partition, v2 compatibility, inventory and profile round-trip. Prior verified four legendary effects and mixed builds retained. No runtime or schema changes, actual loot payout or historical entitlement. Owner authorized stage-two checkpoint merge; first verify official integrated CI on exact head, then merge PR #3 without force, preserve history and verify main. P05-01b.1/b.2 pure-core accepted after official CI; b.3–b.5 remain, no release claim.

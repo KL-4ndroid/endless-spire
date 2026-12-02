@@ -25,3 +25,60 @@ Expanded catalog now has 3 active/6 support gems. summon-wisp (purple, min level
 
 ## LOG-0033 — independent gem growth (planned)
 Equipped eligible gems share XP without requiring individual casts; removed gems retain level/XP. Exact distribution, bounds and level thresholds remain to be tested. Keep existing 1–20 level formulas and socket/Build compatibility; P05-01d. See PROGRESSION_PLAN_V2.md.
+
+## LOG-0066 — generated graphs candidate
+Generated empty sockets use the existing five colors and adjacent undirected links, validated by compileGemLinks. New tests verify actual socket/equip/Build projectile count and mana cost, disconnected groups and legacy four-socket six-edge graphs. No change to existing skill compatibility, gem ownership, gem XP or crafting. Pending candidate CI; probabilities in ITEM_SYSTEM.md.
+
+## LOG-0067 — generated graph verified
+Full408/408 candidate regression verifies generated linked sockets through existing inventory/socket/equip/Build compilation: projectile count3 with scatter and1 after removal, mana7/5, disconnected groups and legacy four-node six-edge graph accepted. Exact tested code integrated, official CI pending. No gem ownership/XP or crafting changes.
+
+## LOG-0070 — legendary local volley candidate
+EquipmentInventory.compile applies fixed splitfeather effect only to local attack projectile (not spell, summon or other item), replaces projectiles with3 and adds existing multi-projectile capability, preserving linked scatter costs/damage and support identity. Existing arena cast angles, dedupe, pierce/chain bounds and checkpoint format unchanged. New actual pack/restore tests pending. No active legendary payout.
+
+## LOG-0071 — capability order compatibility
+Per-skill required follows compileGemLinks order (projectile, multi-projectile, pierce, chain, linked effects), not alphabetical. Existing scatter build must remain exactly identical with splitfeather. Preserve original object when effect already satisfied; insert capability otherwise. Existing scatter exact comparison retained and extended to pierce/venom. Candidate417/418 core before correction; full428 pending.
+
+## LOG-0072 — local volley verified
+Corrected full428/428 candidate regression verifies canonical per-skill capability order and full scatter Build parity including pierce/venom; real pack 20 vs60 kills across 20 fixed-seed three-target fixtures, 5 mana per unlinked cast, shared-target dedupe, bounds, grid/scan and in-flight restore. Exact tested blobs integrated; official CI pending. No generalized performance claim. Next poison spread must preserve owned source, nonrecursive provenance, target cap, and checkpoint parity.
+
+## LOG-0073 — poison spread candidate
+Optional trusted poison-spread capability from equipped rotbreath; derived poison skill IDs avoid collisions and preserve source/cast ID, copied magnitude/duration, ordinary mitigation and stack cap. Direct original poison kills only, nearest6 within35 after existing linked triggers, no recursion; derived kill event tagged poison-spread and owned by player. Existing normal Build/arena shape preserved, restore validates derived spec, no new save fields. Pending candidate438; no payout.
+
+## LOG-0074 — preserve poison cast provenance
+TS2353 in isolated spread application corrected by assigning existing ArenaDot type before invoking addAilment, matching direct poison application. All fields, including castId, retained; no type assertion or weakened checks. No schema or combat rule change. Candidate core/guard not executed in failed run; full438 revalidation pending.
+
+## LOG-0075 — poison spread verified
+Full438/438 candidate regression verifies next-tick poison application, exact radius and target bounds, unique owned kill event, no recursive or area poison spread, double-ring dedupe, existing resistance/shields, linked death-nova and grid/scan/restore. Exact tested blobs integrated, official CI pending. Next natural summon expiry must distinguish death, replacement and terminal cleanup; preserve source, bounded target selection and checkpoint consistency. No payout.
+
+## LOG-0076 — natural summon expiry candidate
+Optional summon-expiry-burst capability only with equipped soul-ember and active summon. Existing endTick<s.tick removal, capture living minions, resolve at end of enemy actions if owner alive/encounter active; each uses compiled fire burst once, nearest16, minion-expiry impact and summon-expiry tag. No repeated modifiers or player-only proc, preserve ownership, clean killed enemy warnings. Existing death burst and ordinary checkpoint shape retained, pending448 CI.
+
+## LOG-0077 — death versus expiry fixture boundary
+Initial isolated case246 expected a minion death but received none. Static analysis of first lock and 100-life owner indicates owner cleanup before death. Test-only owner life10000 and explicit first hit, source, owner survival, death tick4, duration3/12 and policy on/off checks; preserve one death, expected death burst hits and zero expiry. Runtime unchanged, full448 pending.
+
+## LOG-0078 — death and expiry proven fixture geometry
+Second isolated run 437/438 core; first hit assertion failed. Use existing tested melee range6 and guardian mark tick31 geometry with real compiled Soul Ember, test both policy states and duration30/120 boundary, require exact owned death and no expiry/repeat. Candidate-only test change; full448 pending.
+
+## LOG-0079 — ordinary melee action contract
+Ordinary melee hit/miss summaries omit targetId; actual lock is in windupTargets and damage/kill attribution in CombatEvent. Candidate assertion corrected without changing engine output. Bounded tick diagnostics preserve actual lifecycle/locks/actions/events/impacts for failure investigation; existing death versus expiry checks retained. Candidate437/438 core before correction, full448 pending.
+
+## LOG-0080 — natural summon expiry verified
+Full448/448 candidate regression; actual melee death tick8 and guardian death tick31 (duration30/120, both policy states), owner survives, one minion kill each and zero expiry; death policy gives two/one hits respectively. Separate natural expiry, target cap, mitigation, capacity, terminal cleanup and checkpoint/grid/scan verified. Test diagnostics retained; runtime unchanged since LOG-0076. Exact blobs integrated, official CI pending. Next chain finale must preserve local scope, actual chain jump, cast dedupe and bounded nonrecursive burst.
+
+## LOG-0081 — chain finale candidate
+Optional socket-local chainFinale skill flag and capability. First actual chain jump sequence per cast, explode at last target, nearest6 fresh cast targets within35, share hitIds and hitSet across pellets; half resolved lightning, normal mitigation, no crit/ailment or linked trigger scheduling, player/original cast attribution and separate impact/burst tag. Optional enabled cast boolean persists at checkpoint; no ordinary shape change. Pending458 candidate CI.
+
+## LOG-0082 — chain finale verified
+Full458/458 candidate regression verifies actual two jumps, extra12 lightning at the last target, no jump/no finale, zero-target consumed burst, radius/6/tie, mitigation and no crit, local skill, shared cast dedupe, independent casts, owned kill and no linked/venom proc, grid/scan and in-flight checkpoint restore. Exact tested blobs integrated, official CI pending. All four core effects implemented; combined legal builds and serialization gates remain.
+
+## LOG-0083 — generation integration split
+All four individual runtime effects officially458/458. d.5a explicit detached generation and asset round-trip candidate; d.5b must prove actual generated items support legal multi-legendary builds, weapon swap, independent effect budgets and active checkpoint restore. Existing skill tuning and runtime unchanged. No payout; pending468 candidate CI.
+
+## LOG-0084 — generation verified, combined combat next
+Full468/468 candidate regression verifies detached generation and asset round-trip; exact tested blobs integrated, no combat changes. d.5b must equip real generated items and use validated socket/level/link rules, test the two legal weapon alternatives with ring and amulet, effects and owned kill provenance, swap and active checkpoint/grid/scan compatibility. No payout; official integration CI pending.
+
+## LOG-0085 — mixed legendary combat candidate
+Test real generated bow/venom or wand/chain, shared Rotbreath/Soul Ember, independent chest poison and helmet summon; combined arena events, attribution and independent removal, grid/scan and active checkpoint. Short stationary summon explicitly a test fixture, production definition compile retained. No runtime/tuning change, pending478 CI.
+
+## LOG-0086 — mixed legendary combat verified
+Full478/478 candidate regression proves both generated weapon alternatives execute volley or chain finale plus poison spread and natural expiry in one arena, independent jewelry removal, unique owned kills, grid/scan and active checkpoint parity, safe profile configuration/restore and original summon definition compile. Test-only short summon and enemy fixtures; no runtime/tuning change. Exact tested blob integrated, official CI pending; b.2e remains.

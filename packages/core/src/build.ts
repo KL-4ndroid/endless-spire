@@ -9,7 +9,7 @@ import type { TalentTree, TalentState, TalentBudget } from './talents.ts';
 import { compileKeystones, transformKeystoneResources, transformKeystoneSkill } from './keystones.ts';
 
 export type BaseStats=Readonly<{maxLife:number;maxMana:number;maxShield:number;armor:number;lifeRegen:number;manaRegen:number;moveSpeed:number;critChance:number;critMultiplier:number}>;
-export type BuildCapability=Behavior|'life-cost'|'summon-death'|'movement'|'dot-damage'|'minion-stats';
+export type BuildCapability=Behavior|'life-cost'|'summon-death'|'movement'|'dot-damage'|'minion-stats'|'poison-spread'|'summon-expiry-burst'|'chain-finale';
 export type BuildInput=Readonly<{tree:TalentTree;talents:TalentState;budget:TalentBudget;catalog:EquipmentCatalog;definitions:readonly GemDefinition[];gems:readonly Gem[];equipment:EquipmentState;bagCapacity:number;base:BaseStats}>;
 const resourceStats=['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const;
 const skillStats=['damage','critChance','critMultiplier','attackSpeed'] as const;
@@ -58,7 +58,9 @@ export function compileBuild(input:BuildInput){
       const burst=bounded(resolveStat(spec.deathBurst.damage,'damage',modifiers,['minion','fire','area'])*(policy.dotFocus?.65:1));
       summon={...spec,id:g.gemId,manaCost:g.manaCost,cooldownTicks:adjusted.cooldownTicks,life,damage,attackTicks,deathBurst:{radius:spec.deathBurst.radius,damage:burst}};
     }
-    return {id:g.gemId,definitionId:g.definitionId,itemId:g.itemId,socketId:g.socketId,hit,manaCost:adjusted.manaCost,lifeCost:adjusted.lifeCost,cooldownTicks:adjusted.cooldownTicks,projectiles:g.projectiles,pierces:g.pierces,chains:g.chains,supports:[...g.supports],inactive:g.inactive.map(x=>({...x})),required:[...g.required]};
+    const chainFinale=gear.chainFinaleIds?.includes(g.gemId)===true;
+    if(chainFinale)required.add('chain-finale');
+    return {id:g.gemId,definitionId:g.definitionId,itemId:g.itemId,socketId:g.socketId,...(chainFinale?{chainFinale:true as const}:{}),hit,manaCost:adjusted.manaCost,lifeCost:adjusted.lifeCost,cooldownTicks:adjusted.cooldownTicks,projectiles:g.projectiles,pierces:g.pierces,chains:g.chains,supports:[...g.supports],inactive:g.inactive.map(x=>({...x})),required:[...g.required]};
   });
   // Linked effects are scoped to the originating active instance, never the whole character.
   const rules:TriggerRule[]=[],areas:AreaSkill[]=[],ailments:{skillId:string;specs:readonly AilmentSpec[]}[]=[];
@@ -79,7 +81,10 @@ export function compileBuild(input:BuildInput){
     }
   }
   check(ailments.length<=64,'linked ailment catalog capacity');
-  const arenaEffects:ArenaTriggers|null=rules.length||ailments.length||summon?{rules,skills:areas,ailments,...(summon?{summon}:{})}:null;
+  if(gear.poisonSpread)required.add('poison-spread');
+  const summonExpiryBurst=gear.summonExpiryBurst&&summon!==undefined;
+  if(summonExpiryBurst)required.add('summon-expiry-burst');
+  const arenaEffects:ArenaTriggers|null=rules.length||ailments.length||summon||gear.poisonSpread?{rules,skills:areas,ailments,...(summon?{summon}:{}),...(gear.poisonSpread?{poisonSpread:true as const}:{}),...(summonExpiryBurst?{summonExpiryBurst:true as const}:{})}:null;
   return {arenaEffects,schemaVersion:1 as const,treeVersion:allocation.treeVersion,points:tree.points(allocation,budget),stats,skills,keystones:policy,modifiers,deferredModifierIds:deferred.map(m=>m.id),required:[...required].sort(cmp)};
 }
 export type CompiledBuild=ReturnType<typeof compileBuild>;

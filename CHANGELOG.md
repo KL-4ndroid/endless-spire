@@ -123,3 +123,60 @@ Tests: six cross-lifecycle XP cases accepted, full374/374. P05-01a pure core com
 
 ## 2026-12-01 — LOG-0060
 Infrastructure: prepare authorized checkpoint merge, main/new-feature core CI and narrowly scoped one-time checkpoint tag after successful main tests. Gameplay unchanged; 374/374 prior official baseline confirmed.
+
+## 2026-12-01 — LOG-0061
+Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-checkpoint.1, next-stage branch handoff. No gameplay changes; remove completed one-shot tag job from next branch.
+
+- P05-01b.1: verified 374/374 new branch baseline; staged isolated deterministic loot planning policy and 12 tests, candidate verification pending. No active gameplay, inventory, payout or final economy changes (LOG-0062).
+
+- P05-01b.1: integrated the exact tested deterministic loot planning policy and twelve tests, 386/386 candidate regression, strict typecheck (LOG-0063). No active reward payout or final economy.
+
+- P05-01b.2a: staged isolated equipment instance generation, scoped reversible IDs, catalog feasibility and 12 new tests; official b.1 386/386 verified. No active runtime change; pending candidate CI (LOG-0064).
+
+- P05-01b.2a: integrated exact tested equipment instance generation, profile-scoped reversible IDs, feasible catalog rolls and 12 tests; candidate full398/398 and strict typecheck (LOG-0065). No actual reward payout or ownership.
+
+- P05-01b.2b: staged deterministic socket count, color and link generation and ten new tests; official b.2a full398/398 verified. Candidate only, no active runtime changes (LOG-0066).
+
+- P05-01b.2b: integrated exact tested deterministic socket count/color/link generation with ten new tests; full408/408 candidate regression and strict typecheck. Existing ID/base/affix parity, linked skill compilation and legacy graph acceptance verified (LOG-0067). No actual reward payout.
+
+- P05-01b.2c: staged fixed legendary definitions, boss-only preview eligibility and ten tests; official b.2b 408/408 verified. Preview only, no active legendary item, effect or reward (LOG-0068).
+
+- P05-01b.2c: integrated exact tested legendary definitions and boss eligibility preview after full418/418 candidate regression and strict typecheck (LOG-0069). No enabled legendary item, effect or payout.
+
+- P05-01b.2d.1: staged trusted legendary item validation and local attack volley via existing combat path, ten new tests; official b.2c 418/418 verified. Candidate only, no actual legendary drop (LOG-0070).
+
+- P05-01b.2d.1 candidate correction: preserve canonical skill capability ordering and strengthen scatter/pierce/venom assertions after one failed isolated regression; official 418/418 baseline unchanged (LOG-0071).
+
+- P05-01b.2d.1: integrated exact tested trusted legendary item model and Splitfeather local volley after corrected full428/428 candidate regression. Existing scatter parity, pierce/venom, actual pack clear and checkpoint replay verified (LOG-0072). No legendary reward payout.
+
+- P05-01b.2d.2: staged Rotbreath real poison spread and ten tests; official d.1 428/428 verified. Candidate only, no legendary payout (LOG-0073).
+
+- P05-01b.2d.2 candidate correction: retain cast provenance using typed ArenaDot local before addAilment after isolated TS2353 failure. Official428/428 baseline unchanged; all tests retained, candidate revalidation pending (LOG-0074).
+
+- P05-01b.2d.2: integrated exact tested Rotbreath real poison spread after corrected full438/438 candidate regression. Source/cast provenance, bounded nonrecursive spread, ordinary mitigation, linked effects and checkpoint replay verified (LOG-0075). No legendary payout.
+
+- P05-01b.2d.3: staged Soul Ember natural summon expiry and ten tests; official d.2 438/438 verified. Candidate only, no legendary payout (LOG-0076).
+
+- P05-01b.2d.3 candidate correction: isolate actual minion death by keeping owner alive; strengthen source and last living tick assertions after one failed fixture. Baseline438/438 unchanged; full448 pending (LOG-0077).
+
+- P05-01b.2d.3 candidate second correction: reuse established melee and guardian death fixtures, verify actual death at lifetime boundary, preserve all mutual exclusion checks. Baseline438/438 unchanged; candidate437/438 before correction; full448 pending (LOG-0078).
+
+- P05-01b.2d.3 candidate: correct ordinary melee summary assertion against the existing action contract and add bounded per-tick test diagnostics; preserve death/expiry requirements. Baseline438/438, candidate437/438 before correction; full448 pending (LOG-0079).
+
+- P05-01b.2d.3: integrated exact tested Soul Ember natural expiry after corrected full448/448 candidate regression, six tick traces verify actual death and expiry mutual exclusion; normal expiry and checkpoint replay verified (LOG-0080). No legendary payout.
+
+- P05-01b.2d.4: staged Thunder End real bounded chain finale and ten tests; official d.3 448/448 verified. Candidate only, no legendary generation or payout (LOG-0081).
+
+- P05-01b.2d.4: integrated exact tested Thunder End chain finale after first full458/458 candidate regression. Actual chain endpoint, bounded fresh targets, per-cast dedupe, attribution and checkpoint replay verified (LOG-0082). No legendary generation or payout.
+
+- P05-01b.2d.5a: staged explicit detached legendary generation, unchanged v2 API, winning draw replacement, recomputed record validation and profile asset serialization tests. Official d.4 458/458 verified; candidate only, no payout (LOG-0083).
+
+- P05-01b.2d.5a: integrated exact tested detached legendary generation and asset validation after first full468/468 candidate regression. Existing v2 API and profile asset round-trip preserved; no actual settlement/payout (LOG-0084).
+
+- P05-01b.2d.5b: staged ten generated mixed legendary battle, swap, independent effect and active restore tests. Official d.5a 468/468 verified; test-only candidate, no payout (LOG-0085).
+
+- P05-01b.2d.5b: integrated exact tested generated mixed legendary build tests after first full478/478 candidate regression. Real combined effects, independent removal, swap, ownership events and active restore verified; no actual payout (LOG-0086).
+
+- P05-01b.2e: staged eight equipment acceptance tests across 60 planner contexts; verified official 478 baseline. Pending 486 candidate CI; no runtime or payout change (LOG-0087).
+
+- P05-01b.2e: integrated exact tested full equipment acceptance matrix after 486/486 candidate regression; 60 contexts, 4,788 synthetic kill facts, 1,224 detached items. Owner authorized checkpoint merge pending official integrated CI (LOG-0088). No actual payout.

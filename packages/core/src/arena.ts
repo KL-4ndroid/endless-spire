@@ -25,16 +25,16 @@ type WaveCursor={nextWave:number;dueTick:number};
 type Enemy=Omit<ArenaEnemy,'life'|'shield'|'x'|'y'>&{life:number;shield:number;x:number;y:number};
 type Skill=CompiledBuild['skills'][number];
 type Shot={castId:number;skillId:string;x:number;y:number;dx:number;dy:number;remaining:number;pierces:number;chained:boolean};
-type Cast={id:number;rootId:number;hitIds:string[]};
+type Cast={id:number;rootId:number;hitIds:string[];finaleUsed?:boolean};
 type ArenaDot=Ailment&{castId:number};
 type Minion={id:string;castId:number;x:number;y:number;life:number;endTick:number;ready:number};
 export type SummonSpec=Readonly<{id:string;manaCost:number;cooldownTicks:number;count:number;durationTicks:number;life:number;moveSpeed:number;range:number;attackTicks:number;damage:number;deathBurst?:Readonly<{radius:number;damage:number}>}>;
 type State={spawnWarning?:SpawnWarning|null;bossTurns?:Record<string,number>;attackPlans:Record<string,AttackPlan>;wave:WaveCursor|null;minions:Minion[];windupTargets:Record<string,string>;freezeReady:Record<string,number>;dots:Record<string,ArenaDot[]>;tick:number;mana:number;life:number;shield:number;player:Vec;enemyReady:Record<string,number>;windups:Record<string,number>;rng:number;nextCastId:number;nextEventId:number;ready:Record<string,number>;enemies:Enemy[];shots:Shot[];casts:Cast[]};
 export type ArenaCommand=Readonly<{skillId:string;aim:Vec}>;
-export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area'|'dot'|'minion'|'minion-burst';damage:number;critical:boolean;defeated:boolean}>;
+export type ArenaImpact=Readonly<{castId:number;skillId:string;targetId:string;via:'projectile'|'chain'|'area'|'dot'|'minion'|'minion-burst'|'minion-expiry'|'chain-finale';damage:number;critical:boolean;defeated:boolean}>;
 export type EnemyAction=Readonly<{targetId?:string;telegraph?:EnemyTelegraph;enemyId:string;kind:'windup'|'hit'|'miss';damage:number;shieldLost:number;lifeLost:number}>;
 export type AreaSkill=Readonly<{id:string;radius:number;maxTargets:number;hit:HitInput}>;
-export type ArenaTriggers=Readonly<{summon?:SummonSpec;rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
+export type ArenaTriggers=Readonly<{summonExpiryBurst?:true;poisonSpread?:true;summon?:SummonSpec;rules:readonly TriggerRule[];skills:readonly AreaSkill[];ailments?:readonly Readonly<{skillId:string;specs:readonly AilmentSpec[]}>[]}>;
 export type ArenaBurst=Readonly<{ruleId:string;rootCastId:string;skillId:string;center:Vec;targets:number}>;
 export type ArenaSearchMode='grid'|'scan';
 export const MAX_ARENA_CHECKPOINT_CHARS=16_000_000;
@@ -95,15 +95,18 @@ const kitFor=(a:EnemyAI|undefined)=>a?.bossKit??a?.eliteKit;
 const clamp=(n:number)=>Math.max(-10000,Math.min(10000,n));
 /** Spatial prototype with optional enemy pursuit and windup attacks. */
 export class PackArena {
-  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;private readonly wavePlan:ArenaWavePlan|null=null;private readonly waveTotal:number=0;private readonly contentKey:string;private readonly ruleIds=new Set<string>();private readonly bossLife=new Map<string,number>();
+  private readonly skills:Map<string,Skill>;private readonly stats:CompiledBuild['stats'];private state:State;private readonly searchMode:ArenaSearchMode;private scheduler:TriggerScheduler|null=null;private readonly areas=new Map<string,AreaSkill>();private readonly dots=new Map<string,readonly AilmentSpec[]>();private readonly spreadIds=new Map<string,string>();private readonly spreadSkills=new Set<string>();private summon:SummonSpec|null=null;private summonLifeCost=0;private summonBurst=false;private summonExpiryBurst=false;private readonly wavePlan:ArenaWavePlan|null=null;private readonly waveTotal:number=0;private readonly contentKey:string;private readonly ruleIds=new Set<string>();private readonly bossLife=new Map<string,number>();
   constructor(build:CompiledBuild,origin:Vec,enemies:readonly ArenaEnemy[],seed:number,searchMode:ArenaSearchMode='grid',triggers?:ArenaTriggers,wavePlan?:ArenaWavePlan){
     if(build.arenaEffects){check(triggers===undefined,'compiled effects cannot be overridden');triggers=build.arenaEffects;}
+    check(triggers?.poisonSpread===undefined||(triggers.poisonSpread===true&&build.arenaEffects?.poisonSpread===true&&build.required.includes('poison-spread')),'compiled poison spread contract');
+    check(triggers?.summonExpiryBurst===undefined||(triggers.summonExpiryBurst===true&&build.arenaEffects?.summonExpiryBurst===true&&build.arenaEffects.summon?.deathBurst!==undefined&&build.required.includes('summon-expiry-burst')),'compiled summon expiry contract');
     check(searchMode==='grid'||searchMode==='scan','search mode');this.searchMode=searchMode;
-    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?(['minion-stats','summon'] as const):[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[])]);
+    requireBuildCapabilities(build,['projectile','multi-projectile','pierce','chain','movement','life-cost',...(build.arenaEffects?(['poison-on-hit','on-kill-burst','on-crit-burst'] as const):[]),...(triggers?.summon?(['minion-stats','summon'] as const):[]),...(triggers?.summon?.deathBurst&&build.keystones.summonBurst?['summon-death' as const]:[]),...(triggers?.ailments?.some(a=>a.specs.some(s=>isDot(s.kind)))?['dot-damage' as const]:[]),...(triggers?.poisonSpread?['poison-spread' as const]:[]),...(triggers?.summonExpiryBurst?['summon-expiry-burst' as const]:[]),...(build.skills.some(s=>s.chainFinale===true)?['chain-finale' as const]:[])]);
     check(point(origin)&&enemies.length<=MAX_ENEMIES,'arena bounds');
     this.stats=copy(build.stats);this.skills=new Map();
     for(const k of ['maxLife','maxMana','maxShield','armor','lifeRegen','manaRegen','moveSpeed'] as const)check(valid(this.stats[k],k==='maxLife'?1:0,1e9),'resource stat');
-    for(const s of build.skills){if(s.required.includes('summon')){check(build.arenaEffects?.summon?.id===s.id&&s.projectiles===0&&s.pierces===0&&s.chains===0,'compiled summon contract');continue;}check(/^[A-Za-z0-9_-]{1,80}$/.test(s.id)&&!this.skills.has(s.id)&&[1,3].includes(s.projectiles)&&integer(s.pierces,0,2)&&integer(s.chains,0,2)&&valid(s.manaCost,0,1e9)&&valid(s.lifeCost,0,1e9)&&integer(s.cooldownTicks,1,1000000),'skill contract');resolveHit(s.hit,{life:1,shield:0,armor:0},new SeededRng(0));this.skills.set(s.id,copy(s));}
+    check(build.required.includes('chain-finale')===build.skills.some(s=>s.chainFinale===true),'compiled chain finale capability');
+    for(const s of build.skills){check(s.chainFinale===undefined||(s.chainFinale===true&&s.chains>0&&!s.required.includes('summon')&&s.hit.tags?.includes('projectile')&&s.hit.tags.includes('lightning')&&valid(s.hit.base.lightning??-1,0,1e9)),'compiled chain finale contract');if(s.required.includes('summon')){check(build.arenaEffects?.summon?.id===s.id&&s.projectiles===0&&s.pierces===0&&s.chains===0,'compiled summon contract');continue;}check(/^[A-Za-z0-9_-]{1,80}$/.test(s.id)&&!this.skills.has(s.id)&&[1,3].includes(s.projectiles)&&integer(s.pierces,0,2)&&integer(s.chains,0,2)&&valid(s.manaCost,0,1e9)&&valid(s.lifeCost,0,1e9)&&integer(s.cooldownTicks,1,1000000),'skill contract');resolveHit(s.hit,{life:1,shield:0,armor:0},new SeededRng(0));this.skills.set(s.id,copy(s));}
     if(triggers){
       check(triggers.rules.length<=32&&triggers.skills.length<=32,'trigger catalog size');
       for(const a of triggers.skills){check(/^[A-Za-z0-9_-]{1,80}$/.test(a.id)&&!this.areas.has(a.id)&&!this.skills.has(a.id)&&valid(a.radius,1,240)&&integer(a.maxTargets,1,16),'area skill');const skill=copy(a);if(build.keystones.noCrit)Object.assign(skill.hit,{critChance:0});resolveHit(skill.hit,{life:1,shield:0,armor:0},new SeededRng(0));contextualizeEvents([],{tick:0,rootCastId:'1',sourceId:'player',targetId:'enemy:test',skillId:a.id,cause:'direct',rulePath:[],tags:skill.hit.tags??[]},new StableIds());this.areas.set(a.id,skill);}
@@ -118,6 +121,16 @@ export class PackArena {
         this.dots.set(entry.skillId,specs);
       }
     }
+    if(triggers?.poisonSpread){
+      // A derived skill ID is persistent provenance, not an arbitrary effect script.
+      // Only direct player skill poison can seed one hop; area/derived poison never seeds it.
+      let n=0;
+      for(const skillId of [...this.skills.keys()].sort(cmp)){
+        const poison=this.dots.get(skillId)?.find(spec=>spec.kind==='poison');if(!poison)continue;
+        let id:string;do{id='rotbreath-spread-'+n++;}while(this.skills.has(id)||this.areas.has(id)||this.dots.has(id)||triggers.summon?.id===id);
+        this.spreadIds.set(skillId,id);this.spreadSkills.add(id);this.dots.set(id,[{...poison}]);
+      }
+    }
     if(triggers?.summon){const a=triggers.summon;
       check(/^[A-Za-z0-9_-]{1,80}$/.test(a.id)&&!this.skills.has(a.id)&&!this.areas.has(a.id)&&valid(a.manaCost,0,1e9)&&integer(a.cooldownTicks,1,1000000)&&integer(a.count,1,16)&&integer(a.durationTicks,1,18000)&&valid(a.life,1,1e9)&&valid(a.moveSpeed,0,3000)&&valid(a.range,1,240)&&integer(a.attackTicks,1,1000000)&&valid(a.damage,0,1e9),'summon spec');
       if(a.deathBurst)check(valid(a.deathBurst.radius,1,240)&&valid(a.deathBurst.damage,0,1e9),'summon burst');
@@ -125,7 +138,7 @@ export class PackArena {
       const tags=['minion'],speed=compiled?1:resolveStat(1,'minionAttackSpeed',build.modifiers,tags);
       const life=compiled?a.life:resolveStat(a.life,'minionLife',build.modifiers,tags),damage=compiled?a.damage:resolveStat(a.damage,'damage',build.modifiers,[...tags,'physical']);
       const attackTicks=Math.max(1,Math.ceil(a.attackTicks/speed));check(valid(life,1,1e9)&&valid(damage,0,1e9)&&integer(attackTicks,1,1000000),'summon stats');
-      this.summon={...copy(a),life,damage,attackTicks,manaCost:build.keystones.lifeCost?0:a.manaCost};this.summonLifeCost=build.keystones.lifeCost?a.manaCost:0;this.summonBurst=build.keystones.summonBurst;
+      this.summon={...copy(a),life,damage,attackTicks,manaCost:build.keystones.lifeCost?0:a.manaCost};this.summonLifeCost=build.keystones.lifeCost?a.manaCost:0;this.summonBurst=build.keystones.summonBurst;this.summonExpiryBurst=triggers.summonExpiryBurst===true;
     }
     const ids=new Set<string>();
     const validateEnemy=(e:ArenaEnemy)=>{check(/^[A-Za-z0-9_-]{1,80}$/.test(e.id)&&!ids.has(e.id)&&point(e)&&valid(e.radius,.1,100)&&valid(e.life,1,1e9)&&valid(e.shield,0,1e9)&&valid(e.armor,0,1e9),'enemy definition');resolveHit({base:{}},e,new SeededRng(0));if(e.ai){const a=e.ai;check(valid(a.moveSpeed,0,3000)&&valid(a.attackRange,.1,1000)&&valid(a.damage,0,1e9)&&integer(a.windupTicks,1,10000)&&integer(a.cooldownTicks,1,1000000),'enemy AI');if(a.attackPattern){const p=a.attackPattern;check((p.kind==='ranged'||p.kind==='dash')&&valid(p.radius,1,64)&&a.attackRange<=240&&a.windupTicks>=3,'enemy attack pattern');}}check(e.boss===undefined||typeof e.boss==='boolean','boss flag');if(e.ai?.bossKit!==undefined){check(e.boss===true&&['guardian','abyss'].includes(e.ai.bossKit)&&e.ai.attackPattern===undefined&&e.ai.damage<=1e9/1.4,'boss kit');this.bossLife.set('enemy:'+e.id,e.life);}if(e.ai?.eliteKit!==undefined){check(!e.boss&&['ward','raider'].includes(e.ai.eliteKit)&&e.ai.bossKit===undefined&&e.ai.attackPattern===undefined&&e.ai.damage<=1e9/1.4,'elite kit');this.bossLife.set('enemy:'+e.id,e.life);}ids.add(e.id);};
@@ -203,8 +216,13 @@ export class PackArena {
     const shotCounts=new Map<number,{skill:string;count:number}>();
     for(const p of s.shots){check(object(p)&&castMap.has(p.castId),'checkpoint shot cast');const skill=w.skills.get(p.skillId);check(skill&&valid(p.x,-10240.000001,10240.000001)&&valid(p.y,-10240.000001,10240.000001)&&valid(p.dx,-1,1)&&valid(p.dy,-1,1)&&Math.abs(Math.hypot(p.dx,p.dy)-1)<1e-9&&integer(p.remaining,SPEED,RANGE-SPEED)&&p.remaining%SPEED===0&&integer(p.pierces,0,skill.pierces)&&typeof p.chained==='boolean','checkpoint shot');const group=shotCounts.get(p.castId)??{skill:p.skillId,count:0};check(group.skill===p.skillId&&++group.count<=skill.projectiles,'checkpoint shot count');shotCounts.set(p.castId,group);}
     check(shotCounts.size===castMap.size,'checkpoint orphan cast');
+    for(const c of s.casts){
+      const enabled=w.skills.get(shotCounts.get(c.id)!.skill)!.chainFinale===true;
+      check(enabled?(typeof c.finaleUsed==='boolean'&&(!c.finaleUsed||c.hitIds.length>=2)):!Object.hasOwn(c,'finaleUsed'),'checkpoint chain finale');
+    }
     check(object(s.dots),'checkpoint ailments');for(const [key,active] of Object.entries(s.dots)){const e=enemyMap.get(key);check(e&&e.life>0&&Array.isArray(active)&&active.length>=1&&active.length<=25,'checkpoint ailment target');const counts=new Map<AilmentKind,number>();
       for(const a of active){check(object(a)&&a.sourceId==='player'&&a.targetId===key&&castId(a.castId)&&integer(a.startTick,1,s.tick)&&integer(a.endTick,s.tick+1,s.tick+18000)&&Array.isArray(a.rulePath)&&a.rulePath.length<=4&&new Set(a.rulePath).size===a.rulePath.length&&a.rulePath.every(v=>w.ruleIds.has(v)),'checkpoint ailment');claim(a.id);
+        check(!w.spreadSkills.has(a.skillId)||(a.kind==='poison'&&a.rulePath.length===0),'checkpoint poison spread ancestry');
         const specs=w.dots.get(a.skillId);check(specs?.some(spec=>{const kind=spec.kind==='freeze'&&e.boss?'chill':spec.kind;return kind===a.kind&&spec.magnitude===a.magnitude&&a.endTick-a.startTick===(kind==='freeze'?Math.min(15,spec.durationTicks):spec.durationTicks); }),'checkpoint ailment spec');
         const count=(counts.get(a.kind)??0)+1;check(count<=(a.kind==='poison'?20:1),'checkpoint ailment stack');counts.set(a.kind,count);if(a.kind==='freeze')check(s.freezeReady[key]===a.endTick+16,'checkpoint freeze recovery');
       }
@@ -246,6 +264,9 @@ export class PackArena {
     }
     const status=(key:string,kind:AilmentKind)=>s.dots[key]?.find(a=>a.kind===kind&&a.endTick>=s.tick)?.magnitude??0;
     const defense=(e:Enemy):Defense=>{const shock=status('enemy:'+e.id,'shock');return shock?{...e,damageTakenMultiplier:(e.damageTakenMultiplier??1)*(1+shock)}:e;};
+    // Capture only living natural expirations, at the existing removal boundary.
+    // They cannot act or be targeted during this tick; death/terminal cleanup is not expiry.
+    const expired=this.summonExpiryBurst?s.minions.filter(m=>m.endTick<s.tick&&m.life>0):[];
     s.minions=s.minions.filter(m=>m.endTick>=s.tick&&m.life>0);
     const targetFor=(e:Enemy)=>{let best:Vec=s.player,id='player',distance=(e.x-best.x)**2+(e.y-best.y)**2;for(const m of s.minions){if(m.life<=0)continue;const d=(e.x-m.x)**2+(e.y-m.y)**2;if(d<distance){best=m;id=m.id;distance=d;}}return {position:best,id};};
     const nextBossMove=(e:Enemy)=>kitFor(e.ai)?moveFor(kitFor(e.ai)!,e.life<=this.bossLife.get('enemy:'+e.id)!/2,s.bossTurns?.['enemy:'+e.id]??0):undefined;
@@ -264,7 +285,7 @@ export class PackArena {
       const x=command.aim.x-s.player.x,y=command.aim.y-s.player.y,length=Math.hypot(x,y);
       const key='skill:'+command.skillId;
       if(!skill)rejected='unknown skill';else if(!point(command.aim)||!Number.isFinite(length)||length===0)rejected='invalid aim';else if(s.ready[key]!==undefined)rejected='cooldown';else if(s.mana<skill.manaCost)rejected='mana';else if(!canPayKeystoneCost(s.life,s.mana,skill))rejected='life';else if(s.shots.length+skill.projectiles>MAX_SHOTS)rejected='projectile capacity';else {
-        castId=s.nextCastId++;const rootId=ids.allocate();scheduler?.openRoot(rootId);s.casts.push({id:castId,rootId,hitIds:[]});s.mana-=skill.manaCost;s.life-=skill.lifeCost;s.ready[key]=s.tick+skill.cooldownTicks;
+        castId=s.nextCastId++;const rootId=ids.allocate();scheduler?.openRoot(rootId);s.casts.push({id:castId,rootId,hitIds:[],...(skill.chainFinale?{finaleUsed:false}:{})});s.mana-=skill.manaCost;s.life-=skill.lifeCost;s.ready[key]=s.tick+skill.cooldownTicks;
         const angle=Math.atan2(y,x);for(const offset of skill.projectiles===3?[0,-Math.PI/9,Math.PI/9]:[0])s.shots.push({castId,skillId:skill.id,x:s.player.x,y:s.player.y,dx:Math.cos(angle+offset),dy:Math.sin(angle+offset),remaining:RANGE,pierces:skill.pierces,chained:false});
       }
     }
@@ -286,7 +307,7 @@ export class PackArena {
       impacts.push({castId:cast.id,skillId:shot.skillId,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});applyAilments(shot.skillId,cast.id,e,[]);
     };
     const survivors:Shot[]=[];
-    let grid=this.searchMode==='grid'&&(s.shots.length||Object.keys(s.dots).length||s.minions.length)?new EnemyGrid(s.enemies):null;
+    let grid=this.searchMode==='grid'&&(s.shots.length||Object.keys(s.dots).length||s.minions.length||expired.length)?new EnemyGrid(s.enemies):null;
     const candidates=(x1:number,y1:number,x2:number,y2:number)=>grid?grid.query(x1,y1,x2,y2):s.enemies;
     const casts=new Map(s.casts.map(c=>[c.id,c]));
     const hitSets=new Map(s.casts.map(c=>[c.id,new Set(c.hitIds)]));
@@ -309,12 +330,23 @@ export class PackArena {
     for(const a of due){const e=enemies.get(a.targetId)!;if(e.life===0)continue;
       const damage=dotDamage(a,e,status(a.targetId,'shock')),shieldLost=Math.min(e.shield,damage),lifeLost=Math.min(e.life,damage-shieldLost);e.shield-=shieldLost;e.life-=lifeLost;
       const root=ids.allocate(),payload:HitEvent[]=[{kind:'damage',amount:shieldLost+lifeLost}];if(e.life===0)payload.push({kind:'kill'});
-      const batch=contextualizeEvents(payload,{tick:s.tick,rootCastId:String(root),sourceId:a.sourceId,targetId:a.targetId,skillId:a.skillId,cause:'dot',rulePath:a.rulePath,tags:['dot',a.kind]},ids);
+      const batch=contextualizeEvents(payload,{tick:s.tick,rootCastId:String(root),sourceId:a.sourceId,targetId:a.targetId,skillId:a.skillId,cause:'dot',rulePath:a.rulePath,tags:['dot',a.kind,...(this.spreadSkills.has(a.skillId)?['poison-spread']:[])]},ids);
       events.push(...batch);impacts.push({castId:a.castId,skillId:a.skillId,targetId:e.id,via:'dot',damage:shieldLost+lifeLost,critical:false,defeated:e.life===0});
       // Only kill/critical rules are allowed in this arena; nonlethal DOT damage is still returned, not scheduled.
       if(scheduler&&e.life===0){scheduler.openRoot(root);runTriggers(batch,new Map([[String(root),a.castId]]));scheduler.closeRoot(String(root));}
+      // Spread after ordinary linked triggers. Only an owned, original direct poison kill qualifies.
+      const spreadId=e.life===0&&a.kind==='poison'&&a.sourceId==='player'&&a.rulePath.length===0?this.spreadIds.get(a.skillId):undefined;
+      if(spreadId){
+        const radius=35;
+        const targets=candidates(e.x-radius,e.y-radius,e.x+radius,e.y+radius).filter(q=>q.life>0).map(q=>({q,d:(q.x-e.x)**2+(q.y-e.y)**2})).filter(v=>v.d<=radius**2).sort((x,y)=>x.d-y.d||cmp(x.q.id,y.q.id)).slice(0,6);
+        const spec=this.dots.get(spreadId)![0]!;
+        for(const {q} of targets){const key='enemy:'+q.id,active=s.dots[key]??(s.dots[key]=[]);
+          const spread:ArenaDot={id:ids.allocate(),castId:a.castId,sourceId:'player',targetId:key,skillId:spreadId,kind:'poison',magnitude:spec.magnitude,startTick:s.tick,endTick:s.tick+spec.durationTicks,rulePath:[]};
+          addAilment(active,spread);
+        }
+      }
     }
-    const directStart=events.length;
+    const directStart=events.length,finaleEventIds=new Set<number>();
     for(const shot of s.shots){
       const cast=casts.get(shot.castId)!,hitSet=hitSets.get(shot.castId)!;const distance=Math.min(SPEED,shot.remaining);
       const endX=shot.x+shot.dx*distance,endY=shot.y+shot.dy*distance;
@@ -323,20 +355,37 @@ export class PackArena {
       for(const {e} of collisions){
         if(e.life<=0||hitSet.has(e.id))continue;
         apply(shot,cast,e,'projectile');hitSet.add(e.id);
-        if(!shot.chained){shot.chained=true;let from=e;
+        if(!shot.chained){shot.chained=true;let from=e,jumps=0;
           for(let jump=0;jump<this.skills.get(shot.skillId)!.chains;jump++){
             const target=candidates(from.x-CHAIN_RANGE,from.y-CHAIN_RANGE,from.x+CHAIN_RANGE,from.y+CHAIN_RANGE).filter(n=>n.life>0&&!hitSet.has(n.id)).map(n=>({n,d:(n.x-from.x)**2+(n.y-from.y)**2})).filter(v=>v.d<=CHAIN_RANGE**2).sort((a,b)=>a.d-b.d||cmp(a.n.id,b.n.id))[0]?.n;
-            if(!target)break;apply(shot,cast,target,'chain');hitSet.add(target.id);from=target;
+            if(!target)break;apply(shot,cast,target,'chain');hitSet.add(target.id);from=target;jumps++;
+          }
+          const skill=this.skills.get(shot.skillId)!;
+          // First successful chain path per cast, not per projectile; no additional jump or repeat hit.
+          if(jumps>0&&skill.chainFinale&&cast.finaleUsed===false){
+            cast.finaleUsed=true;const radius=35,tags=['lightning','area','chain-finale'];
+            const targets=candidates(from.x-radius,from.y-radius,from.x+radius,from.y+radius)
+              .filter(n=>n.life>0&&!hitSet.has(n.id)).map(n=>({n,d:(n.x-from.x)**2+(n.y-from.y)**2}))
+              .filter(v=>v.d<=radius**2).sort((a,b)=>a.d-b.d||cmp(a.n.id,b.n.id)).slice(0,6);
+            for(const {n} of targets){
+              cast.hitIds.push(n.id);hitSet.add(n.id);
+              const hit=resolveHit({base:{lightning:(skill.hit.base.lightning??0)*.5},tags,critChance:0},defense(n),rng);n.life=hit.nextLife;n.shield=hit.nextShield;
+              const batch=contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(cast.rootId),sourceId:'player',targetId:'enemy:'+n.id,skillId:shot.skillId,cause:'direct',rulePath:[],tags},ids);
+              for(const event of batch)finaleEventIds.add(event.id);
+              events.push(...batch);impacts.push({castId:cast.id,skillId:shot.skillId,targetId:n.id,via:'chain-finale',damage:hit.lifeLost+hit.shieldLost,critical:false,defeated:n.life===0});
+            }
+            bursts.push({ruleId:'legendary-chain-finale',rootCastId:String(cast.rootId),skillId:shot.skillId,center:{x:from.x,y:from.y},targets:targets.length});
           }
         }
         if(shot.pierces===0){stopped=true;break;}shot.pierces--;
       }
       if(!stopped){shot.x+=shot.dx*distance;shot.y+=shot.dy*distance;shot.remaining-=distance;if(shot.remaining>0)survivors.push(shot);}
     }
-    runTriggers(events.slice(directStart),new Map(s.casts.map(c=>[String(c.rootId),c.id])));
+    const directEvents=events.slice(directStart);
+    runTriggers(finaleEventIds.size?directEvents.filter(e=>!finaleEventIds.has(e.id)):directEvents,new Map(s.casts.map(c=>[String(c.rootId),c.id])));
     // Owned minion hits have their own source IDs; player-only proc rules do not consume them.
-    const minionHit=(m:Minion,e:Enemy,damage:number,via:'minion'|'minion-burst',root:number)=>{
-      const tags=via==='minion'?['minion','physical']:['minion','fire','area'];
+    const minionHit=(m:Minion,e:Enemy,damage:number,via:'minion'|'minion-burst'|'minion-expiry',root:number)=>{
+      const tags=via==='minion'?['minion','physical']:['minion','fire','area',...(via==='minion-expiry'?['summon-expiry']:[])];
       const hit=resolveHit({base:via==='minion'?{physical:damage}:{fire:damage},tags},defense(e),rng);e.life=hit.nextLife;e.shield=hit.nextShield;
       events.push(...contextualizeEvents(hit.events,{tick:s.tick,rootCastId:String(root),sourceId:m.id,targetId:'enemy:'+e.id,skillId:this.summon!.id,cause:'direct',rulePath:[],tags},ids));
       impacts.push({castId:m.castId,skillId:this.summon!.id,targetId:e.id,via,damage:hit.lifeLost+hit.shieldLost,critical:hit.crit,defeated:e.life===0});
@@ -386,6 +435,20 @@ export class PackArena {
         const pattern=a.attackPattern;let telegraph:EnemyTelegraph|undefined;
         if(pattern){const to={x:chosen.position!.x,y:chosen.position!.y};s.attackPlans[key]=to;telegraph={kind:pattern.kind,from:{x:e.x,y:e.y},to:{...to},radius:pattern.radius,resolvesTick,targetId:chosen.id};}
         enemyActions.push({enemyId:e.id,kind:'windup',damage:0,shieldLost:0,lifeLost:0,...(telegraph?{telegraph}:{})});}
+    }
+    // Expiry is resolved once, after enemy actions, only while the owner and encounter remain active.
+    // Reuse the already compiled fire-area burst spec, without applying modifiers again.
+    if(expired.length&&s.life>0&&this.progress(s)?.phase!=='cleared'&&this.summon?.deathBurst){
+      const burst=this.summon.deathBurst;
+      for(const m of expired){
+        const targets=nearest(m,burst.radius).slice(0,16);
+        if(!targets.length)continue;
+        const root=ids.allocate();
+        for(const {e:target} of targets){
+          minionHit(m,target,burst.damage,'minion-expiry',root);
+          if(target.life===0){const key='enemy:'+target.id;delete s.windups[key];delete s.windupTargets[key];delete s.attackPlans[key];delete s.enemyReady[key];}
+        }
+      }
     }
     // A later death burst can kill an enemy whose turn already passed. Remove its pending warning too.
     for(const key of Object.keys(s.attackPlans))if(enemies.get(key)!.life===0){delete s.attackPlans[key];delete s.windups[key];delete s.windupTargets[key];delete s.enemyReady[key];}
