@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：94（LOG-0095）  
-目前里程碑：V0.5 b.4a正式516/516；b.4b同tick待拾取獎勵及完整receipt coverage隔離候選。  
+計畫修訂：95（LOG-0096）  
+目前里程碑：V0.5 b.4b實戰同tick候選525/525通過、兩個exact blobs整合（不發放）。  
 目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對b.4b候選525/525及exact blobs、正式整合CI後b.4c schema/CAS相容；b.4d終止生命週期、b.5及原gate保留。
+下一個任務：核對b.4b正式整合CI525/525；通過後b.4c版本化單一原子journal/CAS、舊存檔與ack相容；b.4d終止生命週期、b.5及原gate保留。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -43,7 +43,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P04-03 | DONE | V0.4 第七批純核心：生存意志、安全撤退、可中斷撤離、回溯與逐層返回、相容存檔、交叉生命週期驗收；348/348；經濟/耐久/實機原gate仍後續。 | P04-02b |
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
-| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b同tick候選、b.4c–d原子掉落、b.5完整驗收待完成。 | P05-01a |
+| P05-01b | DOING | V0.5 第二批：b.1–b.2 純核心已合併並驗收486/486；b.3a技能石/資源/首次突破規則正式496/496；b.3實戰憑證正式504/504已驗收；b.4a正式516/516；b.4b同tick候選525/525通過並整合、正式CI待驗；b.4c–d原子掉落、b.5完整驗收待完成。 | P05-01a |
 | P05-01c | TODO | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -234,3 +234,6 @@ Pending schema1/rule triple, scope, bounds, recomputation, duplicate and occupie
 
 - rev 94 / LOG-0095：Official Actions 46796091763/job143170435334 exact 5bf06ba516e3a004e64a0c9bc52a8b167d53edd4 success, 506 core +10 guard=516/516, strict typecheck, no fail/cancelled/skipped/todo, both b.4a blobs match, private archive15564164220. b.4b isolated encounter-rewards.ts and 9 tests, expected 515 core +10 guard=525. Internal staged same-encounter candidate calls actual prepareProfileTransaction; derives new receipt IDs from before/after ledger, verifies exact receipt/fact correspondence, appends using pre-tick level/survival, checks full pending coverage = allowed current receipts minus activation-excluded history, revision and scope binding. No profile/journal schema or actual CAS/ownership change.
 Activation only on pre-reward save; old active kills and existing non-replay floor milestone excluded; exclusions immutable during candidate transitions, not historical proof against coordinated tampering. Persist activation/exclusions and exact coverage with authoritative profile/ledger in b.4c; never reinitialize a reward-enabled save. This staged path accepts start/step only in same encounter, rejects death/scope retirement/configuration without mutating inputs; original gameplay path unchanged. No pickup, storage, lifecycle enablement or first-clear expiry decision. b.4d must handle death/extraction/retreat/backtrack/advance, preserve first-clear once-only entitlement; P05-01c pickup/overflow; full recomputation correctness-first, no real-time performance claim. Tests use boosted real combat and legitimate near-level test profile, not production balance; no local full regression this batch.
+
+- rev 95 / LOG-0096：Actions 46797293779/job143174446603 exact 95a498f0b8fd39add738adc486c1dc7c9c466997 success: baseline 506 core +10 guard=516/516; isolated git diff --check, strict typecheck, 515 core +10 guard=525/525; both runs zero fail/cancelled/skipped/todo. Private baseline archive15564429392. Integrated exact tested encounter-rewards.ts blob 8a190831d118243402880cdcaf5242a4c87d6cd9 and encounter-rewards.test.mjs blob a6d952478c154fcfa16a03ae86a1e38f902f3244 unchanged. Diagnostics: actual boosted 1F combat 20 kills, 21 complete receipt bundles, 3 detached equipment instances, 22 additional reward records. All 9 tests passed. Remove isolated candidate files/step, retain same-repo read-only CI. Verify official integrated 525/525 before b.4c.
+Same-tick staged candidate derives exact fresh coverage from before/after ledger, verifies receipt/fact identity, pre-tick level/survival, revision and scope; complete pending coverage minus activation exclusions. No actual journal/CAS, schema, payout or ownership change. Activation exclusions immutable within the staged transition, not a proof against coordinated edits to serialized save. b.4c must explicitly enable/version and validate the single atomic record, preserve legacy v1–v3 compatibility and prior acknowledgements, forbid reinitialization on reload, handle stale/fault/lost acknowledgement without payout. b.4d must integrate death/extraction/retreat/backtrack/advance and configuration, preserve once-only first-clear entitlement and explicitly handle uncollected ordinary drops; the staged path remains restricted to start/step in a nonterminal unchanged encounter. Original gameplay unaffected. Partial pickup, overflow, durable browser migration, real performance and balance remain original gates.

@@ -40,14 +40,3 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Verify isolated P05-01b.4b candidate
-        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-rewards'
-        run: |
-          cp candidates/p05-01b4b/encounter-rewards.ts.txt packages/core/src/encounter-rewards.ts
-          cp candidates/p05-01b4b/encounter-rewards.test.mjs.txt packages/core/tests/encounter-rewards.test.mjs
-          git hash-object packages/core/src/encounter-rewards.ts packages/core/tests/encounter-rewards.test.mjs
-          git add -N packages/core/src/encounter-rewards.ts packages/core/tests/encounter-rewards.test.mjs
-          git diff --check
-          npm run typecheck
-          npm run test
-          npm run test:push-docs

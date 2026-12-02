@@ -194,3 +194,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - P05-01b.4a: 516/516 isolated regression, exact pending contract and tests integrated; official CI pending, no payout (LOG-0094).
 
 - P05-01b.4b: b.4a official516/516; staged pure same-tick reward candidate with receipt coverage, no payout (LOG-0095).
+
+- P05-01b.4b: isolated525/525, exact encounter-reward candidate and tests integrated; official CI pending, no payout (LOG-0096).
