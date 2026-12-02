@@ -6,7 +6,9 @@
     "src/runtime/clock.ts",
     "src/runtime/starter.ts",
     "src/runtime/desktop-input.ts",
-    "src/runtime/combat-fx.ts"
+    "src/runtime/combat-fx.ts",
+    "src/runtime/tower-flow.ts",
+    "src/runtime/session.ts"
   ],
   "compilerOptions": {
     "types": []

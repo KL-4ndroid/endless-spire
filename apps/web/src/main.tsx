@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { TowerView } from './core/adapter.ts';
 import { CORE_BASELINE, TICK_HZ } from './core/adapter.ts';
 import { mountGame, Session } from './runtime/scene.ts';
 import { bindDesktop } from './runtime/desktop-bindings.ts';
 import { fraction } from './runtime/battle-view.ts';
+import { floorInfo,towerActions,towerSummary,TOWER_FLOORS } from './runtime/tower-flow.ts';
 import './style.css';
 
 function Resource({label,value,max}:{label:string;value:number;max:number}){
@@ -28,18 +29,26 @@ function App(){
   },[]);
   const phase=state?.phase??'preparation',a=state?.arena;
   const build=session.current?.build,skill=build?.skills[0];
+  const floor=state?.floor??1,runSeed=state?.runSeed??42,replay=state?.replay??false,replaySerial=state?.replaySerial??0;
+  const info=useMemo(()=>floorInfo({floor,runSeed,replay,replaySerial}),[floor,runSeed,replay,replaySerial]);
+  const allowed=state?towerActions(state):{start:false,advance:false,restart:false};
+  const summary=state?towerSummary(state):null;
+  const floorKind=info.kind==='boss'?'Boss 挑戰':info.kind==='elite'?'精英挑戰':'普通樓層';
   const remaining=skill&&a?Math.max(0,(a.ready['skill:'+skill.id]??a.tick)-a.tick):0;
   const focus=()=>host.current?.focus({preventScroll:true});
   return <main>
-    <header><p className="eyebrow">PLAY LAB / 04 · CORE {CORE_BASELINE.slice(0,8)}</p><h1>無盡之塔 <span>THE ENDLESS SPIRE</span></h1><p>桌機戰鬥測試 · 真實核心 · 本次工作階段不保存</p></header>
+    <header><p className="eyebrow">PLAY LAB / 05 · CORE {CORE_BASELINE.slice(0,8)}</p><h1>無盡之塔 <span>THE ENDLESS SPIRE</span></h1><p>20 層高塔挑戰 · 真實核心 · 本次工作階段不保存</p></header>
+    <div className="tower-record"><span>第 <strong data-testid="run">{state?.runNumber??1}</strong> 次挑戰</span><span data-testid="floor-kind">{floorKind}</span><span>最高通關 <strong data-testid="highest">{state?.highestCleared??0}F</strong> / {TOWER_FLOORS}F</span></div>
     <section className="hud" aria-label="核心狀態"><div>樓層 <strong data-testid="floor">{state?.floor??1}F</strong></div><div>階段 <strong data-testid="phase">{phase}</strong></div><div>核心 Tick <strong data-testid="tick">{a?.tick??0}</strong></div><div>在場怪物 <strong data-testid="alive">{a?.waveProgress?.alive??0}</strong></div><div>已擊敗 <strong data-testid="kills">{state?.ownedKills??0}</strong></div><div>波次 <strong>{a?String(a.waveProgress?.nextWave??0)+' / '+String(a.waveProgress?.totalWaves??0):'—'}</strong></div></section>
+    <div className="floor-progress"><span>樓層擊敗進度 <strong data-testid="floor-progress">{summary?.defeated??0} / {summary?.total??info.total}</strong></span><progress aria-label="樓層擊敗進度" value={summary?.defeated??0} max={summary?.total??info.total}/></div>
     <div className="resources">{a&&build?<><Resource label="生命" value={a.life} max={build.stats.maxLife}/><Resource label="魔力" value={a.mana} max={build.stats.maxMana}/>{build.stats.maxShield>0&&<Resource label="護盾" value={a.shield} max={build.stats.maxShield}/>}</>:<p>開始測試以顯示核心資源。</p>}</div>
     <div ref={host} tabIndex={0} className="viewport" data-testid="viewport" data-ready={ready?'true':'false'} aria-label="遊戲畫面" aria-describedby="game-help"/>
     <div className="legend" aria-label="戰鬥圖例"><span className="player-key">玩家</span><span className="enemy-key">普通怪物</span><span className="elite-key">精英</span><span className="boss-key">Boss</span><span className="spawn-key">生成預警</span><span className="danger-key">攻擊預警</span></div>
     <section className="skillbar" aria-label="技能欄"><div className="skill-icon">➶</div><div><strong>{skill?.definitionId==='piercing-shot'?'穿刺射擊':skill?.definitionId??'尚未開始'}</strong><small>滑鼠左鍵 / Space{skill?' · 魔力 '+skill.manaCost:''}</small></div><span data-testid="cooldown">{remaining>0?(remaining/TICK_HZ).toFixed(1)+'s':'就緒'}</span></section>
-    <section className="controls"><button disabled={!ready||phase!=='preparation'||!!error} onClick={()=>{session.current?.start();setPaused(session.current?.paused??true);focus();}}>開始 1F 測試</button><button disabled={!ready||phase!=='fighting'||!!error} onClick={()=>{session.current?.suspend();setPaused(true);}}>暫停</button><button disabled={!ready||phase!=='fighting'||!paused||!!error} onClick={()=>{const s=session.current;if(!s)return;s.resume();setPaused(s.paused);focus();}}>繼續</button><label className="fx-toggle"><input type="checkbox" checked={reduced} onChange={e=>{setReduced(e.target.checked);if(session.current)session.current.reducedEffects=e.target.checked;}}/>減少特效</label><span className="pause-state" data-testid="paused">{paused?'已暫停':'執行中'}</span></section>
+    {summary&&phase!=='fighting'&&<section className={'tower-panel '+phase} aria-label="高塔階段" data-testid="tower-panel"><h2>{phase==='preparation'?floor+'F · 準備進入':phase==='floor-cleared'?floor+'F 通關':phase==='completed'?'20F 高塔挑戰完成':'本次挑戰結束'}</h2><p>{phase==='preparation'?floorKind+' · 預計 '+info.total+' 隻怪物': '本層擊敗 '+summary.defeated+' / '+(summary.total??info.total)+' · 玩家擊殺 '+summary.ownedKills}</p>{phase==='defeated'&&<p>死亡樓層：{floor}F。重新挑戰從 1F 開始，保留本次工作階段最高通關紀錄。沒有永久養成存檔。</p>}{phase==='completed'&&<p>所有樓層已由核心判定完成。可重新從 1F 挑戰。</p>}{allowed.advance&&<button disabled={!ready||!!error} onClick={()=>{session.current?.changeFloor('advance');}}>前往下一層</button>}{allowed.restart&&<button disabled={!ready||!!error} onClick={()=>{session.current?.changeFloor('restart');}}>從 1F 重新挑戰</button>}</section>}
+    <section className="controls"><button disabled={!ready||!allowed.start||!!error} onClick={()=>{session.current?.start();setPaused(session.current?.paused??true);focus();}}>{floor===1?'開始 1F 測試':'開始 '+floor+'F 挑戰'}</button><button disabled={!ready||phase!=='fighting'||!!error} onClick={()=>{session.current?.suspend();setPaused(true);}}>暫停</button><button disabled={!ready||phase!=='fighting'||!paused||!!error} onClick={()=>{const s=session.current;if(!s)return;s.resume(!document.hidden);setPaused(s.paused);focus();}}>繼續</button><label className="fx-toggle"><input type="checkbox" checked={reduced} onChange={e=>{setReduced(e.target.checked);if(session.current)session.current.reducedEffects=e.target.checked;}}/>減少特效</label><span className="pause-state" data-testid="paused">{paused?'已暫停':'執行中'}</span></section>
     {error&&<p role="alert">執行錯誤：{error}</p>}
-    <p className="hint" id="game-help">WASD / 方向鍵移動 · 滑鼠瞄準 · 點擊或按住左鍵施放 · Space 持續施放（需滑鼠瞄準） · Esc 暫停。點選畫面取得鍵盤焦點。手機操作與高塔完整流程尚未接入。</p>
+    <p className="hint" id="game-help">WASD / 方向鍵移動 · 滑鼠瞄準 · 點擊或按住左鍵施放 · Space 持續施放（需滑鼠瞄準） · Esc 暫停。點選畫面取得鍵盤焦點。本版最高樓層只保留於本次工作階段；手機與永久養成尚未接入。</p>
   </main>;
 }
 const root=document.getElementById('root');if(!root)throw new Error('Missing React root');createRoot(root).render(<App/>);

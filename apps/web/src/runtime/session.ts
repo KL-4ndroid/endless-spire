@@ -1,0 +1,44 @@
+import { CoreAdapter, type TowerView } from '../core/adapter.ts';
+import { FixedClock } from './clock.ts';
+import { starterBuild } from './starter.ts';
+import { DesktopInput } from './desktop-input.ts';
+import { CombatFx } from './combat-fx.ts';
+import { transition,type TowerAction } from './tower-flow.ts';
+
+export class Session {
+  readonly adapter = new CoreAdapter(42);
+  readonly clock = new FixedClock();
+  readonly input = new DesktopInput();
+  readonly fx = new CombatFx();
+  reducedEffects=false;
+  snapshot = this.adapter.snapshot();
+  build: ReturnType<typeof starterBuild>|null=null;
+  paused = true;
+  failed = false;
+  casts=0; impacts=0;
+  constructor(readonly publish: (s: TowerView) => void, readonly error: (message: string) => void) {}
+  start(): void {
+    if (this.failed || this.snapshot.phase !== 'preparation') return;
+    try { const build=this.build??starterBuild(); this.snapshot=this.adapter.startFloor(build);this.build=build;this.casts=0;this.impacts=0;this.input.reset();this.clock.reset();this.paused=false;this.publish(this.snapshot); }
+    catch (e) { this.fail(e); }
+  }
+  changeFloor(action:TowerAction):boolean{
+    if(this.failed)return false;
+    try{const next=transition(this.adapter,action);if(!next)return false;this.pause();this.snapshot=next;this.casts=0;this.impacts=0;this.publish(next);return true;}catch(e){this.fail(e);return false;}
+  }
+  step(){
+    const before=this.snapshot;
+    const player=before.arena?.player;
+    const result=this.adapter.step(player?this.input.sample(player,this.build?.skills[0]?.id):{});
+    if(result.combat.castId!==null)this.casts++;
+    this.impacts+=result.combat.impacts.length;
+    this.snapshot=this.adapter.snapshot();
+    this.fx.record(before,result,this.snapshot);
+    return result;
+  }
+  pause(): void { this.paused=true;this.clock.reset();this.input.reset(); }
+  suspend():void{this.pause();this.publish(this.snapshot);}
+  resume(visible:boolean): void { if (!this.failed && visible && this.snapshot.phase==='fighting') { this.clock.reset();this.input.reset();this.paused=false; } }
+  fail(e: unknown): void { this.failed=true;this.pause();this.error(e instanceof Error ? e.message : String(e)); }
+}
+

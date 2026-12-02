@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
-更新日期：2026-12-02  
-計畫修訂：121（LOG-0122）  
-目前里程碑：PLAY-03 桌機已驗收598/598＋瀏覽器3/3；PLAY-04a 戰鬥回饋候選待驗收。
+更新日期：2026-12-03  
+計畫修訂：122（LOG-0123）  
+目前里程碑：PLAY-04 已驗收604/604＋瀏覽器4/4；PLAY-05a 高塔循環候選待驗收。
 目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
-下一個任務：核對 PLAY-04a exact CI 604單元＋4瀏覽器與截圖；通過後 PLAY-05。
+下一個任務：核對 PLAY-05a exact CI 610單元＋5瀏覽器；通過後 PLAY-06。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -296,7 +296,7 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 ## PLAY LAB｜獨立前端工作包（分支內紀錄）
 - 固定已驗收 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165；核心 PR #5 持續獨立開發，不追蹤未驗收候選。
 - PLAY-00 DONE：TowerRun typed adapter、真實核心對照測試、獨立 CI；驗收需原核心565+guard10、adapter 6、strict typecheck 及範圍檢查。
-- PLAY-01 DONE：Phaser/React/Vite 環境與 lockfile；PLAY-02 DOING 場景；PLAY-03 操作/HUD；PLAY-04 特效；PLAY-05 高塔；PLAY-06 Build UI；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
+- PLAY-01 DONE：Phaser/React/Vite 環境與 lockfile；PLAY-02 DONE 場景；PLAY-03 DONE 桌機操作/HUD；PLAY-04 DONE 基礎特效；PLAY-05 DOING 高塔；PLAY-06 Build UI；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
 - 本分支 Rev/LOG 為 guard 相容的分支內流水號，非全專案分配；不得覆寫核心分支日誌。整合時由 owner 協調，保留兩條歷史，在最新 main 追加正式紀錄、引用前端原始 commit/LOG，重新核對 guard；未授權不得合併。
 - 暫僅 TowerRun in-memory combat，無永久資產、XP、拾取、存檔或瀏覽器驗收；所有原 release gates 保留。詳見 apps/web/PLAY_LAB.md。
 
@@ -320,3 +320,6 @@ PLAY-02a exact 950d16071bda57659ab40f0b3eb4d5741a8da1d2 Actions 46903143857 jobs
 
 ## PLAY-04a — event-driven combat feedback candidate
 PLAY-03a exact 9b46d50da3ff1b0c02dcc76ed5b31c94fc61226b Actions 46910660835 jobs 143564858578/143564858281 success: 565 core +10 guard +23 web=598/598 zero fail/cancel/skip/todo; Chromium 3/3, Vite 5.52s, private artifact 15622716131. PLAY-03 DONE for desktop controls only. PLAY-04 DOING: true per-tick impact damage labels, crit marker, hit/kill rings, consecutive same-cast chain segments (end-of-tick coordinates, cosmetic), actual burst center, projectile trail, player damage border; no fabricated radius or damage. Fixed 64 impact effects, 18 pooled labels (6 reduced), 16 burst rings; preserve all core events, record count, cosmetic-only drop diagnostics. Reduced mode defaults OS preference and supports live checkbox; no camera shake/hit-stop or new authority. 6 new unit cases +1 browser real hit/paused settings case, expected 604 units and 4 Chromium, not run yet. Only starter projectile available in actual browser; crit/chain/burst fixtures explicitly synthetic presentation evidence, full diverse builds pending. No touch, persistence, loot, new floor controls, deployment or device performance acceptance. No core/lock/existing test change, branch-local IDs, all gates retained. Next verify exact CI and screenshot, then PLAY-05 only when PLAY-04a accepted; later interpolation, dense readability and benchmarks remain.
+
+## PLAY-05a — real tower lifecycle candidate
+PLAY-04a exact 736893e6e8217b0bb193b624038fbd273e681b59 Actions 46921827340 jobs 143605190778/143605191235 success: 565 core +10 guard +29 web=604/604 zero failures/cancel/skip/todo, Chromium 4/4, Vite 5.34s; artifact 15627188143 exists (not visually inspected this turn). PLAY-04 DONE for bounded event-feedback baseline only; full multi-build/browser and performance gates remain. PLAY-05 DOING: pure Session extracted from scene, real adapter advance/restart only at core-allowed phases, explicit separate preparation/start, same seed retry for reproducible practice, retains current compiled starter and session highest from core, no permanent-profile claims. Floor kind/total generated from core, real wave progress and owned kills, clear/death/completion panels and 20F limit, renderer refresh on paused transition and stale FX/diagnostic reset. Six new headless unit cases including 20F traversal with clearly test-only boosted fixture, actual later death/retry and production Session death/retry, plus one Chromium actual defeat/retry smoke; expected 610 unit +5 browser, not run yet. Browser clear/elite/Boss full playthrough and starter balance not yet evidenced. Desktop session-only, no loot/XP/save, no touch, no deployment or release acceptance. No packages/core, lock, existing tests or other branch modifications. Branch-local IDs; all original gates retained. Next verify exact CI, fix if needed, then PLAY-06 build UI.
