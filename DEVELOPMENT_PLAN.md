@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：126（LOG-0127）  
-目前里程碑：V0.5 c.3c 正式632/632完成；c.3d 候選633/634，1項測試前置失敗已修正待回歸。  
+計畫修訂：127（LOG-0128）  
+目前里程碑：V0.5 c.3c 正式完成；c.3d 修正版隔離候選644/644通過，原樣整合後正式CI待核對。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對 c.3d 修正後隔離CI（預期644/644）；通過才原樣整合，再核對正式CI與進c.4。保留所有Guard與gate。
+下一個任務：核對 c.3d 正式整合CI 644/644及測試blob，完成c.3階段驗收後進c.4生命週期/實戰拾取。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -343,3 +343,7 @@ c.3c official integrated Actions 46882569872/job143465194923 exact 72be45ace4ba7
 
 ## LOG-0127 — c.3d overflow fixture correction
 Actions 46885183422/job143474341150 exact 7c98445d29c1df99e0b1325b9237b9680d7ca894 failed isolated acceptance: baseline strict typecheck, 622 core +10 guard=632/632; isolated strict typecheck success, 633/634 core, fail1, zero cancel/skip/todo, candidate guard not executed. All 89 logged baseline blobs match tree fc081ac7afe55b3c1a6134d4eab3ba7a8875f341 (115 tracked), candidate test blob 4d11cd2331cbe403917593ae53aedd256377f361, archive15606835725. Eleven of twelve new tests passed. Failure at claim-faults.test.mjs:127 assert.ok(clear&&other), before overflow transaction: every actual kill grants gold by additional-rewards.ts killGold minimum1 and unconditional gold push, so a kill with no gold cannot exist. Fix only failed fixture: use actual kill gold amount G, set initial gold MAX_SAFE_INTEGER-G, require first successful commit reaches exact maximum, then actual first-clear +10 must fail before CAS (zero attempts), preserve bytes/one write/revision/remaining first-clear and independently audit reloaded ownership. Keep all twelve tests, production and prior tests unchanged. Corrected candidate still unverified; expected 634 core +10 guard=644/644 before exact integration. Same-snapshot memory CAS only, no cross-floor or IndexedDB guarantee. Preserve c.4–c.6, P05-02/03 and all original gates. Local checkout unavailable per LOG-0038, no main merge.
+
+
+## LOG-0128 — c.3d corrected fault acceptance
+Actions 46890396547/job143492610329 exact 9136013deb76c4089ea1f7d80267878baa1cff7c completed success: baseline strict typecheck, 622 core +10 guard=632/632; corrected isolated strict typecheck, 634 core +10 guard=644/644; both zero fail/cancel/skip/todo. All 89 logged baseline blobs match immutable tree de78fbcab398c7ce8905e19349aadce9c68198cb (115 tracked), archive15610715025. All twelve new fault tests passed including corrected actual kill gold reaches exact MAX_SAFE_INTEGER, subsequent milestone +10 rejects before CAS, unchanged committed bytes and one successful write, reloaded asset audit and remaining entitlement. Actual 21 individual commits/reloads, seven prewrite/lost-ack batches, deterministic disjoint/identical/overlapping competing CAS interleavings, corruption and detachment passed. Integrate exact tested claim-faults.test.mjs blob cc9d76df23ab3a85e3786ed080077e8da18e7c5d unchanged. Remove isolated file/step, restore 10-minute official read-only workflow and retain inventory branch eligibility. c.3d isolated acceptance complete; official integrated644/644 still required before c.3 staged closeout and c.4. No production source changes. Same immutable lifecycle snapshot, memory CAS only; not native cross-floor assets, true browser concurrency, IndexedDB durability or coordinated tamper proof. c.4 must design native lifecycle rebase and claimed/unclaimed coverage, explicit pickup phase policy, retirement and committed ownership preservation before replacing ordinary pending guard; never reactivate rewards or silently remove pending. c.5 safe configuration, c.6 full enabled ascent, P05-02 IndexedDB, P05-03 economy and original release gates remain. Local full regression unavailable per LOG-0038; no main merge.
