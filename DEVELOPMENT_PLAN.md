@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-02  
-計畫修訂：113（LOG-0114）  
-目前里程碑：V0.5 P05-01b 純核心分階段驗收結案（正式575/575）；P05-01c待開發。  
-目前分支：feature/v0.5-rewards（基底main 5210948171861e544ed292171ff0b71bfd9b57c8）；PR #1–3 已合併，feature/v0.5-loot 歷史保留。  
-下一個任務：核對結案文件Commit與CI、PR #4保留Draft待owner決定是否合併；讀docs/HANDOFF_P05_01C.md後開始P05-01c.1。原始拾取guard與後續gate保留。
+計畫修訂：114（LOG-0115）  
+目前里程碑：PLAY LAB 分支內 PLAY-00 候選待驗收；核心主線狀態請讀其獨立分支。
+目前分支：feature/playable-alpha（固定 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；此文件為隔離分支內紀錄。
+下一個任務：核對 PLAY-00 exact CI 與 scope；通過後 PLAY-01 瀏覽器環境。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -291,3 +291,11 @@ Handoff boundary before b.5: staged Journal V5 floor transitions/configuration a
 
 
 - rev 113 / LOG-0114：Official Actions 46822394289/job143259079603 exact 96e3578eaa2ee2597e66af187d78f24cc0dd9c48 success: strict typecheck, 565 core +10 guard=575/575, zero fail/cancelled/skipped/todo; exact lifecycle-journal blob 7559537b7fb4c090925d59a573819a479aef2a4f, private archive15576831798. All 79 logged blobs in workflow's selected tracked paths match immutable tree 3f5c848c7f12bad8a5d3bf319536fc0939fe2914 (28 core TS, 44 test files including guard); 103 total tracked blobs, remaining 24 docs/workflow not individually listed in CI. No candidate files. b.5d actual retreat ordinary20/retained1/conflictAttempts1/retryWrites0; competing CAS attempts1/winningReceipts1/losingCandidateReceipts1/revision22; corruption active8/archived6/writes0. PR #4 at tested head 25 commits ahead, 0 behind main, 24 changed files (6 core, 7 tests +1435 lines/zero deletions, 10 docs, 1 workflow adding branch eligibility only). Reviewed six changed reward modules, including V5 decode/activation/commit path (scope and targeted static review, not independent external security audit). b.5a–e staged core acceptance complete; P05-01b DONE only in pure-core staged scope, P05-01 parent stays DOING; no main merge or ready-for-review change. b.5b actual legacy 1–20F 1596 owned kills + independent V5 20F boss/first-clear (not full enabled ascent); b.5c natural90 ticks/91 reloads and continuous V5 lifecycle; b.5d memory CAS not IndexedDB. P05-01c must add explicit ownership/claim coverage, overflow and full enabled ascent before replacing ordinary pending guard. No reactivation, no silent loss, no coordinated historical tamper proof. P05-01d–f, P05-02 durable storage, P05-03 economy and all original device/browser/build/lint/e2e/release gates remain. Local checkout unavailable per LOG-0038. Documentation-only closeout; verify new HEAD CI and unchanged core/test blobs before c implementation. New handoff docs/HANDOFF_P05_01C.md; proposed c.1–c.6 subdivision, decisions remain provisional.
+
+
+## PLAY LAB｜獨立前端工作包（分支內紀錄）
+- 固定已驗收 main a37bb1c45bfa6572e6c7e78b91539e583c1c4165；核心 PR #5 持續獨立開發，不追蹤未驗收候選。
+- PLAY-00 DOING：TowerRun typed adapter、真實核心對照測試、獨立 CI；驗收需原核心565+guard10、adapter 6、strict typecheck 及範圍檢查。
+- PLAY-01 TODO：Phaser/React/Vite 環境與 lockfile；PLAY-02 場景；PLAY-03 操作/HUD；PLAY-04 特效；PLAY-05 高塔；PLAY-06 Build UI；PLAY-07 私有試玩部署；PLAY-08 養成 UI；PLAY-09 美術/手機。
+- 本分支 Rev/LOG 為 guard 相容的分支內流水號，非全專案分配；不得覆寫核心分支日誌。整合時由 owner 協調，保留兩條歷史，在最新 main 追加正式紀錄、引用前端原始 commit/LOG，重新核對 guard；未授權不得合併。
+- 暫僅 TowerRun in-memory combat，無永久資產、XP、拾取、存檔或瀏覽器驗收；所有原 release gates 保留。詳見 apps/web/PLAY_LAB.md。

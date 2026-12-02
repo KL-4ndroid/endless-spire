@@ -1,0 +1,12 @@
+# PLAY LAB / PLAY-00
+Pinned core: `a37bb1c45bfa6572e6c7e78b91539e583c1c4165` (main at kickoff). Independent branch: feature/playable-alpha. No changes to packages/core, existing tests, root scripts or core workflow. Do not pull unaccepted inventory candidates. Upgrade only to an explicitly verified core checkpoint, update baseline and contract tests together.
+ 
+## Runtime contract
+- TowerRun owns initialization, floor, phase, movement, collision, damage and events. Adapter forwards startFloor(compiled build), step({movement,cast}), advance, restart, and detached readonly snapshot. Use actual commands and results; no parallel game simulation or fake reward data. A step is one 30Hz core tick. Renderer will interpolate cosmetically, never alter core time or use Phaser physics as authority. Build selection must use core compiler; test-only boosted fixtures never ship.
+- UI may project core snapshot positions, life/mana/shield, enemy IDs, shots, minions, wave state, combat impacts and warnings. No stable individual projectile ID guarantee; visual identity is cosmetic. Clear/restart only per actual core phase. Adapter has no persistence, XP, reward pickup, ownership or save claims. No save/import/export UI until durable core contract is approved; session-only test label mandatory.
+- Browser scheduling, input reset/pause, keyboard/mouse/touch, rendering, event buffering, and UI are subsequent PLAY tasks. Do not simulate elapsed hidden-tab time; do not drop authoritative ticks/events. No renderer dependency yet.
+ 
+## Parallel work and merge
+- Own apps/web and dedicated PLAY workflow. Root workspace/package/lock changes in PLAY-01 need review for conflicts. Core window owns packages/core. Keep separate checkout/worktree. No core branch writes; report core defects with reproduction to CORE LAB.
+- Mandatory root log/plan updates remain in each push. Branch-local numeric revision/log IDs are not globally reserved; they may overlap with CORE LAB. At authorized integration preserve both branch histories, retain latest canonical main log byte-for-byte, append new canonical IDs citing original front-end commits and entries, reconcile plan and other shared docs, run guard/regressions. Do not rewrite either remote branch or blindly merge conflicting logs.
+- PLAY-00 acceptance: exact pinned core scope, strict adapter/core typecheck, 565 core and 10 guard tests and 6 adapter cases, guard range, all successful. Dedicated CI; no browser claims. PLAY-01 only after verified. Full existing release gates unchanged.

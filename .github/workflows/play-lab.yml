@@ -1,0 +1,30 @@
+name: PLAY LAB contract verification
+on:
+  push:
+    branches: [feature/playable-alpha]
+permissions:
+  contents: read
+jobs:
+  play-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify pinned core and documentation range
+        run: |
+          git rev-parse HEAD
+          git diff --exit-code a37bb1c45bfa6572e6c7e78b91539e583c1c4165 HEAD -- packages/core scripts .githooks package.json .github/workflows/core-recovery.yml
+          node scripts/check-push-docs.mjs --range a37bb1c45bfa6572e6c7e78b91539e583c1c4165 "$(git rev-parse HEAD)"
+      - name: Install pinned TypeScript
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run test:push-docs
+      - run: npx --no-install tsc -p apps/web/tsconfig.contract.json
+      - run: node --experimental-strip-types --test apps/web/tests/*.test.mjs

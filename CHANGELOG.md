@@ -232,3 +232,7 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - LOG-0113: b.5d isolated 575/575 passed; exact CAS fault/retry, competing combat transactions and 14 corruption rejection tests integrated. Official integrated CI pending.
 
 - LOG-0114: P05-01b staged pure-core acceptance complete, official 575/575; b.5e closeout and P05-01c handoff. Docs only; no pickup, storage or release claim.
+
+
+## PLAY LAB (branch-local candidate)
+- PLAY-00: typed real-core presentation adapter and isolated contract tests; no playable browser build yet.
