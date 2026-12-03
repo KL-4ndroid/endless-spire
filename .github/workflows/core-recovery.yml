@@ -40,12 +40,12 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Verify isolated P05-01c second retirement V11 candidate
+      - name: Verify isolated V11 supplemental rights regression
         if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-inventory'
         run: |
-          cp candidates/p05-01c-v11/second-retirement.ts.txt packages/core/src/second-retirement.ts
-          cp candidates/p05-01c-v11/second-retirement.test.mjs.txt packages/core/tests/second-retirement.test.mjs
-          git hash-object packages/core/src/second-retirement.ts packages/core/tests/second-retirement.test.mjs
+          git hash-object candidates/p05-01c-v11/rights-regression.append.mjs.txt
+          cat candidates/p05-01c-v11/rights-regression.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          git hash-object packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck
           npm run test
