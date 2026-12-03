@@ -1,0 +1,87 @@
+// V13 supplemental tests, append after V13 initial safe-retreat tests.
+// Real V10/V11/V12 combat and pickups; no manufactured rewards or checkpoints.
+// Fixture viability and strict/runtime acceptance remain gated by isolated CI.
+let richThirdPreparation;
+function richThirdFixture(){
+ if(richThirdPreparation)return richThirdPreparation;
+ const b=actualCrossRunLoot(),m=memory(b.bytes),f={...b,m};
+ const picked=run(f,b.q),claimed=picked.state;
+ const items=b.selected.flatMap(e=>e.equipment.map(d=>d.item));
+ const gems=b.selected.flatMap(e=>e.additional.filter(a=>a.kind==='gem').map(a=>a.gem));
+ assert.ok(items.length>0&&gems.length>0);
+ for(let i=0;i<1500;i++){
+  const s=open(f),l=s.current.journal.base.lifecycle,a={kind:'step'},q=action(f,a);
+  const probe=new MemoryLifecycleJournalStore(canonical(l),b.c),out=commitLifecycleProfileAction(probe,l.save.revision,a,b.c);
+  if(profileTowerSnapshot(out.journal.save,b.c).phase==='defeated'){
+   const d=commitSecondDeath(m,q,b.c,100).state;
+   assert.deepEqual(d.terminal.lifecycle,out.journal);
+   const r=commitSecondRestart(m,{kind:'gameplay',profileId:b.profileId,sourceRevision:d.terminal.lifecycle.save.revision,claimRevision:d.claimRevision,action:{kind:'restart',seed:42}},b.c,100).state;
+   const start=activateThirdScopeJournal(m,b.profileId,r.terminal.lifecycle.save.revision,r.claimRevision,b.c,100).state;
+   return richThirdPreparation={...f,claimed,d,r,start,bytes:m.read(),items,gems};
+  }
+  assert.equal(profileTowerSnapshot(out.journal.save,b.c).phase,'fighting','idle second encounter must end in death, not clear');
+  run(f,q);
+ }
+ throw Error('rich second death fixture exhausted');
+}
+let richClear;
+function richClearFixture(){
+ if(richClear)return richClear;
+ const b=richThirdFixture(),m=memory(b.bytes),f={...b,m};
+ thirdRun(f,thirdCommand(f,{kind:'start'}));
+ for(let i=0;i<1500;i++){
+  const s=readThird(f),l=s.current.journal.base.lifecycle,t=profileTowerSnapshot(l.save,b.c);
+  if(t.phase==='floor-cleared'){
+   assert.equal(t.runNumber,3);assert.equal(t.floor,1);assert.ok(l.save.survival.frontier>0);
+   const entries=l.rewards.pending.entries.filter(e=>s.remainingActiveReceiptIds.includes(e.fact.receiptId));
+   const ordinary=entries.filter(e=>e.fact.kind==='kill'),milestones=entries.filter(e=>e.fact.kind==='first-clear');
+   assert.ok(ordinary.length>=2);assert.ok(milestones.length>0);
+   return richClear={...f,clearBytes:m.read(),ordinary,milestones};
+  }
+  assert.equal(t.phase,'fighting','third-run fixture must actually clear');
+  thirdRun(f,thirdCommand(f,command(t)));
+ }
+ throw Error('rich third clear fixture exhausted');
+}
+function richPickup(b,ids){
+ const s=readThird(b);
+ return thirdRun(b,{kind:'pickup',profileId:b.profileId,sourceRevision:s.current.journal.base.revision,claimRevision:s.claimRevision,receiptIds:[...ids].sort()});
+}
+test('actual second-run new gear and gems survive second death, restart and third activation exactly',()=>{
+ const b=richThirdFixture();
+ for(const s of [b.d,b.r,b.start])for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(s[key],b.claimed[key]);
+ for(const item of b.items)assert.deepEqual([...b.start.inventory.equipment.items,...b.start.inventory.stash].find(i=>i.id===item.id),item);
+ for(const gem of b.gems)assert.deepEqual(b.start.inventory.gems.find(g=>g.id===gem.id),gem);
+ assert.equal(b.r.terminal.lifecycle.save.profile.deathCount,2);
+ assert.equal(profileTowerSnapshot(b.start.current.journal.base.lifecycle.save,b.c).runNumber,3);
+});
+test('actual third floor clear retreat retains positive streak and claimed loot, expires remaining kills, preserves unclaimed milestone',()=>{
+ const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
+ richPickup(f,[b.ordinary[0].fact.receiptId]);
+ const before=readThird(f),l=before.current.journal.base.lifecycle,bytes=m.read(),q=thirdCommand(f,{kind:'retreat'});
+ const expectedExpired=[...before.expiredOrdinaryIds,...b.ordinary.slice(1).map(e=>e.fact.receiptId)].sort();
+ const expectedMilestones=[...before.remainingArchivedReceiptIds,...b.milestones.map(e=>e.fact.receiptId)].sort();
+ assert.ok(expectedExpired.length>before.expiredOrdinaryIds.length);assert.ok(expectedMilestones.length>0);
+ const w=m.writes(),r=commitSafeRetreat(m,q,b.c,100),s=r.state;
+ assert.equal(r.status,'committed');assert.equal(m.writes(),w+1);
+ const t=profileTowerSnapshot(s.lifecycle.save,b.c);assert.equal(t.runNumber,4);assert.equal(t.floor,1);assert.equal(t.phase,'preparation');
+ for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(s[key],before[key]);
+ assert.deepEqual(s.lifecycle.save.survival,l.save.survival);assert.ok(s.lifecycle.save.survival.frontier>0);
+ assert.deepEqual(s.lifecycle.save.profile,l.save.profile);
+ assert.deepEqual(s.expiredOrdinaryIds,expectedExpired);assert.deepEqual(s.pendingMilestoneIds,expectedMilestones);
+ assert.ok(s.pendingMilestoneIds.every(id=>s.lifecycle.retention.entries.some(e=>e.fact.receiptId===id)));
+ assert.ok(!s.expiredOrdinaryIds.includes(b.ordinary[0].fact.receiptId));
+ assert.deepEqual(readSafeRetreat(m.read(),b.c,100),s);assert.notEqual(m.read(),bytes);
+});
+test('actual claimed first-clear milestone remains consumed after clear retreat and CAS failure is atomic',()=>{
+ const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
+ const ids=b.milestones.map(e=>e.fact.receiptId);richPickup(f,ids);
+ const before=readThird(f),q=thirdCommand(f,{kind:'retreat'}),bytes=m.read(),w=m.writes();
+ assert.throws(()=>commitSafeRetreat({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),w);
+ const s=commitSafeRetreat(m,q,b.c,100).state;
+ for(const id of ids){assert.ok(s.claims.some(x=>x.receiptId===id));assert.ok(!s.pendingMilestoneIds.includes(id));assert.ok(s.lifecycle.retention.entries.some(e=>e.fact.receiptId===id));}
+ for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(s[key],before[key]);
+ assert.deepEqual(s.lifecycle.save.survival,before.current.journal.base.lifecycle.save.survival);
+ assert.deepEqual(readSafeRetreat(m.read(),b.c,100),s);
+});
