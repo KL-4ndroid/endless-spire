@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-04  
-計畫修訂：151（LOG-0152）  
-目前里程碑：正式741/741及V13隔離745/745通過；V13原樣整合，通關撤退補強待CI。  
+計畫修訂：152（LOG-0153）  
+目前里程碑：V13正式745/745通過；補強735/738失敗，實戰前置流程修正待CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對正式745/745與V13補強隔離748/748及精確雜湊；通過後推進V14戰鬥撤離。保留所有Guard與gate。
+下一個任務：驗收V13實戰補強v2，正式745/745與隔離748/748；通過後推進V14。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -436,3 +436,6 @@ Actions 47056735757/job144081874990 exact d2872da64c890cb38e727cabc5c8a74ec9b020
 
 ## LOG-0152 — V13 acceptance and safe-clear supplemental candidate
 Actions 47162795463/job144454639998 on exact db27dea3f6400edaf7c709f73172006abc49bd28 succeeded: 731 core+10 guard=741/741 baseline, 735 core+10 guard=745/745 isolated V13, both strict typecheck, all four V13 tests passed, zero fail/cancel/skip/todo; 108/108 logged hashes match tree 492678ace9a75a515bc4a8f1adae6a47debed90b (143 tracked blobs), pre-overlay archive 15755023862. Promote exact source 3a4bef39900dc2d9ed6b118ae55fa5f38aa672c5 and combined test e8f13bf2bc28526124bd45f85d1798cfe7d17c04 (append 173d2e3f308254cbb323c5589e13fbdd0d8f3da4). Stage previously authored three supplemental tests (f6749f2a9c8fffb43cc9646a1ed1696f9f909785) using actual second-run gear and gem pickup, second death/restart, third activation, actual first floor clear and positive streak, claimed versus pending milestone, expired ordinary rights and CAS failure. Preserve 30-minute timeout and full guards; expected official 745/745 and isolated 748/748 pending. Fixture viability not yet established; no new runtime change beyond exact V13 promotion. Fourth combat, third death, channel extraction and general repeated lifecycle remain pending. Positive capacity full bag remains unverified here. No main merge or other branch changes. Verify baseline and supplemental logs/hashes before promotion; proceed to V14 extraction controls and retirement.
+
+## LOG-0153 — V13 official acceptance and fixture correction
+Actions 47183942008/job144530538418 exact 41e314a622d8bfd27851568b74961476d6eba318: official strict typecheck and 735 core+10 guard=745/745 passed, 109/109 logged blobs match immutable tree 78c436b4b3ae5d355bb07d5681d39f52fee6398d (145 tracked blobs), archive 15765775417. Isolated original safe-clear append f6749f2a9c8fffb43cc9646a1ed1696f9f909785 / combined 2730580813c6a1f3ab4996093faf0542c7d9a579: strict passed, core 735/738, three failures 665–667 all Tower: not fighting at richThirdFixture before death. Existing loot helper allows a clear snapshot; supplemental wrongly assumed fighting. Keep failed append intact. New isolated v2 fixture explicitly probes bounded 16 seeds using actual V5 actions, selects genuine ordinary gear+gem while fighting followed by real death, then separately selects real third clear. Replay exact selected actions through V10/V11/V12, assert V5 terminal/clear parity; keep all three original test bodies and assertions unchanged. No fabricated loot/save mutation, no active runtime or test changes. No local runtime verification; expected official 745 and isolated 748 pending; bounded seed search viability and CI time budget remain unverified. Preserve 30-minute timeout and full guards. V14 deferred until regression gate succeeds. No main or other branch changes.
