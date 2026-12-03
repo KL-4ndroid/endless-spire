@@ -1,13 +1,12 @@
 import {test,expect} from '@playwright/test';
+import {aimAtVisibleEnemy} from './helpers/desktop-aim';
 test('actual hit drives bounded cosmetic labels and reduced effects without changing paused core',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');const v=page.getByTestId('viewport');
  await expect(v).toHaveAttribute('data-ready','true',{timeout:30000});
  await page.getByRole('button',{name:'開始 1F 測試'}).click();
  await expect.poll(async()=>Number(await v.getAttribute('data-render-enemies'))).toBeGreaterThan(0);
- const bounds=await page.locator('canvas').boundingBox();if(!bounds)throw new Error('canvas missing');
- const tx=Number(await v.getAttribute('data-target-x')),ty=Number(await v.getAttribute('data-target-y'));
- await page.mouse.move(bounds.x+tx/800*bounds.width,bounds.y+ty/480*bounds.height);await page.mouse.down();
+ await aimAtVisibleEnemy(page);
  await expect.poll(async()=>Number(await v.getAttribute('data-fx-received')),{timeout:5000,intervals:[50,100]}).toBeGreaterThan(0);
  await page.mouse.up();await page.keyboard.press('Escape');
  await expect(page.getByTestId('paused')).toHaveText('已暫停');

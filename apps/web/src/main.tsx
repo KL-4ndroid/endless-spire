@@ -42,7 +42,7 @@ function App(){
   const summary=state?towerSummary(state):null;
   const floorKind=info.kind==='boss'?'Boss 挑戰':info.kind==='elite'?'精英挑戰':'普通樓層';
   const remaining=skill&&a?Math.max(0,(a.ready['skill:'+skill.id]??a.tick)-a.tick):0;
-  const focus=()=>host.current?.focus({preventScroll:true});
+  const focus=()=>{const view=host.current;if(!view)return;if(!window.matchMedia('(any-pointer:coarse)').matches)view.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});view.focus({preventScroll:true});};
   return <main data-phase={phase} data-paused={paused?'true':'false'}>
     <header><p className="eyebrow">PLAY LAB / 06 · CORE {CORE_BASELINE.slice(0,8)}</p><h1>無盡之塔 <span>THE ENDLESS SPIRE</span></h1><p>20 層高塔挑戰 · 真實核心 · 本次工作階段不保存</p></header>
     <div className="combat-layout" data-testid="combat-layout">

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {aimAtVisibleEnemy} from './helpers/desktop-aim';
 test('desktop movement, actual casting and focus-safe pause',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');const v=page.getByTestId('viewport');
@@ -9,10 +10,7 @@ test('desktop movement, actual casting and focus-safe pause',async({page},info)=
  await expect.poll(async()=>Number(await v.getAttribute('data-player-x'))).toBeGreaterThan(8);
  await page.keyboard.up('d');
  await expect.poll(async()=>Number(await v.getAttribute('data-render-enemies'))).toBeGreaterThan(0);
- const canvas=page.locator('canvas');const bounds=await canvas.boundingBox();if(!bounds)throw new Error('Canvas missing');
- const tx=Number(await v.getAttribute('data-target-x')),ty=Number(await v.getAttribute('data-target-y'));
- await page.mouse.move(bounds.x+tx/800*bounds.width,bounds.y+ty/480*bounds.height);
- await page.mouse.down();
+ await aimAtVisibleEnemy(page);
  await expect.poll(async()=>Number(await v.getAttribute('data-accepted-casts'))).toBeGreaterThan(0);
  await page.mouse.up();
  await expect.poll(async()=>Number(await v.getAttribute('data-impacts')),{timeout:5000}).toBeGreaterThan(0);
