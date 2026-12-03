@@ -160,3 +160,89 @@ test('second death and restart reject wrong profile and preserve committed bytes
  assert.throws(()=>commitSecondRestart(m,q,b.c,100),/stale revision/);
  assert.equal(m.read(),deadBytes);assert.equal(m.writes(),1);
 });
+// Append to the active second-retirement.test.mjs after the V11 rights gate.
+// Draft: actual combat-generated rewards, zero bag capacity, bounded stash.
+// Uses the existing fixture/imports; run in isolation before promotion.
+let lootScenario;
+function actualCrossRunLoot(){
+  if(lootScenario)return lootScenario;
+  const base=fixture(50),c={...base.c,bagCapacity:0};
+  const p=base.s.profile,assets={equipment:p.equipment,gems:p.gems,resources:p.resources};
+  const save=createProfile('p1',42,assets,c),legacy=createProfileJournal(save,c);
+  const store=new MemoryLifecycleJournalStore(legacy,c);activateLifecycleJournal(store,0,c);
+  const f={c,store};apply(f,{kind:'start'});
+  let beforeDeath,deathAction,firstId;
+  for(let i=0;i<1500;i++){
+    const j=read(f),t=profileTowerSnapshot(j.save,c);
+    // Stop attacking once a genuine equipment-bearing kill has occurred.
+    const entry=j.rewards?.pending.entries.find(e=>e.fact.kind==='kill'&&e.equipment.length>0);
+    if(entry)firstId=entry.fact.receiptId;
+    const a=firstId?{kind:'step'}:command(t),bytes=store.read(),out=apply(f,a);
+    const phase=profileTowerSnapshot(out.journal.save,c).phase;
+    if(phase==='defeated'){beforeDeath=bytes;deathAction=a;break;}
+    assert.equal(phase,'fighting','first-run fixture must retire by actual death');
+  }
+  assert.ok(beforeDeath&&deathAction&&firstId,'first-run gear and lethal boundary required');
+  const {m,v5}=migrate(beforeDeath,c),profileId=v5.save.profileId,rev=v5.save.revision;
+  activateNativeClaimJournal(m,profileId,rev,0,c,100);
+  const first=commitNativeClaimAction(m,{kind:'pickup',profileId,sourceRevision:rev,claimRevision:0,receiptIds:[firstId]},c,100);
+  assert.ok(first.state.journal.coverage.inventory.stash.length>0);
+  const dead=commitNativeDeath(m,{kind:'gameplay',profileId,sourceRevision:rev,claimRevision:1,action:deathAction},c,100).state;
+  const prior=commitNativeRestart(m,{kind:'gameplay',profileId,sourceRevision:dead.lifecycle.save.revision,claimRevision:dead.claimRevision,action:{kind:'restart',seed:77}},c,100).state;
+  activateCrossScopeJournal(m,profileId,prior.lifecycle.save.revision,prior.claimRevision,c,100);
+  const b={c,m,profileId};run(b,action(b,{kind:'start'}));
+  for(let i=0;i<1500;i++){
+    const s=open(b),l=s.current.journal.base.lifecycle,t=profileTowerSnapshot(l.save,c);
+    const entries=l.rewards.pending.entries.filter(e=>s.remainingActiveReceiptIds.includes(e.fact.receiptId));
+    const gear=entries.find(e=>e.equipment.length>0),gem=entries.find(e=>e.additional.some(a=>a.kind==='gem'));
+    if(gear&&gem){
+      const ids=[...new Set([gear.fact.receiptId,gem.fact.receiptId])].sort();
+      const selected=ids.map(id=>entries.find(e=>e.fact.receiptId===id));
+      const q=pick(b,ids),bytes=m.read();
+      return lootScenario={...b,prior,s,q,bytes,selected,firstId};
+    }
+    assert.equal(t.phase,'fighting','second-run fixture must produce actual gear and gem');
+    run(b,action(b,command(t)));
+  }
+  throw Error('second-run loot probe exhausted');
+}
+
+test('actual cross-run gear and gem pickup preserves prior gear and exact reward identities',()=>{
+ const b=actualCrossRunLoot(),m=memory(b.bytes),r=run(b,b.q,m),s=r.state;
+ const newItems=b.selected.flatMap(e=>e.equipment.map(d=>d.item));
+ const newGems=b.selected.flatMap(e=>e.additional.filter(a=>a.kind==='gem').map(a=>a.gem));
+ assert.ok(newItems.length>0&&newGems.length>0);
+ assert.equal(s.inventory.equipment.bag.length,0);
+ assert.deepEqual(s.inventory.stash,[...b.s.inventory.stash,...newItems]);
+ assert.deepEqual(s.inventory.gems,[...b.s.inventory.gems,...newGems]);
+ const all=[...s.inventory.equipment.items,...s.inventory.stash].map(i=>i.id);
+ assert.equal(new Set(all).size,all.length);
+ assert.equal(new Set(s.inventory.gems.map(g=>g.id)).size,s.inventory.gems.length);
+ const expected={...b.s.resources};for(const e of b.selected)for(const a of e.additional)if(a.kind==='resource')expected[a.resource]=(expected[a.resource]??0)+a.amount;
+ assert.deepEqual(s.resources,expected);assert.equal(s.claimRevision,b.s.claimRevision+1);
+ assert.ok(s.claims.some(x=>x.receiptId===b.firstId));
+ assert.deepEqual(readCrossScopeJournal(m.read(),b.c,100),s);
+ assert.equal(run(b,b.q,m).status,'already-committed');assert.equal(m.writes(),1);
+});
+
+test('cross-run combined stash capacity rejects an otherwise valid inner pickup atomically',()=>{
+ const b=actualCrossRunLoot(),m=memory(b.bytes),n=b.s.inventory.stash.length;
+ const incoming=b.selected.reduce((sum,e)=>sum+e.equipment.length,0);
+ // Fit all new equipment in the inner scope, but not prior+new combined.
+ const cap=Math.max(n,incoming);
+ assert.ok(n>0&&incoming>0&&n+incoming>cap);
+ const before=readCrossScopeJournal(b.bytes,b.c,cap);
+ assert.deepEqual(before.inventory,b.s.inventory);
+ assert.throws(()=>commitCrossScopeAction(m,b.q,b.c,cap),/stash capacity/);
+ assert.equal(m.read(),b.bytes);assert.equal(m.writes(),0);
+ assert.deepEqual(readCrossScopeJournal(m.read(),b.c,cap),before);
+});
+
+test('exact combined stash capacity succeeds and wrong historical receipt cannot pay again',()=>{
+ const b=actualCrossRunLoot(),m=memory(b.bytes),cap=b.s.inventory.stash.length+b.selected.reduce((n,e)=>n+e.equipment.length,0);
+ const r=commitCrossScopeAction(m,b.q,b.c,cap),s=r.state;
+ assert.equal(s.inventory.stash.length,cap);assert.equal(m.writes(),1);
+ const after=m.read();
+ assert.throws(()=>commitCrossScopeAction(m,{...b.q,claimRevision:s.claimRevision,receiptIds:[b.firstId]},b.c,cap),/prior claim already consumed/);
+ assert.equal(m.read(),after);assert.equal(m.writes(),1);
+});

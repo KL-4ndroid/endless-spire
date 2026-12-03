@@ -40,12 +40,13 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Verify isolated V11 cross-run loot and capacity regression
+      - name: Verify isolated V12 third-scope candidate
         if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-inventory'
         run: |
-          git hash-object candidates/p05-01c-v11/cross-run-loot.append.mjs.txt
-          cat candidates/p05-01c-v11/cross-run-loot.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          git hash-object packages/core/tests/second-retirement.test.mjs
+          git hash-object candidates/p05-01c-v12/third-scope-claim.ts.txt candidates/p05-01c-v12/third-scope-claim.append.mjs.txt
+          cp candidates/p05-01c-v12/third-scope-claim.ts.txt packages/core/src/third-scope-claim.ts
+          cat candidates/p05-01c-v12/third-scope-claim.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          git hash-object packages/core/src/third-scope-claim.ts packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck
           npm run test
