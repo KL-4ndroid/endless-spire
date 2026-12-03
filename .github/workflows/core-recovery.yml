@@ -40,3 +40,13 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+      - name: Verify isolated P05-01c.4c.2b.2 candidate
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-inventory'
+        run: |
+          cp candidates/p05-01c4c2b2/cross-scope-claim.ts.txt packages/core/src/cross-scope-claim.ts
+          cp candidates/p05-01c4c2b2/cross-scope-claim.test.mjs.txt packages/core/tests/cross-scope-claim.test.mjs
+          git hash-object packages/core/src/cross-scope-claim.ts packages/core/tests/cross-scope-claim.test.mjs
+          git diff --check
+          npm run typecheck
+          npm run test
+          npm run test:push-docs

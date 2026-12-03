@@ -316,3 +316,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 c.4c.2b.1 (LOG-0143): isolated718/718 passed; exact restart checkpoint integrated; official CI pending.
 
 - V0.5 c.4c.2b.1 (LOG-0144): official CI cancelled after647 successful cases; extend job timeout10->30 minutes, unchanged core/test suite, full re-verification pending.
+
+- V0.5 c.4c.2b.1 (LOG-0145): official718/718 passed; V10 cross-scope candidate staged, local split7/7, full isolated regression pending.
