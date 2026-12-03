@@ -40,11 +40,11 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Verify isolated V11 supplemental rights regression
+      - name: Verify isolated V11 cross-run loot and capacity regression
         if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-inventory'
         run: |
-          git hash-object candidates/p05-01c-v11/rights-regression.append.mjs.txt
-          cat candidates/p05-01c-v11/rights-regression.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          git hash-object candidates/p05-01c-v11/cross-run-loot.append.mjs.txt
+          cat candidates/p05-01c-v11/cross-run-loot.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
           git hash-object packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck

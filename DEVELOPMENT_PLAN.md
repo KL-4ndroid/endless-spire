@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-03  
-計畫修訂：147（LOG-0148）  
-目前里程碑：V11隔離730/730通過，原樣整合待正式CI；三項權利補強隔離待驗收。  
+計畫修訂：148（LOG-0149）  
+目前里程碑：V11正式730/730及權利補強隔離733/733通過；補強原樣整合與跨輪掉落候選待CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對V11正式730/730與補強隔離733/733及精確雜湊；通過後推進實際掉落、容量與第三輪戰鬥。保留所有Guard與gate。
+下一個任務：核對正式733/733與跨輪掉落隔離736/736及精確雜湊；通過後推進V12第三輪戰鬥。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -424,3 +424,6 @@ Official V10 Actions 47027201488/job143982922668 on exact 79a0cfe41bd919e31bdba2
 
 ## LOG-0148 — V11 isolated acceptance, exact integration and supplemental candidate
 V11 isolated Actions 47033875087/job144005112505 exact 07f891664b6074a9a800660b7e0f51deaf3b950a passed: baseline 715 core+10 guard=725/725; overlay 720 core+10 guard=730/730, strict typecheck both, zero fail/cancel/skip/todo, 105/105 baseline logged hashes match tree f74d4c6a16bfbfb60071af4cd7f4b9f47d514b2f (134 tracked blobs), exact source b538c5e70e62f73d1057177298315c2efe86784b and test 063432431253ef0de757053116ec43d4462b8439, archive 15684388725 pre-overlay. Promote exact two blobs to active core/tests, keep original archived candidates. Stage exact previously authored supplemental append a91b7938914e84c69d14ebadf9ac3bf2b15da6c4 (node --check passed, runtime not yet executed), three additional cases for exact expiry/retention partition, real nonlethal rejection, wrong-profile rejection. Replace prior overlay with append-only supplemental overlay after full official baseline and source archive; log append and combined test hashes, preserve 30-minute timeout, strict typecheck, all full regression and guard gates. Expected integrated 730/730, supplemental 733/733, both pending. Existing 715 core tests and prior runtime unchanged; no third-run writer, no real new gear/gem and capacity stress acceptance, no claim of nonempty retained milestone sample from supplemental fixture. No main merge or other branch changes. Next verify exact official baseline and supplemental counts/hashes, then promote supplemental only if successful; continue actual cross-run loot/capacity and third-run writer.
+
+## LOG-0149 — V11 official acceptance, rights promotion and loot candidate
+Official V11 Actions 47041441430/job144030484035 exact 572a788656e63a436cb917f2f18a419e7de85db9 succeeded: baseline strict typecheck, 720 core+10 guard=730/730, overlay strict typecheck, 723 core+10 guard=733/733, zero fail/cancel/skip/todo, 107/107 logged blobs match immutable tree 8e3d2297b74bd38f95b19ee2cf3c2c1b1c87879e (137 tracked blobs), pre-overlay archive 15688572297. All three supplemental cases individually passed. Promote exact executed combined test blob f0ead44a98ecfe31392efbda8e4ed0cf851f7069 (append a91b7938914e84c69d14ebadf9ac3bf2b15da6c4); no runtime source changes. Stage existing cross-run loot append 4cb54d739fe53290671fe2c1ced6de72b5bb0984, node --check passed, not runtime-tested, three cases: actual gear and gem rewards with prior gear retained, exact IDs and balances, zero bag capacity overflow, combined stash rejection with unchanged bytes, exact capacity success and historical replay rejection. Replace rights overlay with loot overlay, preserve 30-minute timeout and all guards. Expected official 733/733 and isolated 736/736 pending. Fixture viability and new gear/gem conservation across second death/restart still unverified; zero bag capacity is a boundary test, not positive-capacity full-bag scenario. No third-run writer, no main merge or other branch modifications. Next verify both full regression counts and exact hashes, repair failures before promotion, then V12 third-run combat and remaining lifecycle gates.

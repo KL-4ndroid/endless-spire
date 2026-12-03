@@ -324,3 +324,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 (LOG-0147): official V10 725/725 passed; isolated V11 second retirement candidate staged, CI pending.
 
 - V0.5 (LOG-0148): isolated V11 730/730 passed; exact source/test integrated, supplemental three tests staged; official and supplemental CI pending.
+
+- V0.5 (LOG-0149): official V11 730/730 and isolated rights 733/733 passed; rights promoted, cross-run loot candidate staged; CI pending.

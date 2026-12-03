@@ -114,3 +114,49 @@ test('second restart rejects stale revision, conflicting CAS and malformed evide
  const raw=JSON.parse(deadBytes);for(const bad of [{...raw,extra:1},{...raw,claimRevision:0},{...raw,phase:'restarted'},{...raw,anchor:cross(false).state.envelope.anchor}])assert.throws(()=>readSecondRetirement(canonical(bad),b.c,100));
  assert.throws(()=>readCrossScopeJournal(deadBytes,b.c,100));assert.throws(()=>readDeathClaimJournal(deadBytes,b.c,100));
 });
+// THE ENDLESS SPIRE — V11 supplemental regression draft.
+// Append to candidates/p05-01c-v11/second-retirement.test.mjs.txt
+// after current isolated CI is resolved. Uses its existing fixtures/imports.
+// Not a standalone test module; no new production runtime dependency.
+
+test('second death exactly partitions expired ordinary rights and retained milestones',()=>{
+ const {b,m,r,q}=terminal(),s=r.state;
+ assert.ok(b.expected.death);
+ const claimed=new Set(b.s.claims.map(x=>x.receiptId));
+ const expectedExpired=[...b.s.prior.expiredOrdinaryIds,
+   ...b.expected.death.expiredKillIds.filter(id=>!claimed.has(id))].sort();
+ const expectedMilestones=b.expected.retention.entries.map(e=>e.fact.receiptId)
+   .filter(id=>!claimed.has(id)).sort();
+ assert.deepEqual([...s.expiredOrdinaryIds].sort(),expectedExpired);
+ assert.equal(new Set(s.expiredOrdinaryIds).size,s.expiredOrdinaryIds.length);
+ assert.ok(s.expiredOrdinaryIds.every(id=>!claimed.has(id)));
+ assert.deepEqual([...s.pendingMilestoneIds].sort(),expectedMilestones);
+ assert.ok(s.pendingMilestoneIds.every(id=>!claimed.has(id)));
+ const resumed=commitSecondRestart(m,q,b.c,100).state;
+ assert.deepEqual(resumed.expiredOrdinaryIds,s.expiredOrdinaryIds);
+ assert.deepEqual(resumed.pendingMilestoneIds,s.pendingMilestoneIds);
+ assert.deepEqual(resumed.claims,s.claims);
+});
+
+test('second death rejects actual nonlethal step without writing or expiring rights',()=>{
+ const b=cross();run(b,action(b,{kind:'start'}));
+ const s=open(b),l=s.current.journal.base.lifecycle;
+ const a={kind:'step'},q=action(b,a),before=b.m.read(),writes=b.m.writes();
+ const probe=new MemoryLifecycleJournalStore(canonical(l),b.c);
+ const out=commitLifecycleProfileAction(probe,l.save.revision,a,b.c);
+ assert.equal(profileTowerSnapshot(out.journal.save,b.c).phase,'fighting');
+ assert.throws(()=>commitSecondDeath(b.m,q,b.c,100));
+ assert.equal(b.m.read(),before);assert.equal(b.m.writes(),writes);
+ assert.deepEqual(open(b),s);
+});
+
+test('second death and restart reject wrong profile and preserve committed bytes',()=>{
+ const b=secondBoundary(),m=memory(b.before);
+ assert.throws(()=>commitSecondDeath(m,{...b.q,profileId:'wrong-profile'},b.c,100),/stale revision/);
+ assert.equal(m.read(),b.before);assert.equal(m.writes(),0);
+ const d=commitSecondDeath(m,b.q,b.c,100),deadBytes=m.read();
+ const q={kind:'gameplay',profileId:'wrong-profile',sourceRevision:d.state.terminal.lifecycle.save.revision,
+   claimRevision:d.state.claimRevision,action:{kind:'restart',seed:88}};
+ assert.throws(()=>commitSecondRestart(m,q,b.c,100),/stale revision/);
+ assert.equal(m.read(),deadBytes);assert.equal(m.writes(),1);
+});
