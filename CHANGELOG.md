@@ -270,3 +270,5 @@ Infrastructure: verified core checkpoint merged to main, 374/374, tag v0.5-core-
 - PLAY-07a: gated Alpha package verified 627/627 +12 Chromium +1 WebKit, local opt-in bounded diagnostic candidate pending.
 
 - PLAY-07a.1: 632 unit tests passed; two desktop Chromium regressions investigated; arena focus/scroll and native input visibility repair candidate pending full CI.
+
+- PLAY-07a.1: 647/647 automated tests and approved ZIP verified; PLAY-07b: exact-output protected staging READY; access checks and physical device acceptance pending.
