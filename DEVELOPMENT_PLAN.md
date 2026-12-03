@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-03  
-計畫修訂：145（LOG-0146）  
-目前里程碑：V0.5 c.4c.2b.1 正式718/718完成；V10隔離725/725通過，原樣整合待正式CI。  
+計畫修訂：146（LOG-0147）  
+目前里程碑：V10正式725/725通過；V11第二次死亡與重啟隔離候選待CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對V10正式整合CI（預期725/725）及精確雜湊；通過後進V11第二次死亡與重啟。保留所有Guard與gate。
+下一個任務：驗收V11隔離候選（預期730/730）及精確雜湊，未通過先修復。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -418,3 +418,6 @@ Official c.4c.2b.1 timeout recovery Actions 47022003753/job143965769772 on exact
 
 ## LOG-0146 — V10 isolated acceptance and exact integration
 Isolated V10 Actions 47023340800/job143970189170 on exact c9616acaadc39f598e82717505a56d9b298f1280, tree cdae42d7313b4ca303ac00aaf408faf743eb8f6c (130 tracked blobs), succeeded: baseline strict typecheck, 708 core + 10 guard = 718/718; candidate strict typecheck, 715 core + 10 guard = 725/725; both zero fail/cancel/skip/todo. 103/103 logged baseline blob hashes match immutable tree; candidate source 1ab4b4da101939460478a57f3080e571493e8716 and test 6a98621bd8f082f6e84e524d0316001034926ae0 match tree and executed copy hashes. Archive 15681015627 is pre-overlay baseline source, not integrated V10. Promote exact two blobs to active core/test paths, retain archived candidate files, remove isolated overlay step while preserving 30-minute timeout and all ordinary guards. Official integrated 725/725 and exact new head verification pending. No second death/restart/retreat enabled, no new gear/gem drop or combined capacity stress acceptance, no main merge or other branch changes. Next: verify integrated CI, then V11 bounded second-death/restart evidence, multi-run reconstruction, exact assets/claims/revisions and CAS failure/retry coverage; preserve all release gates.
+
+## LOG-0147 — V10 official acceptance and V11 candidate
+Official V10 Actions 47027201488/job143982922668 on exact 79a0cfe41bd919e31bdba22183132e74d8a3c3d5 passed strict typecheck, 715 core+10 guard=725/725, zero fail/cancel/skip/todo; 105/105 logged blob hashes match tree 4304e3bb9f8a072d9085a8f97c64fb999fd1e0ba; archive 15681996888. Stage V11 isolated bounded second retirement candidate: V9 anchor plus second V8/V9 terminal evidence, ordered batch reconstruction, aggregate claim revision, exact asset parity, scratch writer and outer CAS, retry checks. Five new tests authored for real second lethal boundary, run-three preparation, conflict, retry and invalid evidence. Not locally executed; expected isolated 720 core+10 guard=730/730 subject to actual CI. No third-run writer, actual new gear/gem and capacity stress still pending; no active core/test changes, no main merge or other branch changes. Retain existing 30-minute timeout and all guards. Verify baseline and candidate logs, exact hashes, fix any failures before promotion.
