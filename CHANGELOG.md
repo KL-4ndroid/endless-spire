@@ -308,3 +308,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 c.4c.1 (LOG-0139): isolated700/700 passed; exact detached retirement evidence integrated; official CI pending; no native death/restart enablement.
 
 - V0.5 c.4c.1 (LOG-0140): official700/700 passed; c.4c.2a terminal death checkpoint candidate staged, local targeted9/9, remote pending.
+
+- V0.5 c.4c.2a (LOG-0141): isolated709/709 passed; exact terminal death checkpoint integrated; official CI pending. First restart prototype local6/6, not pushed.
