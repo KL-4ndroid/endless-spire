@@ -246,3 +246,76 @@ test('exact combined stash capacity succeeds and wrong historical receipt cannot
  assert.throws(()=>commitCrossScopeAction(m,{...b.q,claimRevision:s.claimRevision,receiptIds:[b.firstId]},b.c,cap),/prior claim already consumed/);
  assert.equal(m.read(),after);assert.equal(m.writes(),1);
 });
+// Append to second-retirement.test.mjs after V11 loot acceptance.
+import {activateThirdScopeJournal,readThirdScopeJournal,commitThirdScopeAction} from '../src/third-scope-claim.ts';
+function thirdSetup(){
+  const {b,m,r,q,deadBytes}=terminal();
+  // Use the already exercised second-run seed to reduce fixture variability.
+  const prior=commitSecondRestart(m,{...q,action:{kind:'restart',seed:77}},b.c,100).state;
+  const bytes=m.read(),profileId=b.profileId,rev=prior.terminal.lifecycle.save.revision;
+  const migrated=activateThirdScopeJournal(m,profileId,rev,prior.claimRevision,b.c,100);
+  return {b,m,c:b.c,profileId,prior,rev,bytes,deadBytes,migrated};
+}
+const readThird=b=>readThirdScopeJournal(b.m.read(),b.c,100);
+const thirdCommand=(b,a)=>{const s=readThird(b);return {kind:'gameplay',profileId:b.profileId,sourceRevision:s.current.journal.base.revision,claimRevision:s.claimRevision,action:a};};
+const thirdRun=(b,q,m=b.m)=>commitThirdScopeAction(m,q,b.c,100);
+let thirdCache;
+function playedThird(){
+ if(thirdCache)return thirdCache;
+ const b=thirdSetup();thirdRun(b,thirdCommand(b,{kind:'start'}));
+ for(let i=0;i<300;i++){
+  const s=readThird(b),t=profileTowerSnapshot(s.current.journal.base.lifecycle.save,b.c);
+  assert.equal(t.runNumber,3);assert.equal(t.floor,1);
+  if(s.remainingActiveReceiptIds.length){
+   const id=s.remainingActiveReceiptIds[0],entry=s.current.journal.base.lifecycle.rewards.pending.entries.find(e=>e.fact.receiptId===id);
+   assert.ok(entry);const q={kind:'pickup',profileId:b.profileId,sourceRevision:s.current.journal.base.revision,claimRevision:s.claimRevision,receiptIds:[id]},before=b.m.read();
+   const r=thirdRun(b,q);return thirdCache={...b,s,id,entry,q,before,after:b.m.read(),r};
+  }
+  assert.equal(t.phase,'fighting');thirdRun(b,thirdCommand(b,command(t)));
+ }
+ throw Error('third-run kill fixture exhausted');
+}
+test('third scope migration preserves both retired scopes and is write-free on retry',()=>{
+ const b=thirdSetup(),s=b.migrated.state,w=b.m.writes(),bytes=b.m.read();
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(s[k],b.prior[k]);
+ assert.deepEqual([...s.remainingArchivedReceiptIds].sort(),[...b.prior.pendingMilestoneIds].sort());
+ assert.deepEqual(s.remainingActiveReceiptIds,[]);
+ assert.equal(profileTowerSnapshot(s.current.journal.base.lifecycle.save,b.c).runNumber,3);
+ assert.equal(activateThirdScopeJournal(b.m,b.profileId,b.rev,b.prior.claimRevision,b.c,100).status,'already-migrated');
+ assert.equal(b.m.writes(),w);assert.equal(b.m.read(),bytes);
+});
+test('third run actual combat pickup preserves old assets and adds exact new rewards',()=>{
+ const b=playedThird(),s=b.r.state;
+ assert.equal(b.r.status,'committed');assert.equal(s.claimRevision,b.s.claimRevision+1);assert.equal(b.r.pickupAck.claimRevision,s.claimRevision);
+ assert.equal(s.claims.length,b.s.claims.length+1);assert.ok(s.claims.some(x=>x.receiptId===b.id));
+ for(const old of b.s.claims)assert.deepEqual(s.claims.find(x=>x.receiptId===old.receiptId),old);
+ const oldItems=[...b.s.inventory.equipment.items,...b.s.inventory.stash],newItems=[...s.inventory.equipment.items,...s.inventory.stash];
+ for(const i of [...oldItems,...b.entry.equipment.map(d=>d.item)])assert.deepEqual(newItems.find(x=>x.id===i.id),i);
+ assert.equal(newItems.length,oldItems.length+b.entry.equipment.length);
+ const gems=b.entry.additional.filter(a=>a.kind==='gem').map(a=>a.gem);
+ assert.deepEqual(s.inventory.gems,[...b.s.inventory.gems,...gems]);
+ const resources={...b.s.resources};for(const a of b.entry.additional)if(a.kind==='resource')resources[a.resource]=(resources[a.resource]??0)+a.amount;
+ assert.deepEqual(s.resources,resources);assert.ok(!s.remainingActiveReceiptIds.includes(b.id));
+ assert.deepEqual(readThirdScopeJournal(b.after,b.c,100),s);
+});
+test('third scope retries and historical receipt rejection never double-pay',()=>{
+ const b=playedThird(),m=memory(b.before),lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('lost ack');}};
+ assert.throws(()=>thirdRun(b,b.q,lost),/lost ack/);assert.equal(thirdRun(b,b.q,m).status,'already-committed');
+ assert.equal(m.writes(),1);const after=m.read(),s=readThirdScopeJournal(after,b.c,100);
+ for(const id of [...s.prior.claims.map(x=>x.receiptId),...s.expiredOrdinaryIds])assert.throws(()=>thirdRun(b,{...b.q,claimRevision:s.claimRevision,receiptIds:[id]},m),/historical receipt blocked/);
+ assert.equal(m.read(),after);assert.equal(m.writes(),1);
+});
+test('third scope activation and pickup CAS conflict or stale revision preserve bytes',()=>{
+ const b=playedThird(),initial=memory(b.bytes),m=memory(b.before);
+ assert.throws(()=>activateThirdScopeJournal({...initial,compareAndSwap:()=>false},b.profileId,b.rev,b.prior.claimRevision,b.c,100),/conflict/);assert.equal(initial.read(),b.bytes);assert.equal(initial.writes(),0);
+ assert.throws(()=>thirdRun(b,b.q,{...m,compareAndSwap:()=>false}),/conflict/);
+ assert.throws(()=>thirdRun(b,{...b.q,claimRevision:0},m),/stale/);assert.equal(m.read(),b.before);assert.equal(m.writes(),0);
+});
+test('third scope rejects terminal-only anchor, malformed envelopes and deferred restart',()=>{
+ const b=playedThird(),m=memory(b.after),s=readThirdScopeJournal(b.after,b.c,100),raw=JSON.parse(b.after);
+ for(const bad of [{...raw,extra:1},{...raw,claimRevision:0},{...raw,anchor:b.deadBytes}])assert.throws(()=>readThirdScopeJournal(canonical(bad),b.c,100));
+ assert.throws(()=>activateThirdScopeJournal(memory(b.deadBytes),b.profileId,b.rev,b.prior.claimRevision,b.c,100),/migration identity/);
+ assert.throws(()=>readSecondRetirement(b.after,b.c,100));assert.throws(()=>readCrossScopeJournal(b.after,b.c,100));
+ assert.throws(()=>thirdRun(b,{kind:'gameplay',profileId:b.profileId,sourceRevision:s.current.journal.base.revision,claimRevision:s.claimRevision,action:{kind:'restart',seed:99}},m),/not enabled/);
+ assert.equal(m.read(),b.after);assert.equal(m.writes(),0);
+});

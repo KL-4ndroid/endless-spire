@@ -1,0 +1,40 @@
+// V13 initial safe-phase retreat acceptance; append after V12 tests.
+import {readSafeRetreat,commitSafeRetreat} from '../src/safe-retreat.ts';
+function safeRetreatFixture(){
+ const b=thirdSetup(),source=readThird(b),bytes=b.m.read(),q=thirdCommand(b,{kind:'retreat'});
+ return {b,source,bytes,q};
+}
+test('safe retreat from third-run preparation preserves committed growth and ownership into fourth preparation',()=>{
+ const {b,source,bytes,q}=safeRetreatFixture(),m=memory(bytes),l=source.current.journal.base.lifecycle;
+ const probe=new MemoryLifecycleJournalStore(canonical(l),b.c),expected=commitLifecycleProfileAction(probe,l.save.revision,{kind:'retreat'},b.c);
+ const r=commitSafeRetreat(m,q,b.c,100),s=r.state,t=profileTowerSnapshot(s.lifecycle.save,b.c);
+ assert.equal(r.status,'committed');assert.equal(m.writes(),1);assert.equal(t.runNumber,4);assert.equal(t.floor,1);assert.equal(t.phase,'preparation');
+ assert.deepEqual(s.lifecycle,expected.journal);assert.deepEqual(r.receipts,expected.receipts);
+ assert.deepEqual(s.lifecycle.save.profile,l.save.profile);assert.deepEqual(s.lifecycle.save.survival,l.save.survival);
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(s[k],source[k]);
+ assert.equal(s.claims.length,2);assert.deepEqual(s.pendingMilestoneIds,[...source.remainingArchivedReceiptIds].sort());
+ assert.deepEqual(readSafeRetreat(m.read(),b.c,100),s);
+});
+test('safe retreat lost acknowledgement retries without a second write and rejects new stale command',()=>{
+ const {b,bytes,q}=safeRetreatFixture(),m=memory(bytes),lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('lost ack');}};
+ assert.throws(()=>commitSafeRetreat(lost,q,b.c,100),/lost ack/);
+ const after=m.read(),r=commitSafeRetreat(m,q,b.c,100);assert.equal(r.status,'already-committed');assert.equal(m.writes(),1);assert.equal(m.read(),after);
+ assert.throws(()=>commitSafeRetreat(m,{...q,sourceRevision:q.sourceRevision+1},b.c,100),/stale retry/);assert.equal(m.read(),after);
+});
+test('safe retreat wrong identity, revision or CAS failure preserves source bytes',()=>{
+ const {b,bytes,q}=safeRetreatFixture(),m=memory(bytes);
+ assert.throws(()=>commitSafeRetreat(m,{...q,profileId:'wrong'},b.c,100),/profile identity/);
+ assert.throws(()=>commitSafeRetreat(m,{...q,claimRevision:0},b.c,100),/revision/);
+ assert.throws(()=>commitSafeRetreat({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+});
+test('safe retreat rejects instant fighting escape and malformed or legacy evidence',()=>{
+ const b=playedThird(),m=memory(b.after),s=readThirdScopeJournal(b.after,b.c,100);
+ const q={kind:'gameplay',profileId:b.profileId,sourceRevision:s.current.journal.base.revision,claimRevision:s.claimRevision,action:{kind:'retreat'}};
+ assert.equal(profileTowerSnapshot(s.current.journal.base.lifecycle.save,b.c).phase,'fighting');
+ assert.throws(()=>commitSafeRetreat(m,q,b.c,100),/safe phase/);assert.equal(m.read(),b.after);assert.equal(m.writes(),0);
+ const f=safeRetreatFixture(),z=memory(f.bytes);commitSafeRetreat(z,f.q,f.b.c,100);
+ const raw=JSON.parse(z.read());
+ for(const bad of [{...raw,extra:1},{...raw,sourceRevision:raw.sourceRevision+1},{...raw,source:b.deadBytes},{...raw,source:b.after}])assert.throws(()=>readSafeRetreat(canonical(bad),b.c,100));
+ assert.throws(()=>readThirdScopeJournal(z.read(),b.c,100));assert.throws(()=>readSecondRetirement(z.read(),b.c,100));
+});

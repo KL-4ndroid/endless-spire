@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
-更新日期：2026-12-03  
-計畫修訂：149（LOG-0150）  
-目前里程碑：V11正式733/733與跨輪掉落隔離736/736通過；掉落測試原樣整合，V12候選待CI。  
+更新日期：2026-12-04  
+計畫修訂：150（LOG-0151）  
+目前里程碑：正式736/736及V12隔離741/741通過；V12原樣整合，V13安全撤退候選待CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對正式736/736與V12隔離741/741及精確雜湊；通過後推進安全撤退與生命週期。保留所有Guard與gate。
+下一個任務：核對正式741/741與V13隔離745/745及精確雜湊；通過後補強通關撤退及戰鬥撤離。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -430,3 +430,6 @@ Official V11 Actions 47041441430/job144030484035 exact 572a788656e63a436cb917f2f
 
 ## LOG-0150 — V11 loot acceptance and V12 candidate
 Actions 47045212196/job144043176192 on exact 7019640e86bc2c3a516f82d3f25c66d98ba9ee11: baseline strict typecheck, 723 core+10 guard=733/733; isolated loot strict typecheck, 726 core+10 guard=736/736, all three new cases passed, zero fail/cancel/skip/todo, 107/107 logged blobs match immutable tree 45d9fe6bf1c9214c58af58c30022eab0e36637b1 (138 tracked blobs), pre-overlay archive 15690736496. Promote exact combined test blob 004b157c8519c91b499c12e44004dc8d1b0758f6 (append 4cb54d739fe53290671fe2c1ced6de72b5bb0984). Stage existing local V12 candidate exact source ae570e3797732ffbc26babe7623f9a4728ffd19b and test append 3ba5ff27ac13dc5895e764047637cff92c72e3fb. Bounded third scope using restarted V11 anchor and current V7, ordered placement, cumulative revision, prior/expired receipt rejection, outer CAS, five tests for migration, actual third-run pickup, retry, conflicts and invalid evidence. Syntax/transpile only previously; full strict/runtime pending. Preserve 30-minute timeout and full gates; replace prior overlay with V12 source+append overlay after baseline archive. Expected official 736/736 and isolated 741/741 pending. Zero bag capacity boundary passed, positive full bag and nonempty gear/gem across second death/restart still pending; no third death or arbitrary multi-run writer, no main merge or other branch modification. Verify exact logs and hashes before promotion; continue safety retreat and continuous lifecycle gates.
+
+## LOG-0151 — V12 acceptance and initial safe-retreat candidate
+Actions 47056735757/job144081874990 exact d2872da64c890cb38e727cabc5c8a74ec9b020a4: baseline strict typecheck, 726 core+10 guard=736/736; isolated V12 strict typecheck, 731 core+10 guard=741/741; five new tests passed, zero fail/cancel/skip/todo, 107/107 logged hashes match tree 75c603eea55de62ee71b84e7f7825915144a76eb (140 tracked blobs), pre-overlay archive 15695268971. Promote exact source ae570e3797732ffbc26babe7623f9a4728ffd19b and combined test 5d4424f24c45267b74b28f2e9abf95b1d44de9b0 (append 3ba5ff27ac13dc5895e764047637cff92c72e3fb). c.4c.3 initial V13 safe-retreat candidate: bounded single V12 source proof, deterministic V5 successor through retirement planner, global asset/rights parity, death-free streak unchanged, outer CAS and exact retry; safe phases only. Four tests authored: actual third-run preparation retreat to fourth preparation, lost ack, identity/revision/CAS, instant fighting escape rejection and malformed proof. No local strict/runtime verification; expected integrated 741/741, isolated 745/745. This retains one full source checkpoint, not compact history; does not enable fourth combat, third death, channel extraction, or arbitrary rounds. Positive frontier and nonempty current ordinary/milestone rights at actual safe floor clear still need explicit tests; positive-capacity full bag and actual new gear/gem across second death/restart still outstanding. Preserve existing 30-minute timeout and all guards. No main merge or other branch changes. Verify baseline/overlay hashes and results before promotion; then safe clear retreat, extraction begin/cancel/tick/death precedence and continuity.
