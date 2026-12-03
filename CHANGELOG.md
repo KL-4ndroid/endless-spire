@@ -312,3 +312,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 c.4c.2a (LOG-0141): isolated709/709 passed; exact terminal death checkpoint integrated; official CI pending. First restart prototype local6/6, not pushed.
 
 - V0.5 c.4c.2a (LOG-0142): official709/709 passed; first-restart checkpoint candidate staged, local9/9, full isolated regression pending.
+
+- V0.5 c.4c.2b.1 (LOG-0143): isolated718/718 passed; exact restart checkpoint integrated; official CI pending.
