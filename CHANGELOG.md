@@ -334,3 +334,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 (LOG-0152): official 741/741 and isolated V13 745/745 passed; V13 promoted, three safe-clear supplemental tests staged; CI pending.
 
 - V0.5 (LOG-0153): official 745/745 passed; three supplemental fixture failures retained; bounded real-combat fixture v2 staged, CI pending.
+
+- V0.5 (LOG-0154): official 745/745 and corrected V13 safe-clear 748/748 passed; supplemental tests promoted, V14 isolated candidate staged, CI pending.

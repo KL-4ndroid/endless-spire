@@ -359,3 +359,135 @@ test('safe retreat rejects instant fighting escape and malformed or legacy evide
  for(const bad of [{...raw,extra:1},{...raw,sourceRevision:raw.sourceRevision+1},{...raw,source:b.deadBytes},{...raw,source:b.after}])assert.throws(()=>readSafeRetreat(canonical(bad),b.c,100));
  assert.throws(()=>readThirdScopeJournal(z.read(),b.c,100));assert.throws(()=>readSecondRetirement(z.read(),b.c,100));
 });
+// V13 supplemental tests, append after V13 initial safe-retreat tests.
+// Real V10/V11/V12 combat and pickups; no manufactured rewards or checkpoints.
+// Fixture viability and strict/runtime acceptance remain gated by isolated CI.
+// Select a genuine fighting snapshot using a bounded deterministic seed search.
+// Probe with the authoritative V5 writer, then replay the exact actions through
+// V10/V11/V12. Never continue a finished encounter, forge loot or edit saves.
+function richFirstDeath(){
+ const base=fixture(50),c={...base.c,bagCapacity:0},p=base.s.profile;
+ const save=createProfile('p1',42,{equipment:p.equipment,gems:p.gems,resources:p.resources},c);
+ const store=new MemoryLifecycleJournalStore(createProfileJournal(save,c),c);activateLifecycleJournal(store,0,c);
+ const f={c,store};apply(f,{kind:'start'});let firstId;
+ for(let i=0;i<1500;i++){
+  const j=read(f),t=profileTowerSnapshot(j.save,c);
+  assert.equal(t.phase,'fighting','first-run fixture phase');
+  firstId??=j.rewards.pending.entries.find(e=>e.fact.kind==='kill'&&e.equipment.length>0)?.fact.receiptId;
+  const a=firstId?{kind:'step'}:command(t),bytes=store.read(),out=apply(f,a);
+  if(profileTowerSnapshot(out.journal.save,c).phase==='defeated'){
+   assert.ok(firstId);
+   const {m,v5}=migrate(bytes,c),profileId=v5.save.profileId,sourceRevision=v5.save.revision;
+   activateNativeClaimJournal(m,profileId,sourceRevision,0,c,100);
+   commitNativeClaimAction(m,{kind:'pickup',profileId,sourceRevision,claimRevision:0,receiptIds:[firstId]},c,100);
+   const dead=commitNativeDeath(m,{kind:'gameplay',profileId,sourceRevision,claimRevision:1,action:a},c,100).state;
+   return {c,m,profileId,dead,firstId};
+  }
+ }
+ throw Error('rich first death fixture exhausted');
+}
+function probeRun(l,c,seed,wantLootDeath){
+ const store=new MemoryLifecycleJournalStore(canonical(l),c),f={store,c};
+ apply(f,{kind:'restart',seed});const actions=[{kind:'start'}];apply(f,actions[0]);
+ let selected,pickupAt;
+ for(let i=0;i<1500;i++){
+  const j=read(f),t=profileTowerSnapshot(j.save,c);
+  if(t.phase!=='fighting')return wantLootDeath?null:(t.phase==='floor-cleared'?{seed,actions,final:j}:null);
+  if(wantLootDeath&&!selected){
+   const entries=j.rewards.pending.entries.filter(e=>e.fact.kind==='kill');
+   const gear=entries.find(e=>e.equipment.length>0),gem=entries.find(e=>e.additional.some(a=>a.kind==='gem'));
+   if(gear&&gem){selected=[...new Set([gear.fact.receiptId,gem.fact.receiptId])].sort();pickupAt=actions.length;}
+  }
+  const a=wantLootDeath&&selected?{kind:'step'}:command(t);
+  actions.push(a);const out=apply(f,a).journal;
+  const phase=profileTowerSnapshot(out.save,c).phase;
+  if(phase==='defeated')return wantLootDeath&&selected?{seed,actions,selected,pickupAt,final:out}:null;
+  if(phase==='floor-cleared'||phase==='completed')return !wantLootDeath&&phase==='floor-cleared'?{seed,actions,final:out}:null;
+ }
+ return null;
+}
+function selectProbe(l,c,wantLootDeath){
+ const seeds=[77,42,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+ for(const seed of seeds){const p=probeRun(l,c,seed,wantLootDeath);if(p)return p;}
+ throw Error(wantLootDeath?'no actual pre-clear gear/gem and lethal boundary in 16 seeds':'no actual third clear in 16 seeds');
+}
+let richThirdPreparation;
+function richThirdFixture(){
+ if(richThirdPreparation)return richThirdPreparation;
+ const b=richFirstDeath(),{m,c,profileId,dead}=b,plan=selectProbe(dead.lifecycle,c,true);
+ const prior=commitNativeRestart(m,{kind:'gameplay',profileId,sourceRevision:dead.lifecycle.save.revision,claimRevision:dead.claimRevision,action:{kind:'restart',seed:plan.seed}},c,100).state;
+ activateCrossScopeJournal(m,profileId,prior.lifecycle.save.revision,prior.claimRevision,c,100);
+ let claimed,items,gems,d;
+ for(let i=0;i<plan.actions.length;i++){
+  if(i===plan.pickupAt){
+   const s=open(b),l=s.current.journal.base.lifecycle;
+   assert.equal(profileTowerSnapshot(l.save,c).phase,'fighting','loot pickup must precede death and clear');
+   const entries=plan.selected.map(id=>l.rewards.pending.entries.find(e=>e.fact.receiptId===id));assert.ok(entries.every(Boolean));
+   items=entries.flatMap(e=>e.equipment.map(x=>x.item));gems=entries.flatMap(e=>e.additional.filter(a=>a.kind==='gem').map(a=>a.gem));
+   assert.ok(items.length>0&&gems.length>0);
+   claimed=run(b,pick(b,plan.selected)).state;
+  }
+  const a=plan.actions[i],q=action(b,a);
+  if(i===plan.actions.length-1){assert.ok(claimed);d=commitSecondDeath(m,q,c,100).state;assert.deepEqual(d.terminal.lifecycle,plan.final);}
+  else run(b,q);
+ }
+ assert.ok(d&&claimed);
+ const clearPlan=selectProbe(d.terminal.lifecycle,c,false);
+ const r=commitSecondRestart(m,{kind:'gameplay',profileId,sourceRevision:d.terminal.lifecycle.save.revision,claimRevision:d.claimRevision,action:{kind:'restart',seed:clearPlan.seed}},c,100).state;
+ const start=activateThirdScopeJournal(m,profileId,r.terminal.lifecycle.save.revision,r.claimRevision,c,100).state;
+ return richThirdPreparation={...b,claimed,d,r,start,bytes:m.read(),items,gems,clearPlan};
+}
+let richClear;
+function richClearFixture(){
+ if(richClear)return richClear;
+ const b=richThirdFixture(),m=memory(b.bytes),f={...b,m};
+ for(const a of b.clearPlan.actions)thirdRun(f,thirdCommand(f,a));
+ const s=readThird(f),l=s.current.journal.base.lifecycle,t=profileTowerSnapshot(l.save,b.c);
+ assert.deepEqual(l,b.clearPlan.final);assert.equal(t.phase,'floor-cleared');assert.equal(t.runNumber,3);assert.equal(t.floor,1);assert.ok(l.save.survival.frontier>0);
+ const entries=l.rewards.pending.entries.filter(e=>s.remainingActiveReceiptIds.includes(e.fact.receiptId));
+ const ordinary=entries.filter(e=>e.fact.kind==='kill'),milestones=entries.filter(e=>e.fact.kind==='first-clear');
+ assert.ok(ordinary.length>=2);assert.ok(milestones.length>0);
+ return richClear={...f,clearBytes:m.read(),ordinary,milestones};
+}
+function richPickup(b,ids){
+ const s=readThird(b);
+ return thirdRun(b,{kind:'pickup',profileId:b.profileId,sourceRevision:s.current.journal.base.revision,claimRevision:s.claimRevision,receiptIds:[...ids].sort()});
+}
+test('actual second-run new gear and gems survive second death, restart and third activation exactly',()=>{
+ const b=richThirdFixture();
+ for(const s of [b.d,b.r,b.start])for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(s[key],b.claimed[key]);
+ for(const item of b.items)assert.deepEqual([...b.start.inventory.equipment.items,...b.start.inventory.stash].find(i=>i.id===item.id),item);
+ for(const gem of b.gems)assert.deepEqual(b.start.inventory.gems.find(g=>g.id===gem.id),gem);
+ assert.equal(b.r.terminal.lifecycle.save.profile.deathCount,2);
+ assert.equal(profileTowerSnapshot(b.start.current.journal.base.lifecycle.save,b.c).runNumber,3);
+});
+test('actual third floor clear retreat retains positive streak and claimed loot, expires remaining kills, preserves unclaimed milestone',()=>{
+ const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
+ richPickup(f,[b.ordinary[0].fact.receiptId]);
+ const before=readThird(f),l=before.current.journal.base.lifecycle,bytes=m.read(),q=thirdCommand(f,{kind:'retreat'});
+ const expectedExpired=[...before.expiredOrdinaryIds,...b.ordinary.slice(1).map(e=>e.fact.receiptId)].sort();
+ const expectedMilestones=[...before.remainingArchivedReceiptIds,...b.milestones.map(e=>e.fact.receiptId)].sort();
+ assert.ok(expectedExpired.length>before.expiredOrdinaryIds.length);assert.ok(expectedMilestones.length>0);
+ const w=m.writes(),r=commitSafeRetreat(m,q,b.c,100),s=r.state;
+ assert.equal(r.status,'committed');assert.equal(m.writes(),w+1);
+ const t=profileTowerSnapshot(s.lifecycle.save,b.c);assert.equal(t.runNumber,4);assert.equal(t.floor,1);assert.equal(t.phase,'preparation');
+ for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(s[key],before[key]);
+ assert.deepEqual(s.lifecycle.save.survival,l.save.survival);assert.ok(s.lifecycle.save.survival.frontier>0);
+ assert.deepEqual(s.lifecycle.save.profile,l.save.profile);
+ assert.deepEqual(s.expiredOrdinaryIds,expectedExpired);assert.deepEqual(s.pendingMilestoneIds,expectedMilestones);
+ assert.ok(s.pendingMilestoneIds.every(id=>s.lifecycle.retention.entries.some(e=>e.fact.receiptId===id)));
+ assert.ok(!s.expiredOrdinaryIds.includes(b.ordinary[0].fact.receiptId));
+ assert.deepEqual(readSafeRetreat(m.read(),b.c,100),s);assert.notEqual(m.read(),bytes);
+});
+test('actual claimed first-clear milestone remains consumed after clear retreat and CAS failure is atomic',()=>{
+ const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
+ const ids=b.milestones.map(e=>e.fact.receiptId);richPickup(f,ids);
+ const before=readThird(f),q=thirdCommand(f,{kind:'retreat'}),bytes=m.read(),w=m.writes();
+ assert.throws(()=>commitSafeRetreat({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),w);
+ const s=commitSafeRetreat(m,q,b.c,100).state;
+ for(const id of ids){assert.ok(s.claims.some(x=>x.receiptId===id));assert.ok(!s.pendingMilestoneIds.includes(id));assert.ok(s.lifecycle.retention.entries.some(e=>e.fact.receiptId===id));}
+ for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(s[key],before[key]);
+ assert.deepEqual(s.lifecycle.save.survival,before.current.journal.base.lifecycle.save.survival);
+ assert.deepEqual(readSafeRetreat(m.read(),b.c,100),s);
+});
