@@ -40,13 +40,12 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Verify isolated V14 combat extraction candidate
+      - name: Verify isolated V14 extraction outcome regression
         if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-inventory'
         run: |
-          git hash-object candidates/p05-01c-v14/combat-extraction.ts.txt candidates/p05-01c-v14/combat-extraction.append.mjs.txt
-          cp candidates/p05-01c-v14/combat-extraction.ts.txt packages/core/src/combat-extraction.ts
-          cat candidates/p05-01c-v14/combat-extraction.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          git hash-object packages/core/src/combat-extraction.ts packages/core/tests/second-retirement.test.mjs
+          git hash-object candidates/p05-01c-v14/extraction-outcomes.append.mjs.txt
+          cat candidates/p05-01c-v14/extraction-outcomes.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          git hash-object packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck
           npm run test

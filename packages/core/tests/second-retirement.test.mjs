@@ -491,3 +491,44 @@ test('actual claimed first-clear milestone remains consumed after clear retreat 
  assert.deepEqual(s.lifecycle.save.survival,before.current.journal.base.lifecycle.save.survival);
  assert.deepEqual(readSafeRetreat(m.read(),b.c,100),s);
 });
+// Append to second-retirement.test.mjs after V13 supplemental acceptance.
+import {readCombatExtraction,commitCombatExtraction} from '../src/combat-extraction.ts';
+function extractionFixture(){
+ const b=playedThird(),m=memory(b.after),s=readThirdScopeJournal(b.after,b.c,100),l=s.current.journal.base.lifecycle;
+ const q={kind:'gameplay',profileId:b.profileId,sourceRevision:l.save.revision,claimRevision:s.claimRevision,action:{kind:'begin-extraction'}};
+ return {b,m,s,l,q};
+}
+function extractCommand(b,s,a){return {kind:'gameplay',profileId:b.profileId,sourceRevision:s.projection.lifecycle.save.revision,claimRevision:s.claimRevision,action:a};}
+test('combat extraction begin and cancel match authoritative lifecycle without altering assets',()=>{
+ const {b,m,s,l,q}=extractionFixture(),probe=new MemoryLifecycleJournalStore(canonical(l),b.c);
+ const expected=commitLifecycleProfileAction(probe,l.save.revision,q.action,b.c);
+ const r=commitCombatExtraction(m,q,b.c,100),start=r.state;
+ assert.equal(start.phase,'channeling');assert.deepEqual(start.projection.lifecycle,expected.journal);assert.equal(m.writes(),1);
+ const t=profileTowerSnapshot(start.projection.lifecycle.save,b.c);assert.equal(t.extractionStartedTick,t.arena.tick);
+ const a={kind:'cancel-extraction'},next=commitLifecycleProfileAction(probe,expected.journal.save.revision,a,b.c);
+ const end=commitCombatExtraction(m,extractCommand(b,start,a),b.c,100).state;
+ assert.equal(end.phase,'interrupted');assert.deepEqual(end.projection.lifecycle,next.journal);assert.equal(m.writes(),2);
+ for(const key of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(end[key],s[key]);
+ assert.deepEqual(readCombatExtraction(m.read(),b.c,100),end);
+});
+test('combat extraction actual step matches lifecycle oracle and preserves committed ownership',()=>{
+ const {b,m,s,l,q}=extractionFixture(),probe=new MemoryLifecycleJournalStore(canonical(l),b.c);
+ const expected=commitLifecycleProfileAction(probe,l.save.revision,q.action,b.c),start=commitCombatExtraction(m,q,b.c,100).state;
+ const a={kind:'step'},oracle=commitLifecycleProfileAction(probe,expected.journal.save.revision,a,b.c),end=commitCombatExtraction(m,extractCommand(b,start,a),b.c,100).state;
+ assert.deepEqual(end.projection.lifecycle,oracle.journal);assert.deepEqual(end.projection.receipts,oracle.receipts);
+ const t=profileTowerSnapshot(oracle.journal.save,b.c),phase=t.phase==='defeated'?'dead':t.phase==='floor-cleared'||t.phase==='completed'?'cleared':t.phase==='preparation'?'retreated':t.extractionStartedTick===null?'interrupted':'channeling';
+ assert.equal(end.phase,phase);for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(end[key],s[key]);
+ assert.deepEqual(readCombatExtraction(m.read(),b.c,100),end);
+});
+test('combat extraction CAS and lost acknowledgement retry are atomic',()=>{
+ const {b,m,q}=extractionFixture(),before=m.read();assert.throws(()=>commitCombatExtraction({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);assert.equal(m.read(),before);assert.equal(m.writes(),0);
+ const lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('lost ack');}};
+ assert.throws(()=>commitCombatExtraction(lost,q,b.c,100),/lost ack/);const r=commitCombatExtraction(m,q,b.c,100);assert.equal(r.status,'already-committed');assert.equal(m.writes(),1);
+ const cancel=extractCommand(b,r.state,{kind:'cancel-extraction'});assert.throws(()=>commitCombatExtraction(lost,cancel,b.c,100),/lost ack/);assert.equal(commitCombatExtraction(m,cancel,b.c,100).status,'already-committed');assert.equal(m.writes(),2);
+});
+test('combat extraction rejects malformed evidence, wrong profile and commands after cancel',()=>{
+ const {b,m,q}=extractionFixture(),before=m.read();assert.throws(()=>commitCombatExtraction(m,{...q,profileId:'wrong'},b.c,100),/identity/);assert.equal(m.read(),before);
+ const start=commitCombatExtraction(m,q,b.c,100).state,end=commitCombatExtraction(m,extractCommand(b,start,{kind:'cancel-extraction'}),b.c,100).state,bytes=m.read(),raw=JSON.parse(bytes);
+ for(const bad of [{...raw,extra:1},{...raw,claimRevision:0},{...raw,actions:[{kind:'step'}]},{...raw,actions:[...raw.actions,{kind:'step'}]}])assert.throws(()=>readCombatExtraction(canonical(bad),b.c,100));
+ assert.throws(()=>commitCombatExtraction(m,extractCommand(b,end,{kind:'step'}),b.c,100),/ended/);assert.throws(()=>readThirdScopeJournal(bytes,b.c,100));assert.equal(m.read(),bytes);assert.equal(m.writes(),2);
+});

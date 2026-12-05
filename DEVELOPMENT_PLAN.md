@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-05  
-計畫修訂：153（LOG-0154）  
-目前里程碑：正式745/745及V13補強748/748通過；補強原樣整合，V14戰鬥撤離候選待CI。  
+計畫修訂：154（LOG-0155）  
+目前里程碑：正式748/748及V14隔離752/752通過；V14原樣整合，撤離結果補強待CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對正式748/748與V14隔離752/752及精確雜湊；通過後補強完整撤離結果與生命週期銜接。保留所有Guard與gate。
+下一個任務：核對正式752/752與V14結果隔離757/757及精確雜湊；通過後補強逐Tick效能及生命週期銜接。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -442,3 +442,6 @@ Actions 47183942008/job144530538418 exact 41e314a622d8bfd27851568b74961476d6eba3
 
 ## LOG-0154 — V13 safe-clear acceptance and V14 extraction candidate
 Actions 47192373578/job144561067029 exact 8cc2ac7ba1498341f14b93e7c8177ebd837b33b7: official 735 core+10 guard=745/745, isolated corrected safe-clear 738 core+10 guard=748/748, both strict typecheck, tests 665–667 individually passed; zero fail/cancel/skip/todo, 109/109 logged hashes match immutable tree d0a39efe2e0b793f6d7c353a87d683c03b0e3785 (146 tracked blobs), pre-overlay archive 15769770470. Promote exact combined test 4d57b530f3a03eb355aca360f447714fcb2334df (append 772a85639d161188c9cece3fb2877f5cb3d77ed4), preserve original failed candidate. Stage V14 bounded single-channel extraction source 23dbdd554a69cc0f7e1890a4907baaf74c76908d and test append ebb46475c61ac19be4bc15db27ec4b3bfddb4cd2, exact local git hash-object verified, JS module syntax checked; no local strict/runtime claim. V14 replays begin/step/cancel on V12 anchor, validates four outcomes, immutable assets, historical rights, CAS/retry; four tests for control, one real tick against V5, CAS/lost acknowledgement, malformed evidence. Replace prior overlay with V14 source+append overlay after baseline archive; full guards and 30-minute timeout unchanged. Expected official 748/748 and isolated 752/752, pending. Full 90-tick completion, damage/input interruption, lethal/clear boundary, replay cost and post-channel live successor still need acceptance, no pickup during channel, no fourth combat, third-death continuation, positive capacity full-bag or arbitrary rounds. No main merge or other branch changes. Verify exact logs and hashes before promotion.
+
+## LOG-0155 — V14 acceptance and outcome regression
+Actions 47394800525/job145257372457 exact ae86aed7a8dc1187eb89585e7ebdb16b7b412d7b: baseline strict typecheck 738 core+10 guard=748/748, isolated V14 742 core+10 guard=752/752; four new tests 668–671 passed, zero fail/cancel/skip/todo, 109/109 logged blobs match tree da3dee7650d1abe16b3984eeabd487e9cf027ac3 (148 tracked blobs), pre-overlay archive 15873601001. Promote exact source 23dbdd554a69cc0f7e1890a4907baaf74c76908d and combined tests 9c72235e8d3b40155b332dd18b3cff84d0075535 (append ebb46475c61ac19be4bc15db27ec4b3bfddb4cd2). Stage five supplemental outcome cases: real bounded V5 probe of 90-tick successful channel, validate V14 replay at tick 35 and 89 and CAS final tick/retry (not 90 sequential commits); nonlethal damage, lethal tick, actual third clear, movement/cast and zero input oracle comparison. No synthetic checkpoint mutation; exact V12 source replay; diagnostic reconstruction cost only, no device or latency acceptance. Fixture viability and full strict/runtime pending. Death on exact 90th tick and full sequential write loop still outstanding; continuation after interrupted/cleared/dead/retreated, pickup during channel, fourth combat, positive-capacity full bag and general lifecycle still pending. Preserve 30-minute timeout and all guards. Expected official 752/752 and isolated 757/757 pending. No main merge or unrelated branch changes.
