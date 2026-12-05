@@ -1,0 +1,43 @@
+// Append after V14 extraction outcomes and V16 retirement-continuation tests.
+// Use only actual combat oracles and canonical, replay-validated V14 proofs.
+// This verifies detached projection; it does not publish a fourth-run save.
+test('V16 actual combat death restart projects fourth preparation with unchanged assets and exact expired rights',()=>{
+ const p=findDamageSource(true),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ assert.deepEqual(l,p.source);
+ const start=commitCombatExtraction(m,q,b.c,100).state;
+ const old=commitCombatExtraction(m,extractCommand(b,start,{kind:'step'}),b.c,100).state;
+ assert.equal(old.phase,'dead');assert.deepEqual(old.projection.lifecycle,p.end.journal);
+ const terminal=old.projection.lifecycle,bytes=m.read(),w=m.writes();
+ const seed=19,request=continuationRequest(terminal,old.claimRevision,seed);
+ const probe=new MemoryLifecycleJournalStore(canonical(terminal),b.c);
+ const expected=commitLifecycleProfileAction(probe,terminal.save.revision,{kind:'restart',seed},b.c);
+ const out=planRetirementContinuation(bytes,request,b.c,100);
+ assert.equal(out.kind,'combat-death');assert.equal(out.sourceRunNumber,3);assert.deepEqual(out.lifecycle,expected.journal);
+ const t=profileTowerSnapshot(out.lifecycle.save,b.c);
+ assert.equal(t.phase,'preparation');assert.equal(t.floor,1);assert.equal(t.runNumber,4);assert.equal(t.runSeed,seed);
+ assert.equal(out.lifecycle.save.profile.deathCount,l.save.profile.deathCount+1);
+ assert.equal(out.lifecycle.save.survival.cycle,l.save.survival.cycle+1);assert.equal(out.lifecycle.save.survival.frontier,0);
+ continuationParity(out,old,old.remainingArchivedReceiptIds);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out[k],s[k]);
+ for(const bad of [{...request,restartSeed:null},{...request,sourceRevision:request.sourceRevision-1},{...request,claimRevision:0},{...request,profileId:'wrong'}])assert.throws(()=>planRetirementContinuation(bytes,bad,b.c,100));
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),w);
+});
+test('V16 actual completed combat retreat projects fourth preparation without extra restart or payout',()=>{
+ const p=findRetreatSource(),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ assert.deepEqual(l,p.source);
+ const begin=commitCombatExtraction(m,q,b.c,100).state;
+ const prefix=canonical({...begin.envelope,actions:[{kind:'begin-extraction'},...Array.from({length:V14_TICKS-1},()=>({kind:'step'}))]});
+ const z=memory(prefix),before=readCombatExtraction(prefix,b.c,100);
+ assert.deepEqual(before.projection.lifecycle,p.prefix);
+ const old=commitCombatExtraction(z,extractCommand(b,before,{kind:'step'}),b.c,100).state;
+ assert.equal(old.phase,'retreated');assert.deepEqual(old.projection.lifecycle,p.final.journal);
+ const terminal=old.projection.lifecycle,bytes=z.read(),w=z.writes();
+ const request=continuationRequest(terminal,old.claimRevision,null),out=planRetirementContinuation(bytes,request,b.c,100);
+ assert.equal(out.kind,'combat-retreat');assert.equal(out.sourceRunNumber,3);assert.deepEqual(out.lifecycle,terminal);
+ const t=profileTowerSnapshot(out.lifecycle.save,b.c);assert.equal(t.phase,'preparation');assert.equal(t.floor,1);assert.equal(t.runNumber,4);
+ assert.deepEqual(out.lifecycle.save.survival,l.save.survival);assert.equal(out.lifecycle.save.profile.deathCount,l.save.profile.deathCount);
+ continuationParity(out,old,old.remainingArchivedReceiptIds);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out[k],s[k]);
+ assert.throws(()=>planRetirementContinuation(bytes,{...request,restartSeed:19},b.c,100),/already restarted/);
+ assert.equal(z.read(),bytes);assert.equal(z.writes(),w);
+});

@@ -1,0 +1,27 @@
+// V16 detached continuation gate; append after V14/V15 candidates.
+import {planRetirementContinuation} from '../src/retirement-continuation.ts';
+function continuationRequest(l,claimRevision,restartSeed){return {profileId:l.save.profileId,sourceRevision:l.save.revision,claimRevision,restartSeed};}
+function continuationParity(out,old,pending){
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(out[k],old[k]);
+ assert.deepEqual(out.pendingMilestoneIds,[...pending].sort());
+}
+test('V16 detached continuation of actual safe retreat retains fourth preparation and all rights without writes',()=>{
+ const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
+ richPickup(f,[b.ordinary[0].fact.receiptId]);
+ const old=commitSafeRetreat(m,thirdCommand(f,{kind:'retreat'}),b.c,100).state;
+ const bytes=m.read(),w=m.writes(),q=continuationRequest(old.lifecycle,old.claimRevision,null);
+ const out=planRetirementContinuation(bytes,q,b.c,100);
+ assert.equal(out.kind,'safe-retreat');assert.deepEqual(out.lifecycle,old.lifecycle);assert.equal(out.sourceRunNumber,3);
+ continuationParity(out,old,old.pendingMilestoneIds);
+ assert.equal(profileTowerSnapshot(out.lifecycle.save,b.c).runNumber,4);
+ assert.throws(()=>planRetirementContinuation(bytes,{...q,restartSeed:77},b.c,100),/already restarted/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),w);
+});
+test('V16 detached continuation rejects active or interrupted extraction without writes',()=>{
+ const {b,m,q}=extractionFixture(),start=commitCombatExtraction(m,q,b.c,100).state;
+ for(const s of [start,commitCombatExtraction(m,extractCommand(b,start,{kind:'cancel-extraction'}),b.c,100).state]){
+  const bytes=canonical(s.envelope),request=continuationRequest(s.projection.lifecycle,s.claimRevision,null);
+  assert.throws(()=>planRetirementContinuation(bytes,request,b.c,100),/retired encounter/);
+ }
+ assert.equal(m.writes(),2);
+});

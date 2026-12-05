@@ -767,3 +767,72 @@ test('repeated resume preserves consumed receipt rights across all three scopes 
  assert.equal(commitExtractionResume(m,second.resume,b.c,100).status,'already-committed');
  assert.equal(m.read(),before);assert.equal(m.writes(),w);
 });
+// A validated per-transaction prefix must produce exactly the same successor
+// as a full cold read. No saved prefix or caller-supplied cache is trusted.
+test('V14.1 prefix reuse preserves cold replay parity, exact CAS and retry',()=>{
+ const {b,m,q}=extractionFixture();
+ let s=commitCombatExtraction(m,q,b.c,100).state;
+ assert.deepEqual(readCombatExtraction(m.read(),b.c,100),s);
+ for(let i=0;i<5&&s.phase==='channeling';i++){
+  const cmd=extractCommand(b,s,{kind:'step'}),before=m.read(),w=m.writes();
+  assert.throws(()=>commitCombatExtraction({...m,compareAndSwap:()=>false},cmd,b.c,100),/conflict/);
+  assert.equal(m.read(),before);assert.equal(m.writes(),w);
+  const r=commitCombatExtraction(m,cmd,b.c,100);s=r.state;
+  assert.deepEqual(s,readCombatExtraction(m.read(),b.c,100));
+  assert.equal(m.writes(),w+1);assert.equal(commitCombatExtraction(m,cmd,b.c,100).status,'already-committed');assert.equal(m.writes(),w+1);
+ }
+});
+test('V14.1 late-channel prefix reuses only verified bytes and matches cold terminal replay',()=>{
+ const p=findRetreatSource(),{b,m,q}=extractionReplay(p.b,p.actions);
+ const begin=commitCombatExtraction(m,q,b.c,100).state;
+ const bytes=canonical({...begin.envelope,actions:[{kind:'begin-extraction'},...Array.from({length:V14_TICKS-1},()=>({kind:'step'}))]});
+ const state=readCombatExtraction(bytes,b.c,100),store=memory(bytes),cmd=extractCommand(b,state,{kind:'step'});
+ const start=performance.now(),r=commitCombatExtraction(store,cmd,b.c,100),elapsed=performance.now()-start;
+ assert.equal(r.state.phase,'retreated');assert.deepEqual(r.state.projection.lifecycle,p.final.journal);
+ assert.deepEqual(readCombatExtraction(store.read(),b.c,100),r.state);
+ assert.equal(store.writes(),1);assert.equal(commitCombatExtraction(store,cmd,b.c,100).status,'already-committed');assert.equal(store.writes(),1);
+ console.log('V14.1 final-tick commit ms='+elapsed.toFixed(1)+' (diagnostic only)');
+});
+// Session path: private cache is a performance hint, not authoritative data.
+import {createCombatExtractionSession} from '../src/combat-extraction.ts';
+test('V14.2 private session invalidates on conflict, lost acknowledgement and external write',()=>{
+ const {b,m,q}=extractionFixture();let fault='none';
+ const adapter={read:()=>m.read(),compareAndSwap:(a,z)=>{
+  if(fault==='conflict')return false;
+  const ok=m.compareAndSwap(a,z);if(fault==='lost')throw Error('lost acknowledgement');return ok;
+ }};
+ const session=createCombatExtractionSession(adapter,b.c,100),start=session.commit(q).state;
+ const tick=extractCommand(b,start,{kind:'step'}),initial=m.read(),n=m.writes();
+ // Mutate a detached result, then exercise a cache hit before invalidation.
+ start.envelope.actions.push({kind:'cancel-extraction'});
+ start.projection.lifecycle.save.profile.deathCount=999;
+ const retryBegin=session.commit(q);assert.equal(retryBegin.status,'already-committed');
+ assert.deepEqual(retryBegin.state,readCombatExtraction(initial,b.c,100));assert.equal(m.writes(),n);
+ fault='conflict';assert.throws(()=>session.commit(tick),/conflict/);assert.equal(m.read(),initial);assert.equal(m.writes(),n);
+ fault='lost';assert.throws(()=>session.commit(tick),/lost acknowledgement/);assert.equal(m.writes(),n+1);
+ fault='none';const retry=session.commit(tick);assert.equal(retry.status,'already-committed');assert.equal(m.writes(),n+1);
+ assert.deepEqual(retry.state,readCombatExtraction(m.read(),b.c,100));
+ assert.equal(retry.state.phase,'channeling');
+ const cancel=extractCommand(b,retry.state,{kind:'cancel-extraction'}),end=commitCombatExtraction(m,cancel,b.c,100).state;
+ // Exact bytes no longer match session cache; cold reload handles the winner.
+ assert.deepEqual(session.commit(cancel).state,end);assert.equal(m.writes(),n+2);
+ const stale=extractCommand(b,end,{kind:'step'});assert.throws(()=>session.commit(stale),/ended/);assert.equal(m.writes(),n+2);
+ session.invalidate();assert.deepEqual(session.commit(cancel).state,end);assert.equal(m.writes(),n+2);
+});
+test('V14.2 session publishes a genuine full 90-tick channel with cold oracle parity and final retry',()=>{
+ const p=findRetreatSource(),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ const session=createCombatExtractionSession(m,b.c,100),w=m.writes(),start=session.commit(q).state;
+ assert.deepEqual(start.projection.lifecycle,p.start);
+ let state=start,last;const durations=[];
+ for(let i=1;i<=V14_TICKS;i++){
+  last=extractCommand(b,state,{kind:'step'});const t=performance.now();state=session.commit(last).state;durations.push(performance.now()-t);
+  assert.equal(m.writes(),w+1+i);
+  if(i<V14_TICKS)assert.equal(state.phase,'channeling');
+  if(i===35||i===89||i===90)assert.deepEqual(state,readCombatExtraction(m.read(),b.c,100));
+ }
+ assert.equal(state.phase,'retreated');assert.deepEqual(state.projection.lifecycle,p.final.journal);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(state[k],s[k]);
+ assert.deepEqual(state.projection.lifecycle.save.survival,l.save.survival);
+ assert.equal(session.commit(last).status,'already-committed');assert.equal(m.writes(),w+1+V14_TICKS);
+ durations.sort((a,b)=>a-b);console.log('V14.2 90 sequential commits p50='+durations[44].toFixed(1)+'ms p95='+durations[85].toFixed(1)+'ms max='+durations.at(-1).toFixed(1)+'ms (diagnostic only)');
+});

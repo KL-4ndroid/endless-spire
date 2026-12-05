@@ -27,15 +27,21 @@ function action(raw:unknown):Action{
  return raw as Action; // V5 validates the exact step command and all nested fields.
 }
 function encode(e:Envelope){const s=canonical(e);check(s.length<=MAX_COMBAT_EXTRACTION_CHARS,'extraction size');return s;}
-export function readCombatExtraction(bytes:string,c:ProfileContent,cap:number):CombatExtractionState{
+// Private validated cursor. The stateless API validates cold on each call;
+// an explicitly created session may reuse only its own exact published bytes.
+type ReplayCursor=Readonly<{state:CombatExtractionState;inner:string}>;
+function replay(bytes:string,c:ProfileContent,cap:number,prefix?:ReplayCursor):ReplayCursor{
  const raw=parseCheckpoint(bytes,MAX_COMBAT_EXTRACTION_CHARS);
  check(object(raw)&&Object.keys(raw).sort().join(',')==='actions,claimRevision,schemaVersion,source'&&raw.schemaVersion===COMBAT_EXTRACTION_SCHEMA&&typeof raw.source==='string'&&Array.isArray(raw.actions)&&raw.actions.length>=1&&raw.actions.length<=EXTRACTION_TICKS+1&&safeInt(raw.claimRevision,0,3*MAX_CLAIM_RECEIPTS),'extraction envelope');
  const actions=raw.actions.map(action);check(actions[0]?.kind==='begin-extraction'&&actions.slice(1).every(a=>a.kind==='step'||a.kind==='cancel-extraction'),'extraction action sequence');
- const source=readThirdScopeJournal(raw.source,c,cap),j=source.current.journal,l=j.base.lifecycle,t=profileTowerSnapshot(l.save,c);
+ const offset=prefix?.state.envelope.actions.length??0;
+ if(prefix)check(prefix.state.phase==='channeling'&&raw.source===prefix.state.envelope.source&&raw.claimRevision===prefix.state.claimRevision&&actions.length===offset+1&&same(actions.slice(0,offset),prefix.state.envelope.actions),'extraction verified prefix');
+ const source=prefix?.state.source??readThirdScopeJournal(raw.source,c,cap),j=source.current.journal,l=j.base.lifecycle,t=profileTowerSnapshot(l.save,c);
  check(t.phase==='fighting'&&t.extractionStartedTick===null&&source.claimRevision===raw.claimRevision,'extraction source phase/revision');
  const priorIds=new Set(source.prior.claims.map(r=>r.receiptId)),priorExpired=new Set(source.expiredOrdinaryIds);
- let inner=source.current.envelope.inner,revision=l.save.revision,projection:ClaimRebaseCandidate|undefined,phase:Phase='channeling';
- for(const [i,a] of actions.entries()){
+ let inner=prefix?.inner??source.current.envelope.inner,revision=prefix?.state.projection.lifecycle.save.revision??l.save.revision,projection:ClaimRebaseCandidate|undefined=prefix?.state.projection,phase:Phase='channeling';
+ for(let i=offset;i<actions.length;i++){
+  const a=actions[i]!;
   check(phase==='channeling','extraction already ended');
   const next=planClaimLifecycleRebase(inner,l.save.profileId,revision,j.claimRevision,a,c,cap),z=next.lifecycle,u=profileTowerSnapshot(z.save,c);
   check(z.save.revision===revision+1&&z.save.profileId===l.save.profileId&&z.save.contentVersion===l.save.contentVersion,'extraction successor identity');
@@ -77,15 +83,18 @@ export function readCombatExtraction(bytes:string,c:ProfileContent,cap:number):C
  check(new Set([...remainingActiveReceiptIds,...remainingArchivedReceiptIds]).size===remainingActiveReceiptIds.length+remainingArchivedReceiptIds.length,'extraction remaining rights');
  if(phase==='retreated'||phase==='dead')check(remainingActiveReceiptIds.length===0,'extraction terminal active rights');
  const envelope:Envelope={schemaVersion:COMBAT_EXTRACTION_SCHEMA,source:raw.source,actions,claimRevision:source.claimRevision};check(encode(envelope)===bytes,'extraction canonical');
- return {envelope,source,projection,phase,claimRevision:source.claimRevision,inventory:source.inventory,resources:source.resources,claims:source.claims,remainingActiveReceiptIds,remainingArchivedReceiptIds,expiredOrdinaryIds};
+ return {inner,state:{envelope,source,projection,phase,claimRevision:source.claimRevision,inventory:source.inventory,resources:source.resources,claims:source.claims,remainingActiveReceiptIds,remainingArchivedReceiptIds,expiredOrdinaryIds}};
 }
-export function commitCombatExtraction(store:ProfileAtomicStore,cmd:Command,c:ProfileContent,cap:number):Result{
+export function readCombatExtraction(bytes:string,c:ProfileContent,cap:number):CombatExtractionState{return replay(bytes,c,cap).state;}
+type CachedReplay=Readonly<{bytes:string;cursor:ReplayCursor}>;
+type CommitWithCursor=Readonly<{result:Result;cached:CachedReplay}>;
+function commitWithCursor(store:ProfileAtomicStore,cmd:Command,c:ProfileContent,cap:number,cached?:CachedReplay):CommitWithCursor{
  check(object(cmd)&&Object.keys(cmd).sort().join(',')==='action,claimRevision,kind,profileId,sourceRevision'&&cmd.kind==='gameplay'&&typeof cmd.profileId==='string'&&safeInt(cmd.sourceRevision,0,Number.MAX_SAFE_INTEGER-1)&&safeInt(cmd.claimRevision,0,3*MAX_CLAIM_RECEIPTS),'extraction command');
- const a=action(cmd.action),before=store.read(),raw=parseCheckpoint(before,MAX_COMBAT_EXTRACTION_CHARS);let envelope:Envelope;
+ const a=action(cmd.action),before=store.read(),raw=parseCheckpoint(before,MAX_COMBAT_EXTRACTION_CHARS);let envelope:Envelope,prefix:ReplayCursor|undefined;
  if(raw.schemaVersion===COMBAT_EXTRACTION_SCHEMA){
-  const old=readCombatExtraction(before,c,cap),l=old.projection.lifecycle;
+  prefix=cached?.bytes===before?cached.cursor:replay(before,c,cap);const old=prefix.state,l=old.projection.lifecycle;
   check(l.save.profileId===cmd.profileId&&old.claimRevision===cmd.claimRevision,'extraction identity/revision');
-  if(l.save.revision===cmd.sourceRevision+1&&same(old.envelope.actions.at(-1),a)){check(store.read()===before,'extraction retry changed');return {status:'already-committed',state:old,receipts:old.projection.receipts};}
+  if(l.save.revision===cmd.sourceRevision+1&&same(old.envelope.actions.at(-1),a)){check(store.read()===before,'extraction retry changed');return {result:{status:'already-committed',state:old,receipts:old.projection.receipts},cached:{bytes:before,cursor:prefix}};}
   check(l.save.revision===cmd.sourceRevision&&old.phase==='channeling'&&a.kind!=='begin-extraction','extraction stale or ended');
   envelope={...old.envelope,actions:[...old.envelope.actions,a]};
  }else{
@@ -93,6 +102,40 @@ export function commitCombatExtraction(store:ProfileAtomicStore,cmd:Command,c:Pr
   check(a.kind==='begin-extraction'&&l.save.profileId===cmd.profileId&&l.save.revision===cmd.sourceRevision&&old.claimRevision===cmd.claimRevision,'extraction begin identity/revision');
   envelope={schemaVersion:COMBAT_EXTRACTION_SCHEMA,source:before,actions:[a],claimRevision:cmd.claimRevision};
  }
- const next=encode(envelope),state=readCombatExtraction(next,c,cap);
- check(store.compareAndSwap(before,next),'extraction compare-and-swap conflict');return {status:'committed',state,receipts:state.projection.receipts};
+ const next=encode(envelope),cursor=replay(next,c,cap,prefix),state=cursor.state;
+ check(store.compareAndSwap(before,next),'extraction compare-and-swap conflict');return {result:{status:'committed',state,receipts:state.projection.receipts},cached:{bytes:next,cursor}};
+}
+
+export function commitCombatExtraction(store:ProfileAtomicStore,cmd:Command,c:ProfileContent,cap:number):Result{
+ return commitWithCursor(store,cmd,c,cap).result;
+}
+// The validated result is plain data. Preserve undefined fields, rather than
+// leaking a reference to private cache state or round-tripping via JSON.
+function detach<T>(v:T):T{
+ if(Array.isArray(v))return v.map(x=>detach(x)) as T;
+ if(object(v))return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,detach(x)])) as T;
+ return v;
+}
+/** Optional synchronous session bound to one trusted adapter and content.
+ * TalentTree/EquipmentCatalog are immutable through their public interfaces.
+ * Snapshot the plain content fields; changes to content/capacity require a
+ * new session. The cold public reader remains the independent proof oracle.
+ * The session is not a durable storage adapter or a trust boundary against
+ * arbitrary changes to trusted class internals. Never share it across stores.
+ */
+export function createCombatExtractionSession(store:ProfileAtomicStore,c:ProfileContent,cap:number):Readonly<{commit:(cmd:Command)=>Result;invalidate:()=>void}>{
+ const content:ProfileContent={...c,definitions:detach(c.definitions),base:detach(c.base)};
+ let cached:CachedReplay|undefined,busy=false;
+ return {
+  commit(cmd){
+   check(!busy,'extraction session reentrant');busy=true;
+   try{
+    const out=commitWithCursor(store,cmd,content,cap,cached);
+    // No result reference escapes into the private cursor. Drop all cached
+    // evidence on failure, including a CAS exception after a successful write.
+    const result=detach(out.result);cached=out.cached;return result;
+   }catch(e){cached=undefined;throw e;}finally{busy=false;}
+  },
+  invalidate(){check(!busy,'extraction session reentrant');cached=undefined;}
+ };
 }
