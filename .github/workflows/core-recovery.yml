@@ -57,16 +57,20 @@ jobs:
         run: |
           git rev-parse HEAD
           git diff --exit-code
-          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v14
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v15
       - name: Install pinned TypeScript
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - name: Verify isolated V14 extraction outcome regression v2
+      - name: Verify isolated V15 extraction resume
         run: |
-          test "$(git hash-object candidates/p05-01c-v14/extraction-outcomes-v2.append.mjs.txt)" = "7fa183a30acf2cf5e4651205fba1372413834ac9"
-          git hash-object candidates/p05-01c-v14/extraction-outcomes-v2.append.mjs.txt
-          cat candidates/p05-01c-v14/extraction-outcomes-v2.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "3a8319b50bfda0d5167d251b7643af67f73a2d81"
-          git hash-object packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object candidates/p05-01c-v15/resume-extraction.ts.txt)" = "72c2abe1aaf7584dbfbc12cf66b3d9bdb5535d7a"
+          test "$(git hash-object candidates/p05-01c-v15/resume-extraction.append.mjs.txt)" = "4799af80241767c1ff83aa75c4d0e2ce84933c4e"
+          test "$(git hash-object candidates/p05-01c-v15/repeated-resume.append.mjs.txt)" = "e8c58ef65118a50f5bab7d9f9eb490d3c8fe5458"
+          git hash-object candidates/p05-01c-v15/*
+          cp candidates/p05-01c-v15/resume-extraction.ts.txt packages/core/src/resume-extraction.ts
+          cat candidates/p05-01c-v15/resume-extraction.append.mjs.txt candidates/p05-01c-v15/repeated-resume.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object packages/core/src/resume-extraction.ts)" = "72c2abe1aaf7584dbfbc12cf66b3d9bdb5535d7a"
+          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "82a72f9418632d056c60cd2c8ce5f1cce6333a89"
+          git hash-object packages/core/src/resume-extraction.ts packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck
           npm run test

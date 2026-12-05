@@ -532,3 +532,130 @@ test('combat extraction rejects malformed evidence, wrong profile and commands a
  for(const bad of [{...raw,extra:1},{...raw,claimRevision:0},{...raw,actions:[{kind:'step'}]},{...raw,actions:[...raw.actions,{kind:'step'}]}])assert.throws(()=>readCombatExtraction(canonical(bad),b.c,100));
  assert.throws(()=>commitCombatExtraction(m,extractCommand(b,end,{kind:'step'}),b.c,100),/ended/);assert.throws(()=>readThirdScopeJournal(bytes,b.c,100));assert.equal(m.read(),bytes);assert.equal(m.writes(),2);
 });
+// V14 outcome supplement: deterministic V5 combat oracles, then exact V12
+// replay to the selected source. No edited arena/checkpoint or manufactured loot.
+// Full channel reconstruction is tested from a validated action prefix; only
+// begin, one mid-channel step and the terminal step are CAS-published here.
+import {EXTRACTION_TICKS as V14_TICKS} from '../src/tower.ts';
+function extractionReplay(b,actions){
+ const m=memory(b.bytes),f={...b,m};
+ for(const a of actions)thirdRun(f,thirdCommand(f,a));
+ const s=readThird(f),l=s.current.journal.base.lifecycle;
+ assert.equal(profileTowerSnapshot(l.save,b.c).phase,'fighting');
+ return {b:f,m,s,l,q:thirdCommand(f,{kind:'begin-extraction'})};
+}
+function extractionProbe(b,actions){
+ const s=readThirdScopeJournal(b.bytes,b.c,100),store=new MemoryLifecycleJournalStore(canonical(s.current.journal.base.lifecycle),b.c),f={c:b.c,store};
+ for(const a of actions)apply(f,a);
+ return f;
+}
+function findRetreatSource(){
+ const b=richThirdFixture();
+ // Move away before channeling. Try a bounded set of legal directions and
+ // durations, retaining only an observed exact 90-tick successful channel.
+ for(const duration of [40,80,120])for(const movement of [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}]){
+  const actions=[{kind:'start'},...Array.from({length:duration},()=>({kind:'step',movement}))];
+  const f=extractionProbe(b,[{kind:'start'}]);let valid=true;
+  for(const a of actions.slice(1)){
+   const z=apply(f,a).journal;if(profileTowerSnapshot(z.save,b.c).phase!=='fighting'){valid=false;break;}
+  }
+  if(!valid)continue;
+  const source=read(f),start=apply(f,{kind:'begin-extraction'}).journal;
+  let final,mid,prefix;const beginTick=profileTowerSnapshot(start.save,b.c).extractionStartedTick;
+  for(let i=1;i<=V14_TICKS;i++){
+   const r=apply(f,{kind:'step'}),t=profileTowerSnapshot(r.journal.save,b.c);
+   if(i===35)mid=r.journal;
+   if(i===V14_TICKS-1)prefix=r.journal;
+   if(i===V14_TICKS&&t.phase==='preparation'&&r.receipts.some(x=>x.kind==='retreat')){final=r;break;}
+   if(t.phase!=='fighting'||t.extractionStartedTick!==beginTick)break;
+  }
+  if(final){assert.ok(mid&&prefix);return {b,actions,source,start,mid,prefix,final};}
+ }
+ throw Error('no actual successful 90-tick third-run channel in bounded probe');
+}
+test('actual 90-tick extraction reconstruction and final CAS retain all permanent assets',()=>{
+ const p=findRetreatSource(),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ assert.deepEqual(l,p.source);
+ const writesBefore=m.writes();assert.equal(writesBefore,p.actions.length,'fixture replay writes');
+ const begin=commitCombatExtraction(m,q,b.c,100).state;
+ assert.deepEqual(begin.projection.lifecycle,p.start);
+ const first=commitCombatExtraction(m,extractCommand(b,begin,{kind:'step'}),b.c,100).state;
+ assert.equal(first.phase,'channeling');assert.equal(m.writes(),writesBefore+2,'begin and tick each publish once');
+ const prefixBytes=n=>canonical({...begin.envelope,actions:[{kind:'begin-extraction'},...Array.from({length:n},()=>({kind:'step'}))]});
+ const mid=readCombatExtraction(prefixBytes(35),b.c,100);assert.equal(mid.phase,'channeling');assert.deepEqual(mid.projection.lifecycle,p.mid);
+ const bytes=prefixBytes(V14_TICKS-1),terminalStore=memory(bytes),startTime=performance.now();
+ const before=readCombatExtraction(bytes,b.c,100),rebuildMs=performance.now()-startTime;
+ assert.equal(before.phase,'channeling');assert.deepEqual(before.projection.lifecycle,p.prefix);
+ const t=profileTowerSnapshot(before.projection.lifecycle.save,b.c);assert.equal(t.arena.tick-t.extractionStartedTick,V14_TICKS-1);
+ const finalCommand=extractCommand(b,before,{kind:'step'});
+ // This is a real CAS from validated 89-tick proof, not 89 sequential writes.
+ const r=commitCombatExtraction(terminalStore,finalCommand,b.c,100),end=r.state;
+ assert.equal(end.phase,'retreated');assert.deepEqual(end.projection.lifecycle,p.final.journal);assert.deepEqual(r.receipts,p.final.receipts);
+ const z=profileTowerSnapshot(end.projection.lifecycle.save,b.c);assert.equal(z.runNumber,4);assert.equal(z.floor,1);assert.equal(z.phase,'preparation');
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(end[k],s[k]);
+ assert.deepEqual(end.projection.lifecycle.save.survival,l.save.survival);
+ assert.equal(end.projection.lifecycle.save.profile.deathCount,l.save.profile.deathCount);
+ assert.equal(end.remainingActiveReceiptIds.length,0);
+ assert.equal(terminalStore.writes(),1);
+ assert.equal(commitCombatExtraction(terminalStore,finalCommand,b.c,100).status,'already-committed');assert.equal(terminalStore.writes(),1);
+ console.log('V14 89-tick proof reconstruction ms='+rebuildMs.toFixed(1)+' chars='+bytes.length+' (diagnostic only)');
+});
+function findDamageSource(lethal){
+ const b=lethal?thirdSetup():richThirdFixture(),prep=b.migrated?b.m.read():b.bytes;
+ // thirdSetup returns pre-activation bytes in b.bytes; use actual active V12.
+ const fbase={...b,bytes:prep},f=extractionProbe(fbase,[{kind:'start'}]),actions=[{kind:'start'}];
+ for(let i=0;i<1000;i++){
+  const before=read(f),a=profileTowerSnapshot(before.save,b.c);
+  if(a.phase!=='fighting')break;
+  const r=apply(f,{kind:'step'}),z=profileTowerSnapshot(r.journal.save,b.c);
+  const hit=z.arena!==null&&(z.arena.life<a.arena.life||z.arena.shield<a.arena.shield);
+  if((lethal&&z.phase==='defeated')||(!lethal&&z.phase==='fighting'&&hit)){
+   const probe=new MemoryLifecycleJournalStore(canonical(before),b.c);
+   const begin=commitLifecycleProfileAction(probe,before.save.revision,{kind:'begin-extraction'},b.c).journal;
+   const end=commitLifecycleProfileAction(probe,begin.save.revision,{kind:'step'},b.c);
+   return {b:fbase,actions,source:before,begin,end};
+  }
+  actions.push({kind:'step'});
+ }
+ throw Error(lethal?'no actual lethal tick':'no actual nonlethal damage tick');
+}
+function verifyDamageOutcome(lethal){
+ const p=findDamageSource(lethal),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ assert.deepEqual(l,p.source);
+ const writesBefore=m.writes();assert.equal(writesBefore,p.actions.length,'fixture replay writes');
+ const start=commitCombatExtraction(m,q,b.c,100).state;assert.deepEqual(start.projection.lifecycle,p.begin);
+ const r=commitCombatExtraction(m,extractCommand(b,start,{kind:'step'}),b.c,100),end=r.state;
+ assert.equal(end.phase,lethal?'dead':'interrupted');assert.deepEqual(end.projection.lifecycle,p.end.journal);assert.deepEqual(r.receipts,p.end.receipts);
+ assert.ok(r.receipts.every(x=>x.kind!=='retreat'));
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(end[k],s[k]);
+ assert.equal(m.writes(),writesBefore+2,'begin and outcome each publish once');assert.deepEqual(readCombatExtraction(m.read(),b.c,100),end);
+ if(lethal){assert.equal(end.projection.lifecycle.save.profile.deathCount,l.save.profile.deathCount+1);assert.equal(end.projection.lifecycle.save.survival.frontier,0);assert.equal(end.projection.lifecycle.save.survival.cycle,l.save.survival.cycle+1);assert.ok(r.receipts.some(x=>x.kind==='death'));}
+ else {const a=profileTowerSnapshot(start.projection.lifecycle.save,b.c).arena,z=profileTowerSnapshot(end.projection.lifecycle.save,b.c).arena;assert.ok(z.life<a.life||z.shield<a.shield);assert.equal(end.projection.lifecycle.save.profile.deathCount,l.save.profile.deathCount);}
+}
+test('actual nonlethal damage interrupts extraction without losing committed ownership',()=>verifyDamageOutcome(false));
+test('actual lethal tick during extraction uses death rather than retreat and preserves ownership',()=>verifyDamageOutcome(true));
+test('real third-run clear takes precedence over extraction cancellation by cast',()=>{
+ const b=richThirdFixture(),actions=b.clearPlan.actions;
+ const f=extractionReplay(b,actions.slice(0,-1)),{m,s,l,q}=f;
+ const probe=new MemoryLifecycleJournalStore(canonical(l),b.c);
+ const begin=commitLifecycleProfileAction(probe,l.save.revision,{kind:'begin-extraction'},b.c).journal;
+ const a=actions.at(-1),expected=commitLifecycleProfileAction(probe,begin.save.revision,a,b.c);
+ assert.equal(profileTowerSnapshot(expected.journal.save,b.c).phase,'floor-cleared');
+ const start=commitCombatExtraction(m,q,b.c,100).state,end=commitCombatExtraction(m,extractCommand(b,start,a),b.c,100).state;
+ assert.equal(end.phase,'cleared');assert.deepEqual(end.projection.lifecycle,expected.journal);
+ assert.ok(end.projection.receipts.some(x=>x.kind==='first-clear'));assert.ok(end.projection.receipts.every(x=>x.kind!=='retreat'));
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(end[k],s[k]);
+ assert.ok(end.projection.lifecycle.save.survival.frontier>0);
+});
+test('actual movement and skill input terminate channel while zero movement does not force cancellation',()=>{
+ for(const a of [{kind:'step',movement:{x:1,y:0}},{kind:'step',command:{skillId:'g0',aim:{x:100,y:0}}},{kind:'step',movement:{x:0,y:0}}]){
+  const {b,m,s,l,q}=extractionFixture(),probe=new MemoryLifecycleJournalStore(canonical(l),b.c);
+  const begin=commitLifecycleProfileAction(probe,l.save.revision,{kind:'begin-extraction'},b.c).journal;
+  const expected=commitLifecycleProfileAction(probe,begin.save.revision,a,b.c);
+  const start=commitCombatExtraction(m,q,b.c,100).state,end=commitCombatExtraction(m,extractCommand(b,start,a),b.c,100).state,t=profileTowerSnapshot(expected.journal.save,b.c);
+  assert.deepEqual(end.projection.lifecycle,expected.journal);
+  if(a.command||a.movement.x!==0)assert.notEqual(end.phase,'channeling');
+  else if(t.extractionStartedTick!==null)assert.equal(end.phase,'channeling');
+  for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(end[k],s[k]);
+ }
+});
