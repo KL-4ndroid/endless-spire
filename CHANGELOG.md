@@ -338,3 +338,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 (LOG-0154): official 745/745 and corrected V13 safe-clear 748/748 passed; supplemental tests promoted, V14 isolated candidate staged, CI pending.
 
 - V0.5 (LOG-0155): official 748/748 and isolated V14 752/752 passed; V14 promoted, five outcome cases staged; CI pending.
+
+- V0.5 (LOG-0156): official 752/752 passed; V14 outcome job cancelled at shared deadline; split full baseline and candidate jobs, 30 minutes each, no core/test changes, rerun pending.

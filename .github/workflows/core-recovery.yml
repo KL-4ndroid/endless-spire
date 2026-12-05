@@ -40,11 +40,32 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-      - name: Verify isolated V14 extraction outcome regression
-        if: github.event_name == 'pull_request' && github.head_ref == 'feature/v0.5-inventory'
+  core-candidate:
+    needs: core-baseline
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.5-inventory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify exact candidate checkout
         run: |
+          git rev-parse HEAD
+          git diff --exit-code
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v14
+      - name: Install pinned TypeScript
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - name: Verify isolated V14 extraction outcome regression
+        run: |
+          test "$(git hash-object candidates/p05-01c-v14/extraction-outcomes.append.mjs.txt)" = "51cffa609631a05747786c1c7256e1e1274d2f5d"
           git hash-object candidates/p05-01c-v14/extraction-outcomes.append.mjs.txt
           cat candidates/p05-01c-v14/extraction-outcomes.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "5c0c99b0fa4f80a80b92d7e8c49cbcdbdcc7bb69"
           git hash-object packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck

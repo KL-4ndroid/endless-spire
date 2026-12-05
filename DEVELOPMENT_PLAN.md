@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-05  
-計畫修訂：154（LOG-0155）  
-目前里程碑：正式748/748及V14隔離752/752通過；V14原樣整合，撤離結果補強待CI。  
+計畫修訂：155（LOG-0156）  
+目前里程碑：V14正式752/752通過；撤離補強CI逾時，拆分獨立驗收Job待確認。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對正式752/752與V14結果隔離757/757及精確雜湊；通過後補強逐Tick效能及生命週期銜接。保留所有Guard與gate。
+下一個任務：核對獨立正式752/752與候選757/757兩個Job；若仍逾時診斷重播效能，通過後推進V15。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -445,3 +445,6 @@ Actions 47192373578/job144561067029 exact 8cc2ac7ba1498341f14b93e7c8177ebd837b33
 
 ## LOG-0155 — V14 acceptance and outcome regression
 Actions 47394800525/job145257372457 exact ae86aed7a8dc1187eb89585e7ebdb16b7b412d7b: baseline strict typecheck 738 core+10 guard=748/748, isolated V14 742 core+10 guard=752/752; four new tests 668–671 passed, zero fail/cancel/skip/todo, 109/109 logged blobs match tree da3dee7650d1abe16b3984eeabd487e9cf027ac3 (148 tracked blobs), pre-overlay archive 15873601001. Promote exact source 23dbdd554a69cc0f7e1890a4907baaf74c76908d and combined tests 9c72235e8d3b40155b332dd18b3cff84d0075535 (append ebb46475c61ac19be4bc15db27ec4b3bfddb4cd2). Stage five supplemental outcome cases: real bounded V5 probe of 90-tick successful channel, validate V14 replay at tick 35 and 89 and CAS final tick/retry (not 90 sequential commits); nonlethal damage, lethal tick, actual third clear, movement/cast and zero input oracle comparison. No synthetic checkpoint mutation; exact V12 source replay; diagnostic reconstruction cost only, no device or latency acceptance. Fixture viability and full strict/runtime pending. Death on exact 90th tick and full sequential write loop still outstanding; continuation after interrupted/cleared/dead/retreated, pickup during channel, fourth combat, positive-capacity full bag and general lifecycle still pending. Preserve 30-minute timeout and all guards. Expected official 752/752 and isolated 757/757 pending. No main merge or unrelated branch changes.
+
+## LOG-0156 — V14 official acceptance and CI budget isolation
+Actions 47456044393/job145469646256 exact 9c1857c4ba03b9b735ba2e3029edd9ab1163e117: strict typecheck, 742 core+10 guard=752/752 official, zero fail/cancel/skip/todo; 110/110 logged tracked blobs match immutable tree bc7ed9c91b4c48d49aa3b103e52405055b6dd206 (150 tracked blobs), pre-overlay archive 15905246570. Isolated V14 outcome append 51cffa609631a05747786c1c7256e1e1274d2f5d / combined 5c0c99b0fa4f80a80b92d7e8c49cbcdbdcc7bb69 reached full suite but job cancelled at 30 minutes (checkout 00:40 UTC, official tests finished 00:55, cancellation 01:10 UTC). No outcome test results; no evidence of candidate pass or functional failure. Preserve exact candidate and active core/tests; move isolated verification into separate core-candidate job depending on successful core-baseline, own 30-minute limit, exact PR-head checkout, same pinned Node/npm setup, strict typecheck, full core suite, all 10 guards; assert both known overlay hashes and retain baseline pre-overlay archive. Both jobs must pass before promotion; this is a job-budget split, not a suite reduction or extension of individual job limit. Total workflow may exceed 30 minutes; no branch protection changes or main merge. New job execution and actual candidate performance unverified; if still cancelled, diagnose fixture/replay cost before promoting. Expected official 752/752 and isolated 757/757. V15/V16 local drafts remain separate, not included in this push; full runtime acceptance pending. Fourth combat and arbitrary rounds remain deferred.
