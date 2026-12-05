@@ -1,0 +1,26 @@
+// A validated per-transaction prefix must produce exactly the same successor
+// as a full cold read. No saved prefix or caller-supplied cache is trusted.
+test('V14.1 prefix reuse preserves cold replay parity, exact CAS and retry',()=>{
+ const {b,m,q}=extractionFixture();
+ let s=commitCombatExtraction(m,q,b.c,100).state;
+ assert.deepEqual(readCombatExtraction(m.read(),b.c,100),s);
+ for(let i=0;i<5&&s.phase==='channeling';i++){
+  const cmd=extractCommand(b,s,{kind:'step'}),before=m.read(),w=m.writes();
+  assert.throws(()=>commitCombatExtraction({...m,compareAndSwap:()=>false},cmd,b.c,100),/conflict/);
+  assert.equal(m.read(),before);assert.equal(m.writes(),w);
+  const r=commitCombatExtraction(m,cmd,b.c,100);s=r.state;
+  assert.deepEqual(s,readCombatExtraction(m.read(),b.c,100));
+  assert.equal(m.writes(),w+1);assert.equal(commitCombatExtraction(m,cmd,b.c,100).status,'already-committed');assert.equal(m.writes(),w+1);
+ }
+});
+test('V14.1 late-channel prefix reuses only verified bytes and matches cold terminal replay',()=>{
+ const p=findRetreatSource(),{b,m,q}=extractionReplay(p.b,p.actions);
+ const begin=commitCombatExtraction(m,q,b.c,100).state;
+ const bytes=canonical({...begin.envelope,actions:[{kind:'begin-extraction'},...Array.from({length:V14_TICKS-1},()=>({kind:'step'}))]});
+ const state=readCombatExtraction(bytes,b.c,100),store=memory(bytes),cmd=extractCommand(b,state,{kind:'step'});
+ const start=performance.now(),r=commitCombatExtraction(store,cmd,b.c,100),elapsed=performance.now()-start;
+ assert.equal(r.state.phase,'retreated');assert.deepEqual(r.state.projection.lifecycle,p.final.journal);
+ assert.deepEqual(readCombatExtraction(store.read(),b.c,100),r.state);
+ assert.equal(store.writes(),1);assert.equal(commitCombatExtraction(store,cmd,b.c,100).status,'already-committed');assert.equal(store.writes(),1);
+ console.log('V14.1 final-tick commit ms='+elapsed.toFixed(1)+' (diagnostic only)');
+});

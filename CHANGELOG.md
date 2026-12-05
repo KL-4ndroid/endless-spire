@@ -344,3 +344,5 @@ c.3d official integrated Actions 46894554699/job143507317138 exact 9e746e5f98a29
 - V0.5 (LOG-0157): split CI completed; official 752/752, candidate core 744/747; corrected fixture-relative CAS write counting, rerun pending.
 
 - V0.5 (LOG-0158): official 752/752 and V14 corrected outcome 757/757 passed; outcome tests promoted, V15 six-case candidate staged; reconstruction performance remains open.
+
+- V0.5 (LOG-0159): official 757/757 and isolated V15 763/763 passed; V15 promoted, four incremental extraction tests staged; sequential performance pending.

@@ -659,3 +659,111 @@ test('actual movement and skill input terminate channel while zero movement does
   for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(end[k],s[k]);
  }
 });
+// Candidate tests; append after V14 initial integration (outcome supplement
+// need not be present). All sources come from actual committed transactions.
+import {planExtractionResume,commitExtractionResume} from '../src/resume-extraction.ts';
+function resumeRequest(b,s,bytes){return {profileId:b.profileId,sourceRevision:s.projection.lifecycle.save.revision,claimRevision:s.claimRevision,expectedBytes:bytes};}
+function cancelledForResume(){
+ const {b,m,q}=extractionFixture();
+ const start=commitCombatExtraction(m,q,b.c,100).state;
+ const end=commitCombatExtraction(m,extractCommand(b,start,{kind:'cancel-extraction'}),b.c,100).state;
+ const bytes=m.read();return {b,m,end,bytes,q:resumeRequest(b,end,bytes)};
+}
+function assertResumeParity(old,s){
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds','remainingActiveReceiptIds','remainingArchivedReceiptIds'])assert.deepEqual(s[k],old[k]);
+ assert.deepEqual(s.current.journal.base.lifecycle,old.projection.lifecycle);
+ assert.deepEqual(s.current.journal.batches,old.source.current.journal.batches);
+ assert.equal(s.envelope.anchor,old.source.envelope.anchor);
+ assert.equal(s.current.envelope.last,null);
+}
+test('cancelled extraction resumes actual combat with unchanged ownership and exact lifecycle',()=>{
+ const {b,m,end,bytes,q}=cancelledForResume(),w=m.writes(),plan=planExtractionResume(bytes,b.c,100);
+ const r=commitExtractionResume(m,q,b.c,100);assert.equal(r.status,'committed');assert.equal(m.writes(),w+1);assert.equal(m.read(),plan.bytes);assertResumeParity(end,r.state);
+ const t=profileTowerSnapshot(end.projection.lifecycle.save,b.c),a=command(t),probe=new MemoryLifecycleJournalStore(canonical(end.projection.lifecycle),b.c);
+ const expected=commitLifecycleProfileAction(probe,q.sourceRevision,a,b.c);
+ // The regular V12 writer can continue only on nonterminal same-scope steps.
+ assert.ok(['fighting','floor-cleared','completed'].includes(profileTowerSnapshot(expected.journal.save,b.c).phase));
+ const f={...b,m},after=thirdRun(f,thirdCommand(f,a)).state;
+ assert.deepEqual(after.current.journal.base.lifecycle,expected.journal);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(after[k],r.state[k]);
+ const final=m.read(),n=m.writes();assert.throws(()=>commitExtractionResume(m,q,b.c,100),/stale source/);assert.equal(m.read(),final);assert.equal(m.writes(),n);
+});
+test('clear during extraction resumes normal first-clear pickup exactly once',()=>{
+ const b=richThirdFixture(),m=memory(b.bytes),f={...b,m},actions=b.clearPlan.actions;
+ for(const a of actions.slice(0,-1))thirdRun(f,thirdCommand(f,a));
+ const start=commitCombatExtraction(m,thirdCommand(f,{kind:'begin-extraction'}),b.c,100).state;
+ const end=commitCombatExtraction(m,extractCommand(b,start,actions.at(-1)),b.c,100).state;
+ assert.equal(end.phase,'cleared');
+ const r=commitExtractionResume(m,resumeRequest(b,end,m.read()),b.c,100);assertResumeParity(end,r.state);
+ const l=r.state.current.journal.base.lifecycle,id=l.rewards.pending.entries.find(e=>e.fact.kind==='first-clear'&&r.state.remainingActiveReceiptIds.includes(e.fact.receiptId))?.fact.receiptId;
+ assert.ok(id);const q={kind:'pickup',profileId:b.profileId,sourceRevision:l.save.revision,claimRevision:r.state.claimRevision,receiptIds:[id]};
+ const w=m.writes(),out=thirdRun(f,q);assert.equal(out.status,'committed');assert.ok(out.state.claims.some(x=>x.receiptId===id));assert.ok(!out.state.remainingActiveReceiptIds.includes(id));assert.equal(out.state.claimRevision,r.state.claimRevision+1);
+ assert.equal(thirdRun(f,q).status,'already-committed');assert.equal(m.writes(),w+1);assert.deepEqual(readThird(f),out.state);
+});
+test('same-scope resume CAS conflict and lost acknowledgement are atomic',()=>{
+ const {b,bytes,q,end}=cancelledForResume(),m=memory(bytes);
+ assert.throws(()=>commitExtractionResume({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+ const lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('lost ack');}};
+ assert.throws(()=>commitExtractionResume(lost,q,b.c,100),/lost ack/);
+ const after=m.read(),r=commitExtractionResume(m,q,b.c,100);assert.equal(r.status,'already-committed');assertResumeParity(end,r.state);assert.equal(m.read(),after);assert.equal(m.writes(),1);
+});
+test('resume rejects active channel, malformed source and wrong identity without writes',()=>{
+ const {b,m,q}=extractionFixture(),start=commitCombatExtraction(m,q,b.c,100).state,active=m.read(),w=m.writes();
+ assert.throws(()=>commitExtractionResume(m,resumeRequest(b,start,active),b.c,100),/ended channel/);assert.equal(m.read(),active);assert.equal(m.writes(),w);
+ const f=cancelledForResume(),z=memory(f.bytes);
+ for(const bad of [{...f.q,profileId:'wrong'},{...f.q,sourceRevision:f.q.sourceRevision+1},{...f.q,claimRevision:0},{...f.q,expectedBytes:canonical({...JSON.parse(f.bytes),extra:1})}])assert.throws(()=>commitExtractionResume(z,bad,f.b.c,100));
+ assert.equal(z.read(),f.bytes);assert.equal(z.writes(),0);
+});
+// V15 supplemental gate, append after resume-extraction.append.mjs.txt.
+// Actual V12/V14/V15 writes only. Repeated same-encounter recovery must not
+// retain nested extraction proof or reissue an accepted pickup.
+function repeatResumeCycle(b,m){
+ const f={...b,m},before=readThird(f),l=before.current.journal.base.lifecycle;
+ const q=thirdCommand(f,{kind:'begin-extraction'});
+ const start=commitCombatExtraction(m,q,b.c,100).state;
+ const end=commitCombatExtraction(m,extractCommand(b,start,{kind:'cancel-extraction'}),b.c,100).state;
+ const proof=m.read(),resume=resumeRequest(b,end,proof),w=m.writes();
+ const r=commitExtractionResume(m,resume,b.c,100);
+ assert.equal(r.status,'committed');assert.equal(m.writes(),w+1);
+ assert.equal(commitExtractionResume(m,resume,b.c,100).status,'already-committed');assert.equal(m.writes(),w+1);
+ assertResumeParity(end,r.state);
+ const raw=JSON.parse(m.read());
+ assert.equal(raw.schemaVersion,12);assert.deepEqual(Object.keys(raw).sort(),['anchor','claimRevision','current','schemaVersion']);
+ assert.equal(raw.anchor,before.envelope.anchor);assert.equal(JSON.parse(raw.current).schemaVersion,7);
+ assert.equal(r.state.current.journal.base.revision,l.save.revision+2);
+ assert.deepEqual(r.state.current.journal.base.lifecycle.save.profile,l.save.profile);
+ assert.deepEqual(r.state.current.journal.base.lifecycle.save.ledger,l.save.ledger);
+ assert.deepEqual(r.state.current.journal.base.lifecycle.save.survival,l.save.survival);
+ for(const k of ['inventory','resources','claims','claimRevision','remainingActiveReceiptIds','remainingArchivedReceiptIds','expiredOrdinaryIds'])assert.deepEqual(r.state[k],before[k]);
+ return {resume,proof,state:r.state,bytes:m.read()};
+}
+test('three repeated extraction cancellations and resumes retain one V12 anchor and never nest channel proofs',()=>{
+ const {b,m,s}=extractionFixture(),w=m.writes(),initial=m.read(),revisions=[];
+ const rounds=[];
+ for(let i=0;i<3;i++){
+  const r=repeatResumeCycle(b,m);rounds.push(r);revisions.push(r.state.current.journal.base.revision);
+  assert.equal(r.state.envelope.anchor,s.envelope.anchor);
+  assert.ok(r.bytes.length<r.proof.length,'resumed checkpoint must omit full channel proof');
+ }
+ assert.deepEqual(revisions,[2,4,6].map(n=>s.current.journal.base.revision+n));
+ assert.equal(m.writes(),w+9);assert.notEqual(m.read(),initial);
+ assert.deepEqual(readThirdScopeJournal(m.read(),b.c,100),rounds.at(-1).state);
+ const bytes=m.read(),n=m.writes();
+ for(const old of rounds.slice(0,-1))assert.throws(()=>commitExtractionResume(m,old.resume,b.c,100),/stale source/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),n);
+ const t=profileTowerSnapshot(rounds.at(-1).state.current.journal.base.lifecycle.save,b.c);
+ assert.equal(t.extractionStartedTick,null);assert.equal(t.phase,'fighting');
+});
+test('repeated resume preserves consumed receipt rights across all three scopes and refuses replay',()=>{
+ const {b,m,s}=extractionFixture();assert.ok(s.claims.length>=3);
+ const first=repeatResumeCycle(b,m),second=repeatResumeCycle(b,m),f={...b,m};
+ const before=m.read(),w=m.writes(),now=readThird(f);
+ assert.deepEqual(now.claims,s.claims);assert.deepEqual(now.inventory,s.inventory);assert.deepEqual(now.resources,s.resources);
+ for(const id of s.claims.map(x=>x.receiptId)){
+  const q={kind:'pickup',profileId:b.profileId,sourceRevision:now.current.journal.base.revision,claimRevision:now.claimRevision,receiptIds:[id]};
+  assert.throws(()=>thirdRun(f,q));assert.equal(m.read(),before);assert.equal(m.writes(),w);
+ }
+ assert.throws(()=>commitExtractionResume(m,first.resume,b.c,100),/stale source/);
+ assert.equal(commitExtractionResume(m,second.resume,b.c,100).status,'already-committed');
+ assert.equal(m.read(),before);assert.equal(m.writes(),w);
+});

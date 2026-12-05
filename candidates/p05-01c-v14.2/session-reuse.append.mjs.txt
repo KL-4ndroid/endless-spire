@@ -1,0 +1,43 @@
+// Session path: private cache is a performance hint, not authoritative data.
+import {createCombatExtractionSession} from '../src/combat-extraction.ts';
+test('V14.2 private session invalidates on conflict, lost acknowledgement and external write',()=>{
+ const {b,m,q}=extractionFixture();let fault='none';
+ const adapter={read:()=>m.read(),compareAndSwap:(a,z)=>{
+  if(fault==='conflict')return false;
+  const ok=m.compareAndSwap(a,z);if(fault==='lost')throw Error('lost acknowledgement');return ok;
+ }};
+ const session=createCombatExtractionSession(adapter,b.c,100),start=session.commit(q).state;
+ const tick=extractCommand(b,start,{kind:'step'}),initial=m.read(),n=m.writes();
+ // Mutate a detached result, then exercise a cache hit before invalidation.
+ start.envelope.actions.push({kind:'cancel-extraction'});
+ start.projection.lifecycle.save.profile.deathCount=999;
+ const retryBegin=session.commit(q);assert.equal(retryBegin.status,'already-committed');
+ assert.deepEqual(retryBegin.state,readCombatExtraction(initial,b.c,100));assert.equal(m.writes(),n);
+ fault='conflict';assert.throws(()=>session.commit(tick),/conflict/);assert.equal(m.read(),initial);assert.equal(m.writes(),n);
+ fault='lost';assert.throws(()=>session.commit(tick),/lost acknowledgement/);assert.equal(m.writes(),n+1);
+ fault='none';const retry=session.commit(tick);assert.equal(retry.status,'already-committed');assert.equal(m.writes(),n+1);
+ assert.deepEqual(retry.state,readCombatExtraction(m.read(),b.c,100));
+ assert.equal(retry.state.phase,'channeling');
+ const cancel=extractCommand(b,retry.state,{kind:'cancel-extraction'}),end=commitCombatExtraction(m,cancel,b.c,100).state;
+ // Exact bytes no longer match session cache; cold reload handles the winner.
+ assert.deepEqual(session.commit(cancel).state,end);assert.equal(m.writes(),n+2);
+ const stale=extractCommand(b,end,{kind:'step'});assert.throws(()=>session.commit(stale),/ended/);assert.equal(m.writes(),n+2);
+ session.invalidate();assert.deepEqual(session.commit(cancel).state,end);assert.equal(m.writes(),n+2);
+});
+test('V14.2 session publishes a genuine full 90-tick channel with cold oracle parity and final retry',()=>{
+ const p=findRetreatSource(),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ const session=createCombatExtractionSession(m,b.c,100),w=m.writes(),start=session.commit(q).state;
+ assert.deepEqual(start.projection.lifecycle,p.start);
+ let state=start,last;const durations=[];
+ for(let i=1;i<=V14_TICKS;i++){
+  last=extractCommand(b,state,{kind:'step'});const t=performance.now();state=session.commit(last).state;durations.push(performance.now()-t);
+  assert.equal(m.writes(),w+1+i);
+  if(i<V14_TICKS)assert.equal(state.phase,'channeling');
+  if(i===35||i===89||i===90)assert.deepEqual(state,readCombatExtraction(m.read(),b.c,100));
+ }
+ assert.equal(state.phase,'retreated');assert.deepEqual(state.projection.lifecycle,p.final.journal);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(state[k],s[k]);
+ assert.deepEqual(state.projection.lifecycle.save.survival,l.save.survival);
+ assert.equal(session.commit(last).status,'already-committed');assert.equal(m.writes(),w+1+V14_TICKS);
+ durations.sort((a,b)=>a-b);console.log('V14.2 90 sequential commits p50='+durations[44].toFixed(1)+'ms p95='+durations[85].toFixed(1)+'ms max='+durations.at(-1).toFixed(1)+'ms (diagnostic only)');
+});

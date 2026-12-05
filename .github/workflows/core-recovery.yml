@@ -57,20 +57,20 @@ jobs:
         run: |
           git rev-parse HEAD
           git diff --exit-code
-          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v15
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v14.2
       - name: Install pinned TypeScript
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - name: Verify isolated V15 extraction resume
+      - name: Verify isolated V14.2 incremental extraction
         run: |
-          test "$(git hash-object candidates/p05-01c-v15/resume-extraction.ts.txt)" = "72c2abe1aaf7584dbfbc12cf66b3d9bdb5535d7a"
-          test "$(git hash-object candidates/p05-01c-v15/resume-extraction.append.mjs.txt)" = "4799af80241767c1ff83aa75c4d0e2ce84933c4e"
-          test "$(git hash-object candidates/p05-01c-v15/repeated-resume.append.mjs.txt)" = "e8c58ef65118a50f5bab7d9f9eb490d3c8fe5458"
-          git hash-object candidates/p05-01c-v15/*
-          cp candidates/p05-01c-v15/resume-extraction.ts.txt packages/core/src/resume-extraction.ts
-          cat candidates/p05-01c-v15/resume-extraction.append.mjs.txt candidates/p05-01c-v15/repeated-resume.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          test "$(git hash-object packages/core/src/resume-extraction.ts)" = "72c2abe1aaf7584dbfbc12cf66b3d9bdb5535d7a"
-          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "82a72f9418632d056c60cd2c8ce5f1cce6333a89"
-          git hash-object packages/core/src/resume-extraction.ts packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object candidates/p05-01c-v14.2/combat-extraction.ts.txt)" = "4ecbc554bf0e5be547dbaea7434e0a2c0cf71381"
+          test "$(git hash-object candidates/p05-01c-v14.2/prefix-reuse.append.mjs.txt)" = "9d48e054d9a201f457efd90fe975e5314036bff3"
+          test "$(git hash-object candidates/p05-01c-v14.2/session-reuse.append.mjs.txt)" = "85ff9880256007121fdd6190f2d3bfc08099dc81"
+          git hash-object candidates/p05-01c-v14.2/*
+          cp candidates/p05-01c-v14.2/combat-extraction.ts.txt packages/core/src/combat-extraction.ts
+          cat candidates/p05-01c-v14.2/prefix-reuse.append.mjs.txt candidates/p05-01c-v14.2/session-reuse.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object packages/core/src/combat-extraction.ts)" = "4ecbc554bf0e5be547dbaea7434e0a2c0cf71381"
+          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "f0b3304b94a2a74e99360e48e725054c0bc4334e"
+          git hash-object packages/core/src/combat-extraction.ts packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck
           npm run test
