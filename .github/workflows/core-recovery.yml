@@ -57,16 +57,19 @@ jobs:
         run: |
           git rev-parse HEAD
           git diff --exit-code
-          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v16.1
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v17.1
       - name: Install pinned TypeScript
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - name: Verify isolated V16.1 terminal publication
+      - name: Verify isolated V17.1 fourth-combat start
         run: |
-          test "$(git hash-object candidates/p05-01c-v16.1/terminal-publication.append.mjs.txt)" = "5b64bd4607f9048cdbd675f8d08c1e47418e350c"
-          git hash-object candidates/p05-01c-v16.1/terminal-publication.append.mjs.txt
-          cat candidates/p05-01c-v16.1/terminal-publication.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "f5250e362d8a90bd696a94f8f4a5daf407490898"
-          git hash-object packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object candidates/p05-01c-v17.1/fourth-combat-start.ts.txt)" = "ca3e39704ba032db3375914116395ff5d31a5996"
+          test "$(git hash-object candidates/p05-01c-v17.1/fourth-combat-start.append.mjs.txt)" = "1bb4290797feab1f644f29843c9964b2c75638cc"
+          git hash-object candidates/p05-01c-v17.1/fourth-combat-start.ts.txt candidates/p05-01c-v17.1/fourth-combat-start.append.mjs.txt
+          cp candidates/p05-01c-v17.1/fourth-combat-start.ts.txt packages/core/src/fourth-combat-start.ts
+          cat candidates/p05-01c-v17.1/fourth-combat-start.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object packages/core/src/fourth-combat-start.ts)" = "ca3e39704ba032db3375914116395ff5d31a5996"
+          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "91e85c8c5be55639563a1c8a606b00a702954aa8"
+          git hash-object packages/core/src/fourth-combat-start.ts packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck
           npm run test

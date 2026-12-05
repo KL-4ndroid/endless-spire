@@ -937,3 +937,53 @@ test('V16 fourth preparation publication rejects competing CAS, stale source and
  const raw=JSON.parse(after);
  for(const bad of [{...raw,extra:1},{...raw,source:after},{...raw,request:{...raw.request,sourceRevision:0}}])assert.throws(()=>readPublishedContinuation(canonical(bad),b.c,100));
 });
+// V16.1 terminal publication supplement. Only V14 proofs reconstructed from
+// real third-run combat are accepted. Publication does not authorize combat.
+function terminalPublicationFixture(lethal){
+ const p=lethal?findDamageSource(true):findRetreatSource();
+ const {b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ assert.deepEqual(l,p.source);
+ const begin=commitCombatExtraction(m,q,b.c,100).state;
+ let z=m,prior=begin;
+ if(!lethal){
+  const prefix=canonical({...begin.envelope,actions:[{kind:'begin-extraction'},...Array.from({length:V14_TICKS-1},()=>({kind:'step'}))]});
+  z=memory(prefix);prior=readCombatExtraction(prefix,b.c,100);
+  assert.deepEqual(prior.projection.lifecycle,p.prefix);
+ }
+ const old=commitCombatExtraction(z,extractCommand(b,prior,{kind:'step'}),b.c,100).state;
+ assert.equal(old.phase,lethal?'dead':'retreated');
+ assert.deepEqual(old.projection.lifecycle,lethal?p.end.journal:p.final.journal);
+ return {b,old,original:s,bytes:z.read()};
+}
+function assertTerminalPublication(lethal){
+ const {b,old,original,bytes}=terminalPublicationFixture(lethal),m=memory(bytes);
+ const terminal=old.projection.lifecycle,seed=lethal?29:null,request=continuationRequest(terminal,old.claimRevision,seed),q={...request,expectedBytes:bytes};
+ const probe=new MemoryLifecycleJournalStore(canonical(terminal),b.c);
+ const expected=lethal?commitLifecycleProfileAction(probe,terminal.save.revision,{kind:'restart',seed},b.c).journal:terminal;
+ // Reject incompatible restart and identity before any persistent write.
+ assert.throws(()=>commitContinuationPublication(m,{...q,restartSeed:lethal?null:29},b.c,100));
+ assert.throws(()=>commitContinuationPublication(m,{...q,profileId:'wrong'},b.c,100));
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+ // Conflict has no effect. Simulate an acknowledgement lost after a real write.
+ assert.throws(()=>commitContinuationPublication({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+ const lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('terminal publication lost ack');}};
+ assert.throws(()=>commitContinuationPublication(lost,q,b.c,100),/terminal publication lost ack/);
+ const published=m.read(),r=commitContinuationPublication(m,q,b.c,100);
+ assert.equal(r.status,'already-committed');assert.equal(m.writes(),1);
+ assert.deepEqual(r.state,readPublishedContinuation(published,b.c,100));
+ assert.equal(r.state.envelope.source,bytes);
+ const out=r.state.continuation,t=profileTowerSnapshot(out.lifecycle.save,b.c);
+ assert.equal(out.kind,lethal?'combat-death':'combat-retreat');
+ assert.equal(out.sourceRunNumber,3);assert.equal(t.runNumber,4);assert.equal(t.floor,1);assert.equal(t.phase,'preparation');
+ assert.deepEqual(out.lifecycle,expected);
+ continuationParity(out,old,old.remainingArchivedReceiptIds);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out[k],original[k]);
+ assert.throws(()=>commitContinuationPublication(m,{...q,restartSeed:lethal?30:29},b.c,100),/stale retry/);
+ const raw=JSON.parse(published);
+ assert.throws(()=>readPublishedContinuation(canonical({...raw,source:published}),b.c,100),/terminal schema/);
+ assert.throws(()=>readThirdScopeJournal(published,b.c,100));
+ assert.equal(m.read(),published);assert.equal(m.writes(),1);
+}
+test('V16.1 actual combat death publication is atomic and retry never restarts or pays twice',()=>assertTerminalPublication(true));
+test('V16.1 actual full extraction publication is atomic and retry never retires or pays twice',()=>assertTerminalPublication(false));
