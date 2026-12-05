@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-05  
-計畫修訂：155（LOG-0156）  
-目前里程碑：V14正式752/752通過；撤離補強CI逾時，拆分獨立驗收Job待確認。  
+計畫修訂：156（LOG-0157）  
+目前里程碑：V14正式752/752通過，獨立Job正常完成；補強744/747，修正寫入次數基準待CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對獨立正式752/752與候選757/757兩個Job；若仍逾時診斷重播效能，通過後推進V15。保留所有Guard與gate。
+下一個任務：核對V14補強V2獨立正式752/752與候選757/757；通過後推進V15。保留所有Guard與gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -448,3 +448,6 @@ Actions 47394800525/job145257372457 exact ae86aed7a8dc1187eb89585e7ebdb16b7b412d
 
 ## LOG-0156 — V14 official acceptance and CI budget isolation
 Actions 47456044393/job145469646256 exact 9c1857c4ba03b9b735ba2e3029edd9ab1163e117: strict typecheck, 742 core+10 guard=752/752 official, zero fail/cancel/skip/todo; 110/110 logged tracked blobs match immutable tree bc7ed9c91b4c48d49aa3b103e52405055b6dd206 (150 tracked blobs), pre-overlay archive 15905246570. Isolated V14 outcome append 51cffa609631a05747786c1c7256e1e1274d2f5d / combined 5c0c99b0fa4f80a80b92d7e8c49cbcdbdcc7bb69 reached full suite but job cancelled at 30 minutes (checkout 00:40 UTC, official tests finished 00:55, cancellation 01:10 UTC). No outcome test results; no evidence of candidate pass or functional failure. Preserve exact candidate and active core/tests; move isolated verification into separate core-candidate job depending on successful core-baseline, own 30-minute limit, exact PR-head checkout, same pinned Node/npm setup, strict typecheck, full core suite, all 10 guards; assert both known overlay hashes and retain baseline pre-overlay archive. Both jobs must pass before promotion; this is a job-budget split, not a suite reduction or extension of individual job limit. Total workflow may exceed 30 minutes; no branch protection changes or main merge. New job execution and actual candidate performance unverified; if still cancelled, diagnose fixture/replay cost before promoting. Expected official 752/752 and isolated 757/757. V15/V16 local drafts remain separate, not included in this push; full runtime acceptance pending. Fourth combat and arbitrary rounds remain deferred.
+
+## LOG-0157 — V14 outcome test write-counter correction
+Actions 47461941682: split baseline job 145489351725 completed successfully (742 core + 10 guard = 752/752, 110/110 tracked hashes, archive 15908007873). Candidate job 145494173013 completed within its own deadline, core 744/747 with failures 672–674, 675–676 passed; guard not reached. Exact candidate append 51cffa609631a05747786c1c7256e1e1274d2f5d / combined 5c0c99b0fa4f80a80b92d7e8c49cbcdbdcc7bb69. Failure assertions at lines 582 and 629 expected total store writes=2, observed 43 and 94; extractionReplay has already performed 41 or 92 successful preparation/combat writes. Correct only test measurement: capture writesBefore after fixture replay, verify fixture writes equal actual replay action count, require exactly +2 for the two extraction publications. Preserve all remaining assertions and failed candidate; v2 append 7fa183a30acf2cf5e4651205fba1372413834ac9, combined 3a8319b50bfda0d5167d251b7643af67f73a2d81. In particular 90-tick terminal reconstruction/CAS and post-count assertions in damage tests were not reached; no claim of complete outcome success. No active core or test modifications. Keep separate 30-minute jobs, strict typecheck and complete suites/guards. Expect official 752/752, isolated 757/757 pending. V15/V16 remain unpromoted; main unchanged.
