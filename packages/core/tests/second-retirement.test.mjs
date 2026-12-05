@@ -836,3 +836,104 @@ test('V14.2 session publishes a genuine full 90-tick channel with cold oracle pa
  assert.equal(session.commit(last).status,'already-committed');assert.equal(m.writes(),w+1+V14_TICKS);
  durations.sort((a,b)=>a-b);console.log('V14.2 90 sequential commits p50='+durations[44].toFixed(1)+'ms p95='+durations[85].toFixed(1)+'ms max='+durations.at(-1).toFixed(1)+'ms (diagnostic only)');
 });
+// V16 detached continuation gate; append after V14/V15 candidates.
+import {planRetirementContinuation} from '../src/retirement-continuation.ts';
+function continuationRequest(l,claimRevision,restartSeed){return {profileId:l.save.profileId,sourceRevision:l.save.revision,claimRevision,restartSeed};}
+function continuationParity(out,old,pending){
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(out[k],old[k]);
+ assert.deepEqual(out.pendingMilestoneIds,[...pending].sort());
+}
+test('V16 detached continuation of actual safe retreat retains fourth preparation and all rights without writes',()=>{
+ const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
+ richPickup(f,[b.ordinary[0].fact.receiptId]);
+ const old=commitSafeRetreat(m,thirdCommand(f,{kind:'retreat'}),b.c,100).state;
+ const bytes=m.read(),w=m.writes(),q=continuationRequest(old.lifecycle,old.claimRevision,null);
+ const out=planRetirementContinuation(bytes,q,b.c,100);
+ assert.equal(out.kind,'safe-retreat');assert.deepEqual(out.lifecycle,old.lifecycle);assert.equal(out.sourceRunNumber,3);
+ continuationParity(out,old,old.pendingMilestoneIds);
+ assert.equal(profileTowerSnapshot(out.lifecycle.save,b.c).runNumber,4);
+ assert.throws(()=>planRetirementContinuation(bytes,{...q,restartSeed:77},b.c,100),/already restarted/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),w);
+});
+test('V16 detached continuation rejects active or interrupted extraction without writes',()=>{
+ const {b,m,q}=extractionFixture(),start=commitCombatExtraction(m,q,b.c,100).state;
+ for(const s of [start,commitCombatExtraction(m,extractCommand(b,start,{kind:'cancel-extraction'}),b.c,100).state]){
+  const bytes=canonical(s.envelope),request=continuationRequest(s.projection.lifecycle,s.claimRevision,null);
+  assert.throws(()=>planRetirementContinuation(bytes,request,b.c,100),/retired encounter/);
+ }
+ assert.equal(m.writes(),2);
+});
+// Append after V14 extraction outcomes and V16 retirement-continuation tests.
+// Use only actual combat oracles and canonical, replay-validated V14 proofs.
+// This verifies detached projection; it does not publish a fourth-run save.
+test('V16 actual combat death restart projects fourth preparation with unchanged assets and exact expired rights',()=>{
+ const p=findDamageSource(true),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ assert.deepEqual(l,p.source);
+ const start=commitCombatExtraction(m,q,b.c,100).state;
+ const old=commitCombatExtraction(m,extractCommand(b,start,{kind:'step'}),b.c,100).state;
+ assert.equal(old.phase,'dead');assert.deepEqual(old.projection.lifecycle,p.end.journal);
+ const terminal=old.projection.lifecycle,bytes=m.read(),w=m.writes();
+ const seed=19,request=continuationRequest(terminal,old.claimRevision,seed);
+ const probe=new MemoryLifecycleJournalStore(canonical(terminal),b.c);
+ const expected=commitLifecycleProfileAction(probe,terminal.save.revision,{kind:'restart',seed},b.c);
+ const out=planRetirementContinuation(bytes,request,b.c,100);
+ assert.equal(out.kind,'combat-death');assert.equal(out.sourceRunNumber,3);assert.deepEqual(out.lifecycle,expected.journal);
+ const t=profileTowerSnapshot(out.lifecycle.save,b.c);
+ assert.equal(t.phase,'preparation');assert.equal(t.floor,1);assert.equal(t.runNumber,4);assert.equal(t.runSeed,seed);
+ assert.equal(out.lifecycle.save.profile.deathCount,l.save.profile.deathCount+1);
+ assert.equal(out.lifecycle.save.survival.cycle,l.save.survival.cycle+1);assert.equal(out.lifecycle.save.survival.frontier,0);
+ continuationParity(out,old,old.remainingArchivedReceiptIds);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out[k],s[k]);
+ for(const bad of [{...request,restartSeed:null},{...request,sourceRevision:request.sourceRevision-1},{...request,claimRevision:0},{...request,profileId:'wrong'}])assert.throws(()=>planRetirementContinuation(bytes,bad,b.c,100));
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),w);
+});
+test('V16 actual completed combat retreat projects fourth preparation without extra restart or payout',()=>{
+ const p=findRetreatSource(),{b,m,s,l,q}=extractionReplay(p.b,p.actions);
+ assert.deepEqual(l,p.source);
+ const begin=commitCombatExtraction(m,q,b.c,100).state;
+ const prefix=canonical({...begin.envelope,actions:[{kind:'begin-extraction'},...Array.from({length:V14_TICKS-1},()=>({kind:'step'}))]});
+ const z=memory(prefix),before=readCombatExtraction(prefix,b.c,100);
+ assert.deepEqual(before.projection.lifecycle,p.prefix);
+ const old=commitCombatExtraction(z,extractCommand(b,before,{kind:'step'}),b.c,100).state;
+ assert.equal(old.phase,'retreated');assert.deepEqual(old.projection.lifecycle,p.final.journal);
+ const terminal=old.projection.lifecycle,bytes=z.read(),w=z.writes();
+ const request=continuationRequest(terminal,old.claimRevision,null),out=planRetirementContinuation(bytes,request,b.c,100);
+ assert.equal(out.kind,'combat-retreat');assert.equal(out.sourceRunNumber,3);assert.deepEqual(out.lifecycle,terminal);
+ const t=profileTowerSnapshot(out.lifecycle.save,b.c);assert.equal(t.phase,'preparation');assert.equal(t.floor,1);assert.equal(t.runNumber,4);
+ assert.deepEqual(out.lifecycle.save.survival,l.save.survival);assert.equal(out.lifecycle.save.profile.deathCount,l.save.profile.deathCount);
+ continuationParity(out,old,old.remainingArchivedReceiptIds);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out[k],s[k]);
+ assert.throws(()=>planRetirementContinuation(bytes,{...request,restartSeed:19},b.c,100),/already restarted/);
+ assert.equal(z.read(),bytes);assert.equal(z.writes(),w);
+});
+// Append after V16 detached continuation. Real third preparation and V13 retirement;
+// no fake checkpoint or reward data. Do not grant fourth combat permission.
+import {readPublishedContinuation,commitContinuationPublication} from '../src/continuation-publication.ts';
+function publicationFixture(){
+ const f=safeRetreatFixture(),b=f.b,m=memory(f.bytes);
+ const retired=commitSafeRetreat(m,f.q,b.c,100).state,bytes=m.read();
+ const q={...continuationRequest(retired.lifecycle,retired.claimRevision,null),expectedBytes:bytes};
+ return {b,retired,bytes,q};
+}
+test('V16 fourth preparation publication recomputes exact safe retreat assets and writes once',()=>{
+ const {b,retired,bytes,q}=publicationFixture(),m=memory(bytes);
+ const expected=planRetirementContinuation(bytes,continuationRequest(retired.lifecycle,retired.claimRevision,null),b.c,100);
+ const r=commitContinuationPublication(m,q,b.c,100);assert.equal(r.status,'committed');assert.deepEqual(r.state.continuation,expected);assert.equal(m.writes(),1);
+ const raw=JSON.parse(m.read());assert.equal(raw.schemaVersion,16);assert.deepEqual(Object.keys(raw).sort(),['request','schemaVersion','source']);assert.equal(raw.source,bytes);
+ assert.deepEqual(readPublishedContinuation(m.read(),b.c,100),r.state);
+ assert.equal(profileTowerSnapshot(r.state.continuation.lifecycle.save,b.c).runNumber,4);
+ assert.equal(commitContinuationPublication(m,q,b.c,100).status,'already-committed');assert.equal(m.writes(),1);
+ assert.throws(()=>readThirdScopeJournal(m.read(),b.c,100));
+});
+test('V16 fourth preparation publication rejects competing CAS, stale source and altered retry',()=>{
+ const {b,bytes,q}=publicationFixture(),m=memory(bytes);
+ assert.throws(()=>commitContinuationPublication({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);
+ for(const bad of [{...q,expectedBytes:'{}'},{...q,claimRevision:0},{...q,profileId:'wrong'},{...q,restartSeed:19}])assert.throws(()=>commitContinuationPublication(m,bad,b.c,100));
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+ const lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('lost ack');}};
+ assert.throws(()=>commitContinuationPublication(lost,q,b.c,100),/lost ack/);
+ const after=m.read();assert.equal(commitContinuationPublication(m,q,b.c,100).status,'already-committed');assert.equal(m.writes(),1);
+ assert.throws(()=>commitContinuationPublication(m,{...q,restartSeed:19},b.c,100),/stale retry/);assert.equal(m.read(),after);
+ const raw=JSON.parse(after);
+ for(const bad of [{...raw,extra:1},{...raw,source:after},{...raw,request:{...raw.request,sourceRevision:0}}])assert.throws(()=>readPublishedContinuation(canonical(bad),b.c,100));
+});

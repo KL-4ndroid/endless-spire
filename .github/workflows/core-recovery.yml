@@ -57,24 +57,16 @@ jobs:
         run: |
           git rev-parse HEAD
           git diff --exit-code
-          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v16
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v16.1
       - name: Install pinned TypeScript
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - name: Verify isolated V16 retirement continuation
+      - name: Verify isolated V16.1 terminal publication
         run: |
-          test "$(git hash-object candidates/p05-01c-v16/retirement-continuation.ts.txt)" = "42027263ce299e8c10612c8b97763d4e3bc31089"
-          test "$(git hash-object candidates/p05-01c-v16/retirement-continuation.append.mjs.txt)" = "8c1976f90808dc53100c57b93bd2ccb065ec1607"
-          test "$(git hash-object candidates/p05-01c-v16/terminal-continuation.append.mjs.txt)" = "1336f219ad4b781e0479e5f49e476151c5055dda"
-          test "$(git hash-object candidates/p05-01c-v16/continuation-publication.ts.txt)" = "2660ffbc57d60dc2e98a1fd05242396fd04ae012"
-          test "$(git hash-object candidates/p05-01c-v16/continuation-publication.append.mjs.txt)" = "a5063cdeb9134253b6205a3d59a229c32165f368"
-          git hash-object candidates/p05-01c-v16/*
-          cp candidates/p05-01c-v16/retirement-continuation.ts.txt packages/core/src/retirement-continuation.ts
-          cp candidates/p05-01c-v16/continuation-publication.ts.txt packages/core/src/continuation-publication.ts
-          cat candidates/p05-01c-v16/retirement-continuation.append.mjs.txt candidates/p05-01c-v16/terminal-continuation.append.mjs.txt candidates/p05-01c-v16/continuation-publication.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          test "$(git hash-object packages/core/src/retirement-continuation.ts)" = "42027263ce299e8c10612c8b97763d4e3bc31089"
-          test "$(git hash-object packages/core/src/continuation-publication.ts)" = "2660ffbc57d60dc2e98a1fd05242396fd04ae012"
-          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "a32cc8e1b873432c6428681af6639767c236f7e0"
-          git hash-object packages/core/src/retirement-continuation.ts packages/core/src/continuation-publication.ts packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object candidates/p05-01c-v16.1/terminal-publication.append.mjs.txt)" = "5b64bd4607f9048cdbd675f8d08c1e47418e350c"
+          git hash-object candidates/p05-01c-v16.1/terminal-publication.append.mjs.txt
+          cat candidates/p05-01c-v16.1/terminal-publication.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "f5250e362d8a90bd696a94f8f4a5daf407490898"
+          git hash-object packages/core/tests/second-retirement.test.mjs
           git diff --check
           npm run typecheck
           npm run test
