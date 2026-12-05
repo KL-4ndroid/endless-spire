@@ -1,0 +1,52 @@
+// V17.2 candidate: append only after V17.1 is accepted and integrated.
+import {FOURTH_COMBAT_PUBLICATION_SCHEMA,readFourthCombatPublication,commitFourthCombatPublication} from '../src/fourth-combat-publication.ts';
+function fourthPublicationCommand(b,bytes){
+ const old=readPublishedContinuation(bytes,b.c,100).continuation;
+ return {profileId:old.lifecycle.save.profileId,sourceRevision:old.lifecycle.save.revision,claimRevision:old.claimRevision,expectedBytes:bytes};
+}
+function assertFourthPublicationParity(b,before,out){
+ const q=fourthPublicationCommand(b,before),{expectedBytes,...request}=q;
+ const expected=planFourthCombatStart(expectedBytes,request,b.c,100);
+ assert.deepEqual(out.start,expected);assert.deepEqual(out.startRequest,request);assert.equal(out.sourceBytes,before);
+ assert.deepEqual(out.envelope,{...JSON.parse(before),schemaVersion:FOURTH_COMBAT_PUBLICATION_SCHEMA});
+ const t=profileTowerSnapshot(out.start.native.journal.base.lifecycle.save,b.c);
+ assert.equal(t.runNumber,4);assert.equal(t.floor,1);assert.equal(t.phase,'fighting');assert.notEqual(t.arena,null);
+}
+test('V17.2 safe-retreat fourth-start publication is flat, exact, atomic and retry-safe',()=>{
+ const {b,bytes,q}=publicationFixture(),m=memory(bytes);commitContinuationPublication(m,q,b.c,100);
+ const before=m.read(),w=m.writes(),cmd=fourthPublicationCommand(b,before);
+ for(const bad of [{...cmd,profileId:'wrong'},{...cmd,sourceRevision:cmd.sourceRevision+1},{...cmd,claimRevision:cmd.claimRevision+1},{...cmd,expectedBytes:'{}'},{...cmd,extra:true}])assert.throws(()=>commitFourthCombatPublication(m,bad,b.c,100));
+ assert.throws(()=>readFourthCombatPublication(before,b.c,100));
+ assert.throws(()=>commitFourthCombatPublication({...m,compareAndSwap:()=>false},cmd,b.c,100),/conflict/);
+ assert.equal(m.read(),before);assert.equal(m.writes(),w);
+ const lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('fourth start lost ack');}};
+ assert.throws(()=>commitFourthCombatPublication(lost,cmd,b.c,100),/fourth start lost ack/);
+ const after=m.read();assert.equal(after.length,before.length);assert.equal(m.writes(),w+1);
+ assert.equal(after,canonical({...JSON.parse(before),schemaVersion:17}));
+ const r=commitFourthCombatPublication(m,cmd,b.c,100);assert.equal(r.status,'already-committed');
+ assertFourthPublicationParity(b,before,r.state);
+ assert.deepEqual(r.state,readFourthCombatPublication(after,b.c,100));
+ for(const bad of [{...cmd,sourceRevision:cmd.sourceRevision+1},{...cmd,claimRevision:cmd.claimRevision+1},{...cmd,expectedBytes:after}])assert.throws(()=>commitFourthCombatPublication(m,bad,b.c,100),/stale retry/);
+ assert.throws(()=>readPublishedContinuation(after,b.c,100));
+ const raw=JSON.parse(after);
+ for(const bad of [{...raw,extra:true},{...raw,source:after},{...raw,request:{...raw.request,profileId:'wrong'}}])assert.throws(()=>readFourthCombatPublication(canonical(bad),b.c,100));
+ assert.throws(()=>readFourthCombatPublication(' '+after,b.c,100),/canonical/);
+ let reads=0;const changed={...m,read:()=>++reads===1?after:before};
+ assert.throws(()=>commitFourthCombatPublication(changed,cmd,b.c,100),/retry changed/);
+ assert.equal(m.read(),after);assert.equal(m.writes(),w+1);
+});
+for(const lethal of [true,false])test('V17.2 fourth-start publication after '+(lethal?'combat death':'full extraction')+' retains all historical assets and rights',()=>{
+ const {b,old,bytes}=terminalPublicationFixture(lethal),m=memory(bytes);
+ const retire={...continuationRequest(old.projection.lifecycle,old.claimRevision,lethal?29:null),expectedBytes:bytes};
+ commitContinuationPublication(m,retire,b.c,100);
+ const before=m.read(),w=m.writes(),cmd=fourthPublicationCommand(b,before);
+ assert.equal(cmd.sourceRevision,retire.sourceRevision+(lethal?1:0));
+ const r=commitFourthCombatPublication(m,cmd,b.c,100);
+ assert.equal(r.status,'committed');assert.equal(m.writes(),w+1);
+ const after=m.read();assert.equal(after.length,before.length);
+ assertFourthPublicationParity(b,before,r.state);
+ assert.deepEqual(r.state,readFourthCombatPublication(after,b.c,100));
+ const retry=commitFourthCombatPublication(m,cmd,b.c,100);
+ assert.equal(retry.status,'already-committed');assert.deepEqual(retry.state,r.state);
+ assert.equal(m.read(),after);assert.equal(m.writes(),w+1);
+});

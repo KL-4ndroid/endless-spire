@@ -987,3 +987,30 @@ function assertTerminalPublication(lethal){
 }
 test('V16.1 actual combat death publication is atomic and retry never restarts or pays twice',()=>assertTerminalPublication(true));
 test('V16.1 actual full extraction publication is atomic and retry never retires or pays twice',()=>assertTerminalPublication(false));
+// V17.1 draft. Append AFTER accepted V16.1 terminal publication supplement.
+import {planFourthCombatStart} from '../src/fourth-combat-start.ts';
+function assertFourthStart(b,m){
+ const bytes=m.read(),w=m.writes(),old=readPublishedContinuation(bytes,b.c,100).continuation;
+ const l=old.lifecycle,q={profileId:l.save.profileId,sourceRevision:l.save.revision,claimRevision:old.claimRevision};
+ const oracle=new MemoryLifecycleJournalStore(canonical(l),b.c);
+ const expected=commitLifecycleProfileAction(oracle,q.sourceRevision,{kind:'start'},b.c);
+ const out=planFourthCombatStart(bytes,q,b.c,100);
+ assert.deepEqual(out.native.journal.base.lifecycle,expected.journal);
+ const t=profileTowerSnapshot(out.native.journal.base.lifecycle.save,b.c);
+ assert.equal(t.runNumber,4);assert.equal(t.floor,1);assert.equal(t.phase,'fighting');assert.notEqual(t.arena,null);
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(out[k],old[k]);
+ assert.deepEqual(out.remainingArchivedReceiptIds,[...old.pendingMilestoneIds].sort());assert.deepEqual(out.remainingActiveReceiptIds,[]);
+ assert.equal(out.native.journal.claimRevision,0);assert.deepEqual(out.native.journal.batches,[]);
+ assert.deepEqual(planFourthCombatStart(bytes,q,b.c,100),out);
+ for(const bad of [{...q,profileId:'wrong'},{...q,sourceRevision:q.sourceRevision+1},{...q,claimRevision:q.claimRevision+1},{...q,extra:true}])assert.throws(()=>planFourthCombatStart(bytes,bad,b.c,100));
+ assert.throws(()=>planFourthCombatStart(canonical({...JSON.parse(bytes),source:bytes}),q,b.c,100));
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),w);
+}
+test('V17.1 detached fourth start after safe retreat agrees with real V5 start and preserves historical rights',()=>{
+ const {b,bytes,q}=publicationFixture(),m=memory(bytes);commitContinuationPublication(m,q,b.c,100);assertFourthStart(b,m);
+});
+for(const lethal of [true,false])test('V17.1 detached fourth start after '+(lethal?'combat death':'full extraction')+' preserves historical rights',()=>{
+ const {b,old,bytes}=terminalPublicationFixture(lethal),m=memory(bytes);
+ const q={...continuationRequest(old.projection.lifecycle,old.claimRevision,lethal?29:null),expectedBytes:bytes};
+ commitContinuationPublication(m,q,b.c,100);assertFourthStart(b,m);
+});
