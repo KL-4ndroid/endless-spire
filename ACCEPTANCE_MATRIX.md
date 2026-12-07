@@ -1,0 +1,15 @@
+# 驗收矩陣｜不得以綠燈代替完整證據
+狀態定義：planned、implemented、candidate-verified、integrated-verified、release-verified。每項只能在對應證據存在時提升；舊 DONE 純核心子項不等於瀏覽器/發布完成。
+| Gate | 適用範圍 | 必要證據 |
+|---|---|---|
+| G01 版本/授權 | 每批/交接 | repo、branch、PR、實際 head/base、上次通過 SHA、寫入範圍；預期 head CAS，不 force |
+| G02 文件/治理 | 每 push | root plan/log/changelog 原子更新、舊 log 前綴、revision/ID、實質差異；治理採用後 PROJECT_STATE 同步，治理檢查；CI 不等於已配置 branch protection |
+| G03 核心 | 每核心批次；GOV 初次 | exact checkout/完整 logs、strict typecheck、全部 core/guard 計數、零 fail/cancel/skip/todo、blob SHAs；每 job 30 分鐘，超時分拆不減覆蓋 |
+| G04 交易/資料 | 任何存檔、資產、遷移變更 | 真實流程、守恆、重複/過期/非法輸入、CAS conflict、lost ack、冷重載、遷移備份/失敗不破壞、不可達歷史拒絕；memory 不等於 durable |
+| G05 架構/契約 | 5 個有效功能批次；主邊界變更即刻 | 獨立 REVIEW LAB 讀實際 diff/import、重複/循環權威、資料邊界、相依及技術債；留 findings/severity/evidence |
+| G06 遊戲設計 | 10 個有效功能批次、主要里程碑 | 憲章/原 GDD 對照、玩家循環、Build 質變、低層節奏/精英Boss、非強制農怪；不得用 test count 推論樂趣 |
+| G07 整合 | 合併 main 前 | 製作人授權、雙分支契約/LOG 重編協調、完整回歸、確切 SHA、rollback/資料遷移方案 |
+| G08 Browser/持久化 | PLAY/存檔接線 | pinned lock、lint/typecheck/test/build/e2e 既有 gate；真正 IndexedDB、匯入匯出/多分頁/故障；Vercel 保護和實際訪問檢查；不公開部署未授權 |
+| G09 實機/遊戲性 | 可玩版本及 release | 桌機、iOS Safari、Android，100/300/500 怪、1000 投射物、p95/p99/長幀/input/memory 10min；代表手機 100 怪 p95 frame <=33ms；至少三種 viable Build/每種兩質變、資源/XP 每分鐘、真人試玩 |
+| G10 冷啟 | GOV-01c、每次換窗口 | 獨立窗口依 HANDOVER 核對 head/CI/狀態/下一步/禁止範圍；不依賴前窗口總結，記錄實際讀取及阻塞 |
+P0 資料/權限/核心錯誤或破壞憲章，P1 無法正常遊玩/失控或阻塞原 gate：不得放行受影響階段。P2 可操作品質問題、P3 改善：列 TECHNICAL_DEBT，明確退出條件。對於未知或無法執行的 gate 標記未驗證，不偽造。架構/遊戲審查計數自 GOV 通過後開始，重試或文件不算有效功能批次；無獨立審查者時保留待審查，不宣稱完成。

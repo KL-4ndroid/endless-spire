@@ -1,5 +1,8 @@
 # Endless Spire — AI development contract
 
+## GOV-01 bootstrap (owner authorized 2026-12-07)
+Start every new session with HANDOVER.md, GAME_CONSTITUTION.md and PROJECT_STATE.json at the governance authority ref (initially feature/v0.5-inventory / PR #5); then TASK_REGISTRY and relevant contracts, current plan/log and live refs/CI. Respect current task and role; no V18.2 before GOV-01 accepted. Update PROJECT_STATE atomically with mandatory plan/log/changelog on each adopted-branch push. Run the read-only governance check plus all original gates; review cadence and evidence per ACCEPTANCE_MATRIX. This adds safeguards, does not change gameplay or authorize main/PLAY changes. Other branches may read the governance ref but adoption/merge is separately coordinated. Preserve all rules below.
+
 Read this file, DEVELOPMENT_PLAN.md, latest entries in DEVELOPMENT_LOG.md, docs/DEVELOPMENT_STATE.md, docs/ROADMAP.md and relevant design specs before editing. Respond to the project owner in Traditional Chinese; code identifiers in English.
 
 ## Non-negotiable

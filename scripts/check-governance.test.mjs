@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadGovernance,validateGovernance} from './check-governance.mjs';
+const files=loadGovernance();
+const change=fn=>{const s=JSON.parse(files['PROJECT_STATE.json']);fn(s);return {...files,'PROJECT_STATE.json':JSON.stringify(s)};};
+test('checked-in governance matches current plan and log',()=>assert.ok(validateGovernance(files).active));
+test('missing governance document fails',()=>assert.throws(()=>validateGovernance({...files,'HANDOVER.md':''}),/missing/));
+test('wrong repository fails',()=>assert.throws(()=>validateGovernance(change(s=>s.repository='other/repo')),/identity/));
+test('stale plan revision fails',()=>assert.throws(()=>validateGovernance(change(s=>s.revision.plan--)),/plan revision/));
+test('stale latest log fails',()=>assert.throws(()=>validateGovernance({...files,'DEVELOPMENT_LOG.md':files['DEVELOPMENT_LOG.md'].slice(0,files['DEVELOPMENT_LOG.md'].lastIndexOf('\n## '))}),/log revision|log order/));
+test('bad immutable evidence SHA fails',()=>assert.throws(()=>validateGovernance(change(s=>s.lastVerifiedCore.commit='short')),/evidence SHA/));
+test('inconsistent verified count fails',()=>assert.throws(()=>validateGovernance(change(s=>s.lastVerifiedCore.total++)),/counts/));
+test('unregistered next task fails',()=>assert.throws(()=>validateGovernance(change(s=>s.work.next='NOT-A-TASK')),/task registry/));
+test('pending governance cannot resume game development',()=>assert.throws(()=>validateGovernance(change(s=>{s.governance.status='pending-ci';s.work.active='V18.2';s.work.next='V18.3';})),/premature/));
+test('duplicate historical log ID fails',()=>{const log=files['DEVELOPMENT_LOG.md'];const first=log.match(/^## \d{4}-\d{2}-\d{2}｜[^\n]+? \/ LOG-\d{4,}｜[^\n]+$/m)[0];assert.throws(()=>validateGovernance({...files,'DEVELOPMENT_LOG.md':log+'\n'+first+'\n- duplicate\n'}),/log order/);});

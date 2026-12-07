@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-07  
-計畫修訂：170（LOG-0171）  
-目前里程碑：V18.1隔離789/789全通過，原樣整合；整合後正式789/789待CI。  
+計畫修訂：171（LOG-0172）  
+目前里程碑：V18.1正式789/789通過；GOV-01治理升級優先，GOV-01a文件/檢查候選待CI。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對V18.1整合後正式789/789及精確雜湊，再進入V18.2歷史證據與相容遷移；保留V18.3–V19與全部驗收。
+下一個任務：GOV-01b核對治理檢查及完整789/789；GOV-01c獨立新窗口冷啟審查。GOV-01完成前暫停V18.2，保留原全部gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -44,6 +44,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
 | P05-01b | DONE | 第二批純核心分階段驗收完成：b.1–b.5，正式565 core+10 guard=575/575；尚非正式拾取、持久化或完整reward-enabled ascent，保留普通掉落guard及原始gate；PR #4 draft未合併。 | P05-01a |
+| GOV-01 | DOING | Game Development OS 1.0：a治理文件與檢查、b完整驗收、c獨立冷啟；V18.2前完成；不改遊戲/其他分支 | V18.1正式驗收 |
 | P05-01c | DOING | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -503,3 +504,7 @@ Actions 47758759150 exact fe4a104eeb23d868ffdebbdbe1d38e667b4940bc, job 14642805
 ## LOG-0171 — V18.1 acceptance and exact promotion
 
 Actions 47765486378 exact 44c28358abad6afbe16196adb9fdeca245093970: baseline job 146449578891 strict typecheck, 776 core+10 guard=786/786; candidate retirement job 146461920264 strict typecheck, 64/64 including V18.1 tests 62–64; remaining job 146461920339 strict typecheck, 715 core+10 guard=725/725. Candidate total 779 core+10 guard=789/789. Zero failures/cancellations/skips/todos in all test summaries. Full logs read, baseline 117/117 and each candidate 119/119 tracked blob SHAs match immutable tree 12ea6f8baccf5d510a59b7ef6a104f4393de7f06; overlay hashes source c513b0efba1fe0b02522665d1ea10af673469581, append 05cb7f1b276a0466e4e0c6621a2b198e151bb1af, combined 63056c9de69786eb17fd423b3ada255820b33753. All 58 core test files accounted for in disjoint retirement (1) and remaining (57) shards, verified exact remaining list. Archive 16037576303, outer SHA256 cd3d4a79dea2dc44f0df51baec5f9efae1a006da1c71159400d0dec4fcfbdbb3. Promote byte-exact source and combined test, remove only V18.1 temporary overlay files and overlay jobs. Preserve full baseline regression, strict typecheck, push guard, and 30-minute job limit. V18.1 proves same-encounter generic asset projection parity against real fourth-run pickup, real fifth-run native pickup with legacy baseline, and cross-run/duplicate/expired/overflow rejection. NOT a trust boundary, full four-to-five migration, arbitrary-run persistence or retirement writer. Historical projection must derive from validated committed evidence; same-encounter reachability is caller responsibility. Existing schema 18 and 300-command writer unchanged. Prior 90 sequential commits baseline p50/p95/max 102.1/108.1/116.9ms, candidate retirement 104.0/111.0/118.8ms (diagnostics, not V18 latency); 33.33ms budget unmet. Baseline ~28.5min, candidate retirement ~18min; retain coverage and split baseline by disjoint test files if future runs time out. Integrated CI expected 789/789, not yet verified. No local full suite run. Next confirm integrated results then V18.2 detached validated legacy proof and explicit migration with exact asset/rights parity, preserved original bytes and no caller balances; V18.3 retirement/restart, V18.4 removal of 300-command dependency, V18.5 multi-round conservation, V19 performance and soak. Browser/IndexedDB/device gates remain. Main and unrelated branches untouched.
+
+## LOG-0172 — GOV-01 initiated and V18.1 verified
+
+Owner authorized GOV-01 Game Development OS 1.0 before V18.2 on 2026-12-07. Integrated V18.1 exact ff63e6f44cdcf224049093c5259ce98cc8bdc394, Actions 47772257428/job 146471233054: full logs verified 779 core+10 guard=789/789, strict typecheck, zero fail/cancel/skip/todo, 118/118 tracked blob SHA parity with immutable tree 79622b18236056772b6aeb7fdbbf633de3d7b97b; archive 16039647271 outer SHA256 323dd7491efd057d62adcddd12130c6dc798502be8736b2eb177e3a808f37218; p50/p95/max 70.5/73.7/84ms diagnostic, 33.33ms unmet. Main a37bb1c45bfa6572e6c7e78b91539e583c1c4165 and PLAY PR #6 c685fe68489d425cd9517c3bb5df0b53f57d80db observed unchanged. GOV-01a creates ten concise governance entry files, source-of-truth precedence, task/role/scope boundaries, branch-local LOG reconciliation, five/ten-batch review cadence, release evidence and debt, cold handover, machine-readable state, AGENTS bootstrap; original history and gates preserved. Add read-only governance validator with ten unit/fault tests and separate parallel 30min governance-check CI job; unchanged complete core 779+10 expected, governance 10 separate, not counted as game tests. GOV-01b requires exact CI/log/blob parity and GOV-01c independent new-window read-only cold-start/review evidence before V18.2. No runtime/schema/core test changes, no main/PLAY edits/merge/deploy. Governance candidate exists on CORE branch only; cross-branch adoption/merge still requires coordination/authorization. Validator checks consistency, not authenticity, reviewer independence or branch protection; no local full suite execution claimed. New CI pending. No silent relaxation of original acceptance. Earlier archived candidates kept for future review. Next verify GOV-01a/b, then independent GOV-01c; do not resume gameplay features until accepted.

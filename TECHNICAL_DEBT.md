@@ -1,0 +1,15 @@
+# 技術債｜GOV-01 初始盤點
+本檔不是缺陷已證實清單；已知限制與風險區分。每筆有清理條件，避免無限延伸治理本身。
+| ID | 類型/優先 | 目前限制 | 清理條件/責任 |
+|---|---|---|---|
+| TD-01 | P1 | 固定輪次 schema 17/18 與 300 指令全重播限制 | V18.2–V18.5 CORE：通用生命週期與可信遷移、守恆，非逐輪特化 |
+| TD-02 | P1 | 90 次交易診斷 p95 73.7ms（驗收 SHA ff63e6f，非 V18 end-to-end），33.33ms 目標未達 | V19 CORE：可重現效能/長壓，保留權威結果 |
+| TD-03 | P0 release gate | 實際 IndexedDB 耐久/多分頁/備份/匯入尚未驗收 | P05-02 CORE+PLAY，未完成不得宣稱永久存檔可靠 |
+| TD-04 | P1 | PLAY 使用較早 main，session-only；新核心尚未接線 | P07/P05-02：經核准相容契約、完整跨分支回歸；不合併未授權 |
+| TD-05 | P1 release gate | 實機密集效能、試玩爽感及經濟平衡尚未證實 | BALANCE+PLAY：G09 與 P05-03/P06-01，保留原數量及裝置矩陣 |
+| TD-06 | P2 | 歷史 plan/state 文件龐大、branch-local LOG/rev 重疊，部分表格舊狀態 | GOV：短入口與現況索引；歷史不改寫，合併時重新編唯一 canonical ID；不盲合併 |
+| TD-07 | P2 | 歷史 candidates/ 仍有大量 .txt，並非 active code；可能混淆新窗口 | REVIEW 清點可追溯來源，歸檔方案另審，不在 GOV-01 刪除 |
+| TD-08 | P1 | core CI 最慢曾約28.5分鐘；本地 checkout/DNS 曾不可用 | 完整 remote CI，接近30min時按檔案分拆，不降低覆蓋；不假稱本機驗收 |
+| TD-09 | P2 | 初始 3 active/6 support 等內容不足，原 V0 目標尚未完成 | BUILD：P02/P05/P06/P07 原 gate，與真實試玩配合 |
+| TD-10 | P1 governance | 無獨立冷啟及定期審查證據、治理尚未跨分支採用 | GOV-01b/c：故障檢查、另一窗口冷啟；協調後才正式採用其他分支 |
+新增/關閉須記錄實際證據、owner、受影響 gate；不以文件標為 DONE 消除未解風險。

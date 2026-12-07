@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "repository": "KL-4ndroid/endless-spire",
+  "authority": {
+    "branch": "feature/v0.5-inventory",
+    "pr": 5
+  },
+  "revision": {
+    "plan": 171,
+    "log": "LOG-0172"
+  },
+  "observed": {
+    "date": "2026-12-07",
+    "main": "a37bb1c45bfa6572e6c7e78b91539e583c1c4165",
+    "play": {
+      "branch": "feature/playable-alpha",
+      "pr": 6,
+      "head": "c685fe68489d425cd9517c3bb5df0b53f57d80db",
+      "pinnedCore": "a37bb1c45bfa6572e6c7e78b91539e583c1c4165",
+      "mode": "session-only",
+      "verifiedCI": 47002772866,
+      "verifiedCommit": "7ee3ce19dd706f3a9551afbcb52d9e61a3b2713c",
+      "unit": 632,
+      "chromium": 14,
+      "webkit": 1,
+      "physicalDevice": "unverified"
+    }
+  },
+  "lastVerifiedCore": {
+    "commit": "ff63e6f44cdcf224049093c5259ce98cc8bdc394",
+    "tree": "79622b18236056772b6aeb7fdbbf633de3d7b97b",
+    "run": 47772257428,
+    "job": 146471233054,
+    "core": 779,
+    "guard": 10,
+    "total": 789,
+    "tracked": 118,
+    "matched": 118,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "typecheck": "pass",
+    "artifact": 16039647271,
+    "artifactSha256": "323dd7491efd057d62adcddd12130c6dc798502be8736b2eb177e3a808f37218"
+  },
+  "governance": {
+    "status": "pending-ci",
+    "reviewEvidence": null
+  },
+  "work": {
+    "active": "GOV-01a",
+    "next": "GOV-01b",
+    "resumeAfter": "V18.2",
+    "status": "pending-ci",
+    "blocked": [
+      "V18.2",
+      "V18.3",
+      "V18.4",
+      "V18.5",
+      "V19"
+    ],
+    "expected": {
+      "core": 779,
+      "guard": 10,
+      "governance": 10
+    }
+  },
+  "review": {
+    "architecture": "due-at-GOV-01c",
+    "gameDesign": "due-at-GOV-01c",
+    "effectiveBatchesSinceAdoption": 0
+  },
+  "limits": {
+    "jobMinutes": 30,
+    "mainMerge": "owner-approval",
+    "playWrite": "separate-authorization",
+    "release": "unverified",
+    "durability": "unverified",
+    "performance": "unverified"
+  }
+}

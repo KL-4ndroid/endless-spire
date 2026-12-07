@@ -1,0 +1,13 @@
+# 新對話唯一啟動入口｜無盡之塔 GOV 1.0
+不要複製長篇舊聊天。GitHub KL-4ndroid/endless-spire 為正式來源；目前治理候選在 feature/v0.5-inventory / PR #5，未合併 main；PLAY PR #6 獨立。其他分支需從此 ref 讀治理文件，不能假設已經合併。
+## 冷啟程序（每次）
+1. 讀本檔、AGENTS.md、GAME_CONSTITUTION.md、PROJECT_STATE.json、TASK_REGISTRY.md；讀 MASTER_PLAN 及必要 ARCHITECTURE_MAP/SYSTEM_CONTRACTS/ACCEPTANCE_MATRIX、TECHNICAL_DEBT、原規格。僅需最新 plan header/相關任務/最新 log，不必載入全部歷史。
+2. 透過 GitHub 取實際 repo/PR/base/head/branch、最新 CI/Jobs、exact checkout/full logs/counts/blob hashes；PROJECT_STATE 記錄上次驗證證據與截至該次的觀測，不是目前 live head，也不能自我寫入含自身 commit SHA。若與實際 ref/證據衝突，停止寫入，辨識未完成 commit/CI 或他人變更；不可自行回滾或覆蓋。
+3. 選擇角色：DIRECTOR 管優先序/規格；CORE 管 packages/core 及 core CI；BUILD 管養成內容（若同 core 檔，依 CORE 序列協調）；PLAY 管 apps/web 及專用 CI；BALANCE 管模擬/數值證據；REVIEW 唯讀獨立驗證。每次只一個主要責任；同檔不可並行寫。角色不等於新增權限或常駐 agent。
+4. 核對 work.active/next、依賴、GOV gate、授權與禁止範圍，說明本批可交付物/測試。若 CI 未完，只做不干擾的只讀工作；若失敗先修復同批。已驗收不得重做；候選必須正式整合複驗。V18.2 在 GOV-01 完成前不得實作。無使用者授權不得改 main、其他分支、部署或核心理念。
+5. 小批次，保留既有功能/測試/資料。每次 push 同一 commit/range 更新 DEVELOPMENT_PLAN、DEVELOPMENT_LOG、CHANGELOG、相關文件及 PROJECT_STATE；確認舊 log prefix、修訂/最新 ID、實質變更、路徑範圍。用 exact expected head CAS，無 force；上傳後讀回遠端及啟動 CI，記錄結果。文件狀態不得提前升級。保留 30min/job，超時只分拆全覆蓋。
+6. 結束回覆：repo/branch/PR、實際最新 SHA、正式/候選/未驗收、CI link/status、修改檔、阻塞/決策、唯一下一步及是否需製作人。若突然中斷，以實際 head/CI 和 git 歷史恢復；尚未 push 的內容視為不存在，勿把聊天文字當已完成程式。
+## 分支協調
+main 穩定，CORE PR #5、PLAY PR #6 不自動合併。兩邊 LOG/rev 是 branch-local；合併前保留雙方完整原史，canonical main log prefix 不改寫，新增全局唯一序號引用原分支 SHA/ID，重新核對契約及所有 gate。發現相依變更由 DIRECTOR/REVIEW 報告製作人，未授權不動他人 branch。不要依賴短 SHA 或聊天中的舊狀態。
+## 新窗口指令
+正式接續 THE ENDLESS SPIRE（KL-4ndroid/endless-spire）。先讀 feature/v0.5-inventory 的 HANDOVER.md，核對 AGENTS、PROJECT_STATE、遊戲憲章、實際 refs/CI/任務及授權，再接續唯一已授權的下一步。不得擅自修改憲章、跨分支、合併 main 或跳過 gate。若當前治理要求獨立冷啟審查，以 REVIEW 角色唯讀輸出證據，不執行開發。
