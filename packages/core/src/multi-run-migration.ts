@@ -23,6 +23,7 @@ const same=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
 export function validateLegacyHistory(bytes:string,c:ProfileContent,cap:number):LegacyHistoryEvidence{
  const raw=parseCheckpoint(bytes,MAX_FOURTH_COMBAT_SAVE_CHARS),schema=raw.schemaVersion;
  check(schema===FOURTH_COMBAT_PUBLICATION_SCHEMA||schema===FOURTH_COMBAT_SAVE_SCHEMA,'legacy history schema');
+ check(canonical(raw)===bytes,'legacy history canonical');
  // The existing reader validates the canonical envelope and every command's
  // reachability. A native snapshot alone is never a historical trust anchor.
  const replay=readFourthCombatSave(bytes,c,cap);

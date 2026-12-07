@@ -23,3 +23,6 @@ Producer accepted the independent review in GOV_REVIEW.md. PROJECT_STATE governa
 
 ## LOG-0176 — GOV-01 closed; CORE resumes
 Closure exact 65d940dc286065b5f0d64eb32f96b8e2cb7f87c8 / Actions 47870400977 fully verified 813/813 and 122/122 +20/20 blob parity. V18.2 is now active; first CORE feature candidate pending exact CI expected 817. Preserve all original gates; no V18.3 until V18.2 acceptance. Current state and live refs take precedence over dated entries.
+
+## LOG-0177 — V18.2 repair gate
+Run 47880046112 cancelled at 30min, 782/783 core, one diagnostic assertion failure (#711), 24/24 governance. Last full accepted evidence stays GOV closure. Repair candidate adds canonical check and inventory-only core-baseline (remaining 57 files, expected 715 core+10 guard, archive) + core-retirement (one file, expected 68 core), strict typecheck and exact blob logs both, governance 24; all 3 jobs must pass, aggregate 817, exact file partition and hashes required. No V18.3 until acceptance. Preserve feature count 1.

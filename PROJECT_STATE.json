@@ -6,8 +6,8 @@
     "pr": 5
   },
   "revision": {
-    "plan": 175,
-    "log": "LOG-0176"
+    "plan": 176,
+    "log": "LOG-0177"
   },
   "observed": {
     "date": "2026-12-08",
@@ -94,7 +94,7 @@
       "governance": 24
     },
     "role": "CORE",
-    "batchKind": "feature"
+    "batchKind": "repair"
   },
   "review": {
     "architecture": "reviewed-at-GOV-01c",

@@ -30,3 +30,5 @@ LOG-0174: GOV-01a/b exact baseline accepted 813/813. GOV-01c is the sole active/
 LOG-0175: GOV-01c independent review PASS and producer confirmation recorded in GOV_REVIEW.md. GOV-01 closure candidate pending exact full CI/log/count/blob parity at actual closure HEAD; V18.2 is unique next task only after that gate. REV-002–REV-006 deferred, no additional governance scope. V18.3–V19 retain original dependencies.
 
 LOG-0176: GOV-01 formally closed with exact closure CI; V18.2 active, validated flat legacy migration candidate awaiting full CI. V18.3+ blocked until V18.2 exit criteria met.
+
+LOG-0177: V18.2 repair after #711 diagnostic assertion and 30min cancellation; full disjoint 58-file CI, 817 expected. V18.3+ blocked.

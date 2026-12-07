@@ -403,3 +403,6 @@ GOV-01b.2 formal acceptance at exact 58ddc195d2592839d5429ca6b773f04ce5777329, t
 
 ## 2026-12-08 — LOG-0176
 - GOV-01 formal closure 813/813; V18.2 flat validated schema 17/18 migration anchor and CAS candidate, four new regression tests, full CI pending.
+
+## 2026-12-08 — LOG-0177
+- V18.2 repair: explicit canonical legacy validation, inventory-only disjoint core test shards after 30min timeout. All 783 core tests, 10 guard and 24 governance tests retained; candidate CI pending.

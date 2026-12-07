@@ -29,6 +29,28 @@ jobs:
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run test
+        if: github.head_ref != 'feature/v0.5-inventory'
+      - name: Run remaining tracked core tests (inventory only)
+        if: github.head_ref == 'feature/v0.5-inventory'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          files=(packages/core/tests/*.test.mjs)
+          printf '%s\n' "${files[@]}" | diff - <(git ls-files -- 'packages/core/tests/*.test.mjs')
+          remaining=()
+          retirement=0
+          for file in "${files[@]}"; do
+            if [[ "$file" == packages/core/tests/second-retirement.test.mjs ]]; then
+              retirement=$((retirement+1))
+            else
+              remaining+=("$file")
+            fi
+          done
+          [[ "$retirement" == 1 && "${#remaining[@]}" -gt 0 ]]
+          echo "Tracked core files: ${#files[@]}; remaining: ${#remaining[@]}; retirement: $retirement"
+          printf 'CORE_REMAINING %s\n' "${remaining[@]}"
+          node --experimental-strip-types --test "${remaining[@]}"
       - run: npm run test:push-docs
       - name: Create exact tracked source archive
         run: |
@@ -40,6 +62,31 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+  core-retirement:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.5-inventory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Record exact checkout and verify tracked files
+        run: |
+          git rev-parse HEAD
+          git diff --exit-code
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore
+      - name: Install pinned TypeScript
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Run tracked retirement tests
+        run: |
+          git ls-files --error-unmatch packages/core/tests/second-retirement.test.mjs
+          echo "CORE_RETIREMENT packages/core/tests/second-retirement.test.mjs"
+          node --experimental-strip-types --test packages/core/tests/second-retirement.test.mjs
   governance-check:
     if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.5-inventory')
     runs-on: ubuntu-latest
