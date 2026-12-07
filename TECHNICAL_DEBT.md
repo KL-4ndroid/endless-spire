@@ -13,3 +13,5 @@
 | TD-09 | P2 | 初始 3 active/6 support 等內容不足，原 V0 目標尚未完成 | BUILD：P02/P05/P06/P07 原 gate，與真實試玩配合 |
 | TD-10 | P1 governance | 無獨立冷啟及定期審查證據、治理尚未跨分支採用 | GOV-01b/c：故障檢查、另一窗口冷啟；協調後才正式採用其他分支 |
 新增/關閉須記錄實際證據、owner、受影響 gate；不以文件標為 DONE 消除未解風險。
+
+TD-10 update LOG-0173: policy hardening candidate pending CI. Reviewer/producer authenticity, repair classification, policy self-modification and cross-branch adoption cannot be guaranteed by a self-check; independent confirmation and protected integration remain necessary.

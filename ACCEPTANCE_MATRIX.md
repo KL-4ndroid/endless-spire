@@ -13,3 +13,6 @@
 | G09 實機/遊戲性 | 可玩版本及 release | 桌機、iOS Safari、Android，100/300/500 怪、1000 投射物、p95/p99/長幀/input/memory 10min；代表手機 100 怪 p95 frame <=33ms；至少三種 viable Build/每種兩質變、資源/XP 每分鐘、真人試玩 |
 | G10 冷啟 | GOV-01c、每次換窗口 | 獨立窗口依 HANDOVER 核對 head/CI/狀態/下一步/禁止範圍；不依賴前窗口總結，記錄實際讀取及阻塞 |
 P0 資料/權限/核心錯誤或破壞憲章，P1 無法正常遊玩/失控或阻塞原 gate：不得放行受影響階段。P2 可操作品質問題、P3 改善：列 TECHNICAL_DEBT，明確退出條件。對於未知或無法執行的 gate 標記未驗證，不偽造。架構/遊戲審查計數自 GOV 通過後開始，重試或文件不算有效功能批次；無獨立審查者時保留待審查，不宣稱完成。
+
+## GOV-01b.2 candidate additions
+Immutable constitution blob and linear GOV history, atomic doc range, pending governance path allowlist, PLAY exclusion, CORE/BUILD role check for runtime paths, feature batch counter and 5/10 review deadlines (next runtime/feature batch blocked at deadline). Structured review records require role REVIEW, exact reviewed commit, pass, tracked cold-start report, producer confirmation reference, no P0/P1 findings. Metadata check reads prior Actions run/job status and head SHA; actual log counts and blob parity remain manually verified. These checks cannot authenticate reviewer identity or producer confirmation, classify repairs automatically, prevent malicious policy edits, or substitute branch protection. Main integration separately reviewed; no unauthorized policy amendments.

@@ -59,3 +59,6 @@ Read docs/PROGRESSION_PLAN_V2.md before P04/P05 work. Follow eleven work package
 
 ## Verified remote core recovery (LOG-0038)
 When local DNS or checkout is unavailable, use the repository's read-only GitHub Actions core-recovery workflow to run all three core gates on the exact baseline and isolated candidate patch before integrating code. Verify actual test counts, exact checkout and all touched blob SHAs from logs, and reject incomplete or failed results; never trust a patch name or green status alone. Preserve source archives in the private repository (7-day retention), not as an alternative source of truth. Remove temporary patch validation when integrated. This is not full release CI, required branch protection or browser readiness; original gates remain.
+
+## GOV-01b.2 policy candidate (LOG-0173)
+Run governance policy tests and immutable history/prior run metadata checks on the CORE governance branch. Constitution blob locked; separate owner-approved amendment required. Record role, batchKind and review counters in state. Structured REVIEW evidence is not proof of independence or authorization: verify actual report, exact SHA/CI logs and producer confirmation. Never relax original gates or claim branch protection; GOV-01c remains mandatory.

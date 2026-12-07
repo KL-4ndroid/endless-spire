@@ -10,3 +10,5 @@
 | GOV-D-006 | V18.1 已驗收，V18.2 暫停至 GOV-01 通過；維持全部原 gate；不新增逐輪特化 | LOG-0171、GOV-01 |
 | GOV-D-007 | 治理檢查只驗證文件一致性，不證明遊戲正確或遠端資料真實；需要實際 CI 證據及新對話冷啟 | GOV-01 實作決定 |
 新決策：日期、ID、狀態（proposed/approved/superseded）、來源/授權、理由、替代案、影響契約/遷移/驗收、關聯 commit/log；保留被取代記錄。影響憲章、發布門檻、破壞性資料或跨分支合併必須製作人確認。
+
+GOV-D-008 (LOG-0173, implementation candidate): freeze constitution blob at GOV adoption anchor, guard immutable linear history and scope; structured review evidence and cadence, read-only CI metadata. Separate owner-approved policy amendment required; no claim of cryptographic owner/reviewer identity or remote enforcement beyond CI.

@@ -6,8 +6,8 @@
     "pr": 5
   },
   "revision": {
-    "plan": 171,
-    "log": "LOG-0172"
+    "plan": 172,
+    "log": "LOG-0173"
   },
   "observed": {
     "date": "2026-12-07",
@@ -27,30 +27,38 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "ff63e6f44cdcf224049093c5259ce98cc8bdc394",
-    "tree": "79622b18236056772b6aeb7fdbbf633de3d7b97b",
-    "run": 47772257428,
-    "job": 146471233054,
+    "commit": "19cc0a310220594fa71cd20323f1d9dbd7731622",
+    "tree": "d174ff03a2b5e5908e9cde0c69626d3e61656fb5",
+    "run": 47783420412,
+    "job": 146507630502,
     "core": 779,
     "guard": 10,
     "total": 789,
-    "tracked": 118,
-    "matched": 118,
+    "tracked": 120,
+    "matched": 120,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16039647271,
-    "artifactSha256": "323dd7491efd057d62adcddd12130c6dc798502be8736b2eb177e3a808f37218"
+    "artifact": 16043574029,
+    "artifactSha256": "02423af7e5eff3e51f7533e867034af5f44aa4ff00f39296927f74e44ae207e7"
   },
   "governance": {
     "status": "pending-ci",
-    "reviewEvidence": null
+    "reviewEvidence": null,
+    "lastVerified": {
+      "commit": "19cc0a310220594fa71cd20323f1d9dbd7731622",
+      "run": 47783420412,
+      "job": 146507630712,
+      "tests": 10,
+      "tracked": 18,
+      "matched": 18
+    }
   },
   "work": {
-    "active": "GOV-01a",
-    "next": "GOV-01b",
+    "active": "GOV-01b",
+    "next": "GOV-01c",
     "resumeAfter": "V18.2",
     "status": "pending-ci",
     "blocked": [
@@ -63,13 +71,19 @@
     "expected": {
       "core": 779,
       "guard": 10,
-      "governance": 10
-    }
+      "governance": 24
+    },
+    "role": "DIRECTOR",
+    "batchKind": "governance"
   },
   "review": {
     "architecture": "due-at-GOV-01c",
     "gameDesign": "due-at-GOV-01c",
-    "effectiveBatchesSinceAdoption": 0
+    "effectiveBatchesSinceAdoption": 0,
+    "lastArchitectureBatch": 0,
+    "lastGameDesignBatch": 0,
+    "architectureEvidence": null,
+    "gameDesignEvidence": null
   },
   "limits": {
     "jobMinutes": 30,

@@ -27,7 +27,7 @@ export function validateGovernance(files){
  assert(taskIds.has(s.work?.active)&&taskIds.has(s.work?.next)&&taskIds.has(s.work?.resumeAfter)&&Array.isArray(s.work?.blocked)&&s.work.blocked.every(x=>taskIds.has(x)),'task registry');
  assert(['pending-ci','review-required','accepted'].includes(s.governance?.status),'governance status');
  if(s.governance.status!=='accepted')assert(/^GOV-01[a-c]$/.test(s.work.active)&&/^GOV-01[a-c]$/.test(s.work.next)&&s.work.blocked.includes('V18.2'),'premature gameplay resume');
- else assert(typeof s.governance.reviewEvidence==='string'&&s.governance.reviewEvidence.length>0,'independent review required');
+ else assert(s.governance.reviewEvidence&&typeof s.governance.reviewEvidence==='object','independent review required');
  assert(s.limits?.jobMinutes===30&&s.limits.mainMerge==='owner-approval'&&s.limits.playWrite==='separate-authorization','authority limits');
  assert(integer(s.work.expected?.core)&&integer(s.work.expected?.guard)&&integer(s.work.expected?.governance)&&s.work.expected.core>0&&s.work.expected.guard>0&&s.work.expected.governance>0,'expected counts');
  return {repository:s.repository,revision:s.revision,active:s.work.active,next:s.work.next,governance:s.governance.status,lastVerifiedCore:e.commit};
