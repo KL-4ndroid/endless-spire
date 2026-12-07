@@ -15,3 +15,14 @@
 新增/關閉須記錄實際證據、owner、受影響 gate；不以文件標為 DONE 消除未解風險。
 
 TD-10 update LOG-0173: policy hardening candidate pending CI. Reviewer/producer authenticity, repair classification, policy self-modification and cross-branch adoption cannot be guaranteed by a self-check; independent confirmation and protected integration remain necessary.
+
+## GOV-01c deferred review findings (LOG-0175)
+Producer instructed REV-002 through REV-006 remain open P2/P3 follow-up debt, outside GOV-01 scope. The accessible independent report contains aggregate severity, not the original per-ID descriptions or individual severity. Preserve each identifier; do not reconstruct or silently close them. REVIEW/DIRECTOR recover the original report and exact owner/exit condition before triage or resolution.
+| ID | Priority | Status | Follow-up |
+|---|---|---|---|
+| REV-002 | P2/P3 (original individual grade unverified) | open/deferred | Recover original wording, evidence and closure criteria; separate approved batch |
+| REV-003 | P2/P3 (original individual grade unverified) | open/deferred | Recover original wording, evidence and closure criteria; separate approved batch |
+| REV-004 | P2/P3 (original individual grade unverified) | open/deferred | Recover original wording, evidence and closure criteria; separate approved batch |
+| REV-005 | P2/P3 (original individual grade unverified) | open/deferred | Recover original wording, evidence and closure criteria; separate approved batch |
+| REV-006 | P2/P3 (original individual grade unverified) | open/deferred | Recover original wording, evidence and closure criteria; separate approved batch |
+Known limitations separately recorded (no guessed ID mapping): identity/repair classification/policy self-modification and branch protection are not guaranteed by CI; cross-branch adoption and review cadence remain future gates; action runtime deprecation warning is maintenance, not a failing test. TD-10 cold-start evidence and producer approval now exist; closure CI pending and periodic/cross-branch obligations remain. TD-01–TD-09 and original release gates remain unchanged.

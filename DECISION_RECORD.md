@@ -12,3 +12,5 @@
 新決策：日期、ID、狀態（proposed/approved/superseded）、來源/授權、理由、替代案、影響契約/遷移/驗收、關聯 commit/log；保留被取代記錄。影響憲章、發布門檻、破壞性資料或跨分支合併必須製作人確認。
 
 GOV-D-008 (LOG-0173, implementation candidate): freeze constitution blob at GOV adoption anchor, guard immutable linear history and scope; structured review evidence and cadence, read-only CI metadata. Separate owner-approved policy amendment required; no claim of cryptographic owner/reviewer identity or remote enforcement beyond CI.
+
+GOV-D-009 (LOG-0175, producer approved 2026-12-08): accept independent GOV-01c PASS at 3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c / CI 47816571748; authorize docs-only closure, retain REV-002–REV-006 as deferred technical debt, do not change constitution or other branches. Exact closure HEAD full CI required before V18.2; no other governance development phase authorized. See GOV_REVIEW.md.

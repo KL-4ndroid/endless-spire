@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
-更新日期：2026-12-07  
-計畫修訂：173（LOG-0174）  
-目前里程碑：GOV-01a/b正式813/813通過；GOV-01c獨立冷啟待審查，狀態review-required。  
+更新日期：2026-12-08  
+計畫修訂：174（LOG-0175）  
+目前里程碑：GOV-01a/b 已驗收；GOV-01c 獨立 PASS、製作人已核准，純文件結案候選待同 SHA 全套 CI 驗收。  
 目前分支：feature/v0.5-inventory（基底main a37bb1c45bfa6572e6c7e78b91539e583c1c4165）；PR #1–4 已合併。  
-下一個任務：核對本狀態轉換CI，再由獨立新對話唯讀冷啟、製作人確認；記錄GOV_REVIEW並通過CI後才可恢復V18.2。
+下一個任務：核對本治理結案 Commit 的完整 CI、計數與 Blob SHA；通過後才正式結案 GOV-01，接續 V18.2。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -44,7 +44,7 @@ LOG-0025：已完成使用者要求的52項早期測試回歸及全套214項測�
 | P05-01 | DOING | 父任務：七大永久養成系統，子項 a–f 與原 gate 均完成才 DONE | P05-01a–f |
 | P05-01a | DONE | V0.5 第一批純核心：實際擊殺XP、等級/天賦點、凍結Build、等級差/生存收益、v3相容及完整生命週期驗收；374/374；正式平衡/耐久/效能原gate保留。 | P04-03 |
 | P05-01b | DONE | 第二批純核心分階段驗收完成：b.1–b.5，正式565 core+10 guard=575/575；尚非正式拾取、持久化或完整reward-enabled ascent，保留普通掉落guard及原始gate；PR #4 draft未合併。 | P05-01a |
-| GOV-01 | DOING | Game Development OS 1.0：a治理文件與檢查、b完整驗收、c獨立冷啟；V18.2前完成；不改遊戲/其他分支 | V18.1正式驗收 |
+| GOV-01 | REVIEW | Game Development OS 1.0：a治理文件與檢查、b完整驗收、c獨立冷啟；V18.2前完成；不改遊戲/其他分支 | V18.1正式驗收 |
 | P05-01c | DOING | V0.5 第三批：背包/倉庫、拾取/滿包保護、資產守恆、安全換裝/Build 重編譯；已提交與未拾取區別。 | P05-01b |
 | P05-01d | TODO | V0.5 第四批：裝備中技能石共享經驗、1–20級/品質/相容性；替換保留成長。 | P05-01c |
 | P05-01e | TODO | V0.5 第五批：分解、重鑄、插槽數/色/連線、確定性改造、材料經濟；安全階段執行。 | P05-01d |
@@ -516,3 +516,7 @@ GOV-01a exact 19cc0a310220594fa71cd20323f1d9dbd7731622, tree d174ff03a2b5e5908e9
 ## LOG-0174 — GOV-01b formal acceptance and cold-start entry
 
 GOV-01b.2 formal acceptance at exact 58ddc195d2592839d5429ca6b773f04ce5777329, tree 8e05c68c063b418354f7dcab9abac290fd3048ae, Actions 47792797033 jobs 146538981209 and 146538981717: strict typecheck, 779 core +10 push guard +10 governance +14 policy=813/813, zero fail/cancel/skip/todo; 122/122 core and 20/20 governance tracked blob SHA parity, 142 checks including overlap. Real immutable-history and prior run/job metadata checks passed, including 47783420412/146507630502 and 146507630712 at 19cc0a310220594fa71cd20323f1d9dbd7731622. Archive 16048638294 outer SHA256 d45a6bcbc2b53604a5cc1d3ef515a61319895b286ce31a3e0a1186d26f35c9dc. 90-commit diagnostic p50/p95/max 96.7/103.4/120.6ms; 33.33ms budget remains unmet, not an end-to-end V18 benchmark. GOV-01a/b accepted; advance state only to review-required, GOV-01c active/next, V18.2–V19 blocked, reviewEvidence null. Documentation-only transition; expected same 813 full CI, not yet executed. Independent cold-start MUST be performed in a different conversation at actual latest verified head, read-only, with no reliance on this conversation or its conclusions. Verify refs, exact current CI logs/counts/blob parity, original specs, constitution, architecture/contract, task/debt, policy and history; list actual read paths, severity/evidence, limitations, whether pass, and unique next task. If current CI is pending, do not issue final pass. Owner must confirm the actual independent report; only then may a separate docs-only REVIEW commit track GOV_REVIEW.md and set accepted, record structured evidence bound to the immediately preceding reviewed commit, and unlock V18.2, followed by all original CI gates. If P0/P1 findings, repair and re-review; no self-approval or fabricated confirmation. No core, test, workflow or constitution changes; main and PLAY unchanged; no merge/deploy. Cross-branch adoption still separately coordinated. Governance validation is not branch protection and cannot prove reviewer/owner identity. No new governance features beyond necessary corrections. No local full suite claimed.
+
+## LOG-0175 — GOV-01 producer-approved closure candidate
+
+Producer explicitly accepted REVIEW LAB GOV-01c and authorized docs-only GOV-01 closure on 2026-12-08 (Asia/Taipei). Reviewed exact predecessor 3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c, tree f1c7e4cb984fdca2f47818a60c0a340b20fb611d; live PR #5 head, main a37bb1c45bfa6572e6c7e78b91539e583c1c4165, PLAY PR #6 c685fe68489d425cd9517c3bb5df0b53f57d80db independently rechecked unchanged. Actions 47816571748 jobs 146620155138 and 146620155560 completed success: exact checkout, strict typecheck, 779 core +10 push guard +10 governance +14 policy=813/813, zero fail/cancel/skip/todo, 122/122 core and 20/20 governance log blob hashes matched directly to complete immutable Git tree (142 checks including overlap); prior run/job metadata and linear history check passed; artifact 16060626894 outer SHA256 a6476d9af652443d4cd7bfc0c0358c46f975205df98bf2e39a2f648501eb36ec. No local rerun or independent artifact-byte rehash claimed. REV-001 closed (CI complete and exact evidence matched). Independent result PASS, no new P0/P1 governance blockers, REV-002–REV-006 deferred as P2/P3 debt per producer, original per-ID descriptions/severities unavailable in accessible report and not invented; recover original mapping before closing individual debts. GOV_REVIEW.md records review and actual producer confirmation; structured reviewEvidence binds immediate predecessor; role REVIEW, batchKind review, adoption counters remain zero; architecture/game-design cold-start evidence recorded. State governance accepted records producer's acceptance, not a claim that this new closure commit has passed CI; work.status pending-ci and V18.2 is conditionally next only after exact closure HEAD has full CI/log/count/blob verification. Until then no runtime work. This docs-only candidate does not change constitution, workflow, gameplay code, tests, main, PLAY or deployments. Existing P0/P1 release/debt gates remain. Next verify closure CI at actual new HEAD, then V18.2 detached validated legacy evidence and explicit schema 17/18 migration, preserved original bytes, exact assets/rights parity, no caller-supplied balances; no V18.3+ until prerequisites.

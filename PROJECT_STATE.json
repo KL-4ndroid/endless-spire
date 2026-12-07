@@ -6,11 +6,11 @@
     "pr": 5
   },
   "revision": {
-    "plan": 173,
-    "log": "LOG-0174"
+    "plan": 174,
+    "log": "LOG-0175"
   },
   "observed": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "main": "a37bb1c45bfa6572e6c7e78b91539e583c1c4165",
     "play": {
       "branch": "feature/playable-alpha",
@@ -27,10 +27,10 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "58ddc195d2592839d5429ca6b773f04ce5777329",
-    "tree": "8e05c68c063b418354f7dcab9abac290fd3048ae",
-    "run": 47792797033,
-    "job": 146538981209,
+    "commit": "3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c",
+    "tree": "f1c7e4cb984fdca2f47818a60c0a340b20fb611d",
+    "run": 47816571748,
+    "job": 146620155138,
     "core": 779,
     "guard": 10,
     "total": 789,
@@ -41,28 +41,48 @@
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16048638294,
-    "artifactSha256": "d45a6bcbc2b53604a5cc1d3ef515a61319895b286ce31a3e0a1186d26f35c9dc"
+    "artifact": 16060626894,
+    "artifactSha256": "a6476d9af652443d4cd7bfc0c0358c46f975205df98bf2e39a2f648501eb36ec"
   },
   "governance": {
-    "status": "review-required",
-    "reviewEvidence": null,
+    "status": "accepted",
+    "reviewEvidence": {
+      "kind": "cold-start",
+      "role": "REVIEW",
+      "commit": "3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c",
+      "result": "pass",
+      "report": "GOV_REVIEW.md",
+      "ownerConfirmation": "2026-12-08 (Asia/Taipei), explicit producer message in GOV-01c conversation: 以製作人身分，正式接受 REVIEW LAB 的 GOV-01c 獨立冷啟驗收報告。核准執行 GOV-01 正式治理結案。",
+      "findings": [
+        {
+          "severity": "P2",
+          "description": "REV-002 through REV-006 retained as open deferred P2/P3 technical debt per producer; original per-ID wording and individual severity are not available in the accessible report. P2 is a conservative tracking classification for this aggregate, not a reassignment of the original IDs. Recover exact original findings before closure."
+        },
+        {
+          "severity": "P2",
+          "description": "Governance self-check cannot authenticate reviewer/producer identity, independently classify repair vs feature, or substitute GitHub branch protection/cross-branch adoption; preserve independent review and producer authorization."
+        },
+        {
+          "severity": "P3",
+          "description": "GitHub Actions logs warn checkout/setup-node/upload-artifact v4 actions target deprecated Node 20 and run under Node 24; monitor compatible action upgrades separately; no workflow change in closure."
+        }
+      ]
+    },
     "lastVerified": {
-      "commit": "58ddc195d2592839d5429ca6b773f04ce5777329",
-      "run": 47792797033,
-      "job": 146538981717,
+      "commit": "3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c",
+      "run": 47816571748,
+      "job": 146620155560,
       "tests": 24,
       "tracked": 20,
       "matched": 20
     }
   },
   "work": {
-    "active": "GOV-01c",
-    "next": "GOV-01c",
+    "active": "V18.2",
+    "next": "V18.2",
     "resumeAfter": "V18.2",
-    "status": "review-required",
+    "status": "pending-ci",
     "blocked": [
-      "V18.2",
       "V18.3",
       "V18.4",
       "V18.5",
@@ -73,17 +93,59 @@
       "guard": 10,
       "governance": 24
     },
-    "role": "DIRECTOR",
-    "batchKind": "governance"
+    "role": "REVIEW",
+    "batchKind": "review"
   },
   "review": {
-    "architecture": "due-at-GOV-01c",
-    "gameDesign": "due-at-GOV-01c",
+    "architecture": "reviewed-at-GOV-01c",
+    "gameDesign": "reviewed-at-GOV-01c",
     "effectiveBatchesSinceAdoption": 0,
     "lastArchitectureBatch": 0,
     "lastGameDesignBatch": 0,
-    "architectureEvidence": null,
-    "gameDesignEvidence": null
+    "architectureEvidence": {
+      "kind": "architecture",
+      "role": "REVIEW",
+      "commit": "3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c",
+      "result": "pass",
+      "report": "GOV_REVIEW.md",
+      "ownerConfirmation": "2026-12-08 (Asia/Taipei), explicit producer message in GOV-01c conversation: 以製作人身分，正式接受 REVIEW LAB 的 GOV-01c 獨立冷啟驗收報告。核准執行 GOV-01 正式治理結案。",
+      "findings": [
+        {
+          "severity": "P2",
+          "description": "REV-002 through REV-006 retained as open deferred P2/P3 technical debt per producer; original per-ID wording and individual severity are not available in the accessible report. P2 is a conservative tracking classification for this aggregate, not a reassignment of the original IDs. Recover exact original findings before closure."
+        },
+        {
+          "severity": "P2",
+          "description": "Governance self-check cannot authenticate reviewer/producer identity, independently classify repair vs feature, or substitute GitHub branch protection/cross-branch adoption; preserve independent review and producer authorization."
+        },
+        {
+          "severity": "P3",
+          "description": "GitHub Actions logs warn checkout/setup-node/upload-artifact v4 actions target deprecated Node 20 and run under Node 24; monitor compatible action upgrades separately; no workflow change in closure."
+        }
+      ]
+    },
+    "gameDesignEvidence": {
+      "kind": "game-design",
+      "role": "REVIEW",
+      "commit": "3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c",
+      "result": "pass",
+      "report": "GOV_REVIEW.md",
+      "ownerConfirmation": "2026-12-08 (Asia/Taipei), explicit producer message in GOV-01c conversation: 以製作人身分，正式接受 REVIEW LAB 的 GOV-01c 獨立冷啟驗收報告。核准執行 GOV-01 正式治理結案。",
+      "findings": [
+        {
+          "severity": "P2",
+          "description": "REV-002 through REV-006 retained as open deferred P2/P3 technical debt per producer; original per-ID wording and individual severity are not available in the accessible report. P2 is a conservative tracking classification for this aggregate, not a reassignment of the original IDs. Recover exact original findings before closure."
+        },
+        {
+          "severity": "P2",
+          "description": "Governance self-check cannot authenticate reviewer/producer identity, independently classify repair vs feature, or substitute GitHub branch protection/cross-branch adoption; preserve independent review and producer authorization."
+        },
+        {
+          "severity": "P3",
+          "description": "GitHub Actions logs warn checkout/setup-node/upload-artifact v4 actions target deprecated Node 20 and run under Node 24; monitor compatible action upgrades separately; no workflow change in closure."
+        }
+      ]
+    }
   },
   "limits": {
     "jobMinutes": 30,
