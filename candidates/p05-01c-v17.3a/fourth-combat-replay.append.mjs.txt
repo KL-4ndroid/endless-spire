@@ -1,0 +1,62 @@
+// V17.3a: real V5 oracle plus detached fourth combat and pickup replay.
+import {replayFourthCombat,MAX_FOURTH_REPLAY_COMMANDS} from '../src/fourth-combat-replay.ts';
+let fourthReplayCache;
+function fourthReplayFixture(){
+ if(fourthReplayCache)return fourthReplayCache;
+ const rich=richClearFixture(),b={...rich,m:memory(rich.clearBytes)};
+ richPickup(b,[b.ordinary[0].fact.receiptId]);
+ const retired=commitSafeRetreat(b.m,thirdCommand(b,{kind:'retreat'}),b.c,100).state,terminal=b.m.read();
+ commitContinuationPublication(b.m,{...continuationRequest(retired.lifecycle,retired.claimRevision,null),expectedBytes:terminal},b.c,100);
+ const prepared=b.m.read();commitFourthCombatPublication(b.m,fourthPublicationCommand(b,prepared),b.c,100);
+ const bytes=b.m.read(),start=readFourthCombatPublication(bytes,b.c,100).start,l=start.native.journal.base.lifecycle;
+ const store=new MemoryLifecycleJournalStore(canonical(l),b.c),oracle={store,c:b.c},commands=[];
+ let selected;
+ for(let i=0;i<MAX_FOURTH_REPLAY_COMMANDS-1;i++){
+  const j=read(oracle),t=profileTowerSnapshot(j.save,b.c);
+  const entries=j.rewards.pending.entries.filter(e=>e.fact.kind==='kill');
+  const gear=entries.find(e=>e.equipment.length>0),gem=entries.find(e=>e.additional.some(x=>x.kind==='gem'));
+  if(gear&&gem){selected=[...new Set([gear.fact.receiptId,gem.fact.receiptId])].sort();break;}
+  if(t.phase!=='fighting')break;
+  const a=command(t);commands.push({kind:'gameplay',profileId:l.save.profileId,sourceRevision:j.save.revision,claimRevision:start.claimRevision,action:a});
+  const r=apply(oracle,a);
+  assert.notEqual(profileTowerSnapshot(r.journal.save,b.c).phase,'defeated','fourth replay fixture must survive');
+ }
+ assert.ok(selected,'actual fourth-run gear and gem not found in bounded oracle');
+ const final=read(oracle),entries=selected.map(id=>final.rewards.pending.entries.find(e=>e.fact.receiptId===id));
+ const pickup={kind:'pickup',profileId:l.save.profileId,sourceRevision:final.save.revision,claimRevision:start.claimRevision,receiptIds:selected};
+ return fourthReplayCache={b,bytes,start,commands,final,entries,pickup};
+}
+test('V17.3a real fourth combat and pickup retain three historical scopes and add exact gear gems and resources',()=>{
+ const {b,bytes,start,commands,final,entries,pickup}=fourthReplayFixture(),w=b.m.writes();
+ assert.ok(commands.length>0);assert.ok(start.claims.length>=3);
+ const fighting=replayFourthCombat(bytes,commands,b.c,100).state;
+ assert.deepEqual(fighting.native.journal.base.lifecycle,final);
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(fighting[k],start[k]);
+ const r=replayFourthCombat(bytes,[...commands,pickup],b.c,100),s=r.state;
+ assert.deepEqual(s.native.journal.base.lifecycle,final);
+ assert.equal(s.claimRevision,start.claimRevision+1);assert.equal(r.pickupAck.claimRevision,s.claimRevision);
+ const newItems=entries.flatMap(e=>e.equipment.map(x=>x.item)),newGems=entries.flatMap(e=>e.additional.filter(x=>x.kind==='gem').map(x=>x.gem));
+ assert.ok(newItems.length>0&&newGems.length>0);
+ const oldItems=[...start.inventory.equipment.items,...start.inventory.stash],allItems=[...s.inventory.equipment.items,...s.inventory.stash];
+ assert.equal(allItems.length,oldItems.length+newItems.length);
+ for(const item of [...oldItems,...newItems])assert.deepEqual(allItems.find(x=>x.id===item.id),item);
+ assert.deepEqual(s.inventory.gems,[...start.inventory.gems,...newGems]);
+ const resources={...start.resources};for(const e of entries)for(const a of e.additional)if(a.kind==='resource')resources[a.resource]=(resources[a.resource]??0)+a.amount;
+ assert.deepEqual(s.resources,resources);assert.equal(s.claims.length,start.claims.length+pickup.receiptIds.length);
+ for(const claim of start.claims)assert.deepEqual(s.claims.find(x=>x.receiptId===claim.receiptId),claim);
+ assert.ok(pickup.receiptIds.every(id=>s.claims.some(x=>x.receiptId===id)&&!s.remainingActiveReceiptIds.includes(id)));
+ assert.deepEqual(s.remainingArchivedReceiptIds,start.remainingArchivedReceiptIds);
+ assert.equal(b.m.read(),bytes);assert.equal(b.m.writes(),w);
+});
+test('V17.3a detached replay rejects historical claims, stale identity, deferred actions and duplicate pickup',()=>{
+ const {b,bytes,start,commands,pickup}=fourthReplayFixture(),w=b.m.writes();
+ const head={kind:'pickup',profileId:pickup.profileId,sourceRevision:start.native.journal.base.revision,claimRevision:start.claimRevision};
+ assert.ok(start.expiredOrdinaryIds.length>0);
+ for(const id of [start.claims[0].receiptId,start.claims.at(-1).receiptId,start.expiredOrdinaryIds[0]])assert.throws(()=>replayFourthCombat(bytes,[{...head,receiptIds:[id]}],b.c,100),/historical or unavailable/);
+ assert.throws(()=>replayFourthCombat(bytes,[{...commands[0],profileId:'wrong'}],b.c,100));
+ assert.throws(()=>replayFourthCombat(bytes,[{...commands[0],sourceRevision:0}],b.c,100),/stale revision/);
+ assert.throws(()=>replayFourthCombat(bytes,[{...commands[0],action:{kind:'advance'}}],b.c,100),/not enabled/);
+ assert.throws(()=>replayFourthCombat(bytes,Array(MAX_FOURTH_REPLAY_COMMANDS+1).fill(commands[0]),b.c,100),/capacity/);
+ assert.throws(()=>replayFourthCombat(bytes,[...commands,pickup,{...pickup,claimRevision:pickup.claimRevision+1}],b.c,100),/historical or unavailable/);
+ assert.equal(b.m.read(),bytes);assert.equal(b.m.writes(),w);
+});
