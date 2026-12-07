@@ -12,3 +12,5 @@
 | C08 Presentation | readonly snapshot/事件 → 畫面；玩家輸入 → 合法命令 | UI/Phaser 不另算傷害/獎勵、不丟 tick；PLAY 現用舊 pinned core，升級需明確驗證；[UI](docs/UI_UX.md) |
 | C09 Balance | 同核心/內容版本/seed/策略 → 指標 | 不用 DPS 或通過率代替遊戲樂趣；[Balance](docs/BALANCE_RULES.md) |
 跨契約改動：先列相依、版本/遷移影響、舊呼叫者相容性及測試；由對應角色與 REVIEW LAB 審查。只讀分析不需要修改權；超出已授權範圍需製作人裁決。候選不得自行接入正式寫入或 PLAY。
+
+LOG-0176 C06/C07 candidate: validateLegacyHistory accepts only canonical schema 17/18 bytes; migration reconstructs validated replay and independently compares generic ownership projection. Schema 19 flat fields (schemaVersion, legacySchema, source, request, commands) recover exact original canonical legacy bytes; no caller balances. Explicit whole-record CAS/retry only; separate real backup and IndexedDB gates remain; no new runtime writer or relaxed replay bounds.

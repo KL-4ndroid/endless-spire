@@ -400,3 +400,6 @@ GOV-01b.2 formal acceptance at exact 58ddc195d2592839d5429ca6b773f04ce5777329, t
 
 ## 2026-12-08 — LOG-0175 GOV-01 closure candidate
 - Record accepted independent GOV-01c report and explicit producer approval; retain REV-002–REV-006 as deferred technical debt; exact closure CI pending, no gameplay change or V18.2 implementation before verification.
+
+## 2026-12-08 — LOG-0176
+- GOV-01 formal closure 813/813; V18.2 flat validated schema 17/18 migration anchor and CAS candidate, four new regression tests, full CI pending.

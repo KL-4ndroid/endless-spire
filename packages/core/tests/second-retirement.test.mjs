@@ -1258,3 +1258,55 @@ test('V18.1 generic projection rejects cross-run, duplicate historical receipt a
  assert.throws(()=>projectMultiRunAssets({...start,claimRevision:Number.MAX_SAFE_INTEGER},canonical(next.native.envelope),b.c,100),/revision overflow/);
  assert.throws(()=>projectMultiRunAssets({...start,expiredOrdinaryIds:[...start.expiredOrdinaryIds,pickup.receiptIds[0]]},canonical(next.native.envelope),b.c,100),/duplicate or expired/);
 });
+
+ // V18.2 bounded flat migration: reuse actual four-run fixtures, not caller balances.
+import {MULTI_RUN_MIGRATION_SCHEMA,validateLegacyHistory,planMultiRunMigration,readMultiRunMigration,commitMultiRunMigration} from '../src/multi-run-migration.ts';
+test('V18.2 schema 17 legacy anchor migrates without changing assets or rights and reconstructs exact source',()=>{
+ const {b,bytes,start}=fourthReplayFixture(),m=memory(bytes);
+ const evidence=validateLegacyHistory(bytes,b.c,100);
+ assert.equal(evidence.legacySchema,17);assert.equal(evidence.originalBytes,bytes);assert.deepEqual(evidence.state,start);
+ const planned=planMultiRunMigration(bytes,b.c,100);assert.equal(m.writes(),0);
+ const r=commitMultiRunMigration(m,{expectedBytes:bytes},b.c,100);
+ assert.equal(r.status,'migrated');assert.equal(m.writes(),1);assert.deepEqual(r.migration,planned);
+ const raw=JSON.parse(m.read());assert.equal(raw.schemaVersion,MULTI_RUN_MIGRATION_SCHEMA);assert.equal(raw.legacySchema,17);
+ assert.deepEqual(raw.commands,[]);assert.equal(raw.source,JSON.parse(bytes).source);
+ const cold=readMultiRunMigration(m.read(),b.c,100);assert.deepEqual(cold,planned);
+ assert.equal(cold.originalBytes,bytes);assert.deepEqual(cold.state,start);
+ assert.equal(commitMultiRunMigration(m,{expectedBytes:bytes},b.c,100).status,'already-migrated');assert.equal(m.writes(),1);
+});
+test('V18.2 schema 18 actual pickup migrates with exact legacy bytes, gear, gems, resources and receipt partition',()=>{
+ const {b,bytes,commands,pickup}=fourthReplayFixture();
+ const source=canonical({...JSON.parse(bytes),schemaVersion:FOURTH_COMBAT_SAVE_SCHEMA,commands:[...commands,pickup]});
+ const oracle=readFourthCombatSave(source,b.c,100).state,m=memory(source);
+ const r=commitMultiRunMigration(m,{expectedBytes:source},b.c,100);
+ assert.equal(r.status,'migrated');assert.equal(m.writes(),1);assert.equal(r.migration.originalBytes,source);
+ assert.deepEqual(r.migration.state,oracle);
+ const raw=JSON.parse(m.read());assert.equal(raw.legacySchema,18);assert.equal(raw.source,JSON.parse(source).source);
+ assert.deepEqual(raw.commands,[...commands,pickup]);assert.deepEqual(Object.keys(raw).sort(),['commands','legacySchema','request','schemaVersion','source']);
+ const cold=readMultiRunMigration(m.read(),b.c,100);
+ assert.deepEqual(cold.state,oracle);assert.equal(cold.originalBytes,source);
+ assert.ok(pickup.receiptIds.every(id=>cold.state.claims.some(x=>x.receiptId===id)&&!cold.state.remainingActiveReceiptIds.includes(id)));
+});
+test('V18.2 rejects forged legacy history, caller balances, malformed and recursive migration records',()=>{
+ const {b,bytes,commands}=fourthReplayFixture(),m=memory(bytes),raw=JSON.parse(bytes);
+ for(const bad of [{...raw,resources:{gold:999999}},{...raw,schemaVersion:18,commands:[]},{...raw,schemaVersion:18,commands:[{...commands[0],sourceRevision:0}]}])
+  assert.throws(()=>validateLegacyHistory(canonical(bad),b.c,100));
+ assert.throws(()=>validateLegacyHistory(' '+bytes,b.c,100),/canonical/);
+ const next=planMultiRunMigration(bytes,b.c,100).bytes,n=JSON.parse(next);
+ for(const bad of [{...n,inventory:{}},{...n,legacySchema:19},{...n,legacySchema:18},{...n,source:next},{...n,commands:[commands[0]]}])
+  assert.throws(()=>readMultiRunMigration(canonical(bad),b.c,100));
+ assert.throws(()=>readMultiRunMigration(' '+next,b.c,100),/canonical/);
+ assert.throws(()=>commitMultiRunMigration(m,{expectedBytes:bytes,resources:{gold:999}},b.c,100),/request/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+});
+test('V18.2 migration CAS conflict preserves original and lost acknowledgement retries exactly once',()=>{
+ const {b,bytes}=fourthReplayFixture(),m=memory(bytes),q={expectedBytes:bytes};
+ assert.throws(()=>commitMultiRunMigration({...m,compareAndSwap:()=>false},q,b.c,100),/conflict/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+ const lost={...m,compareAndSwap:(a,z)=>{assert.ok(m.compareAndSwap(a,z));throw Error('migration lost ack');}};
+ assert.throws(()=>commitMultiRunMigration(lost,q,b.c,100),/lost ack/);
+ const after=m.read(),r=commitMultiRunMigration(m,q,b.c,100);
+ assert.equal(r.status,'already-migrated');assert.equal(m.writes(),1);
+ assert.equal(r.migration.originalBytes,bytes);assert.equal(m.read(),after);
+ assert.throws(()=>commitMultiRunMigration(m,{expectedBytes:'{}'},b.c,100));assert.equal(m.read(),after);
+});

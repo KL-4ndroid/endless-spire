@@ -11,3 +11,5 @@
 | PLAY LAB（另一分支） | apps/web/src/core/adapter.ts, runtime/, main.tsx, build-panel.tsx | pinned TowerRun snapshot/command，Phaser 只呈現；session-only，未接上最新持久化 |
 | 工具/驗收 | packages/core/tests, scripts, .github/workflows/core-recovery.yml；PLAY 專用 workflow | 完整測試、純核心與實機 gate 分開，不把候選當正式 |
 資料流：玩家命令 → 可信 Build/Run → 核心 tick/事件 → settlement facts → 待領權利 → 原子交易 → 永久帳本/存檔 → readonly snapshot → UI。存檔重載驗證同一權威，不重新發獎。此圖是索引，不是逐 import graph 的形式證明。改邊界前須查實際程式與 [SYSTEM_CONTRACTS](SYSTEM_CONTRACTS.md)；禁止無理由平行權威與複製舊架構。
+
+LOG-0176: multi-run-migration.ts (candidate) depends on fourth-combat-save/publication, multi-run-assets, checkpoint and ProfileAtomicStore. It verifies canonical old history and projects assets, then explicitly migrates to a flat schema 19 anchor. No gameplay command writer or new payout authority; not durable browser storage.

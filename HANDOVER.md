@@ -20,3 +20,6 @@ GOV-01a/b passed 813/813 at the verified baseline in PROJECT_STATE.json. Current
 
 ## GOV-01 closure candidate (LOG-0175; supersedes dated LOG-0174 task status)
 Producer accepted the independent review in GOV_REVIEW.md. PROJECT_STATE governance accepted records producer acceptance; work.status pending-ci records this docs-only closure candidate at submission. Do not resume V18.2 until live exact closure HEAD, full core/guard/governance CI (779+10+10+14=813), strict typecheck, zero fail/cancel/skip/todo and Git tree/log blob parity are independently confirmed. No additional governance phase is required; upon verified success the unique next task is V18.2, and the next authorized CORE batch records the verified closure evidence. On pending/failure do not implement gameplay. REV-002–REV-006 remain open P2/P3 deferred debt; no original gate removed. Main/PLAY integration or constitution edits remain separately authorized.
+
+## LOG-0176 — GOV-01 closed; CORE resumes
+Closure exact 65d940dc286065b5f0d64eb32f96b8e2cb7f87c8 / Actions 47870400977 fully verified 813/813 and 122/122 +20/20 blob parity. V18.2 is now active; first CORE feature candidate pending exact CI expected 817. Preserve all original gates; no V18.3 until V18.2 acceptance. Current state and live refs take precedence over dated entries.
