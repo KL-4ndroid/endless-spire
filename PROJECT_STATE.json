@@ -6,8 +6,8 @@
     "pr": 5
   },
   "revision": {
-    "plan": 176,
-    "log": "LOG-0177"
+    "plan": 177,
+    "log": "LOG-0178"
   },
   "observed": {
     "date": "2026-12-08",
@@ -27,22 +27,40 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "65d940dc286065b5f0d64eb32f96b8e2cb7f87c8",
-    "tree": "81556cb46aa6acd15e2c8eaf8b7d565b50ee463f",
-    "run": 47870400977,
-    "job": 146807989560,
-    "core": 779,
+    "commit": "eba748e65a589e94d14d43a9523a2e5af1ee5f9b",
+    "tree": "1d0f729338ff3a33c65e7a9e91e63f34b1cb4e34",
+    "run": 47888540653,
+    "job": 146872131699,
+    "core": 783,
     "guard": 10,
-    "total": 789,
-    "tracked": 122,
-    "matched": 122,
+    "total": 793,
+    "tracked": 123,
+    "matched": 123,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16082354510,
-    "artifactSha256": "5687036e222d7c2ffd66666fd59ed15b60fd39cd25bbf3332aa6e4ac51d6863f"
+    "artifact": 16092505312,
+    "artifactSha256": "04d8f0d5b4a2f351aa37461b4cd2c70d53eb5698cd4dd3c08cf197093e34b1e1",
+    "shards": [
+      {
+        "job": 146872131699,
+        "name": "core-baseline",
+        "core": 715,
+        "files": 57,
+        "tracked": 123,
+        "matched": 123
+      },
+      {
+        "job": 146872132321,
+        "name": "core-retirement",
+        "core": 68,
+        "files": 1,
+        "tracked": 123,
+        "matched": 123
+      }
+    ]
   },
   "governance": {
     "status": "accepted",
@@ -69,21 +87,25 @@
       ]
     },
     "lastVerified": {
-      "commit": "65d940dc286065b5f0d64eb32f96b8e2cb7f87c8",
-      "run": 47870400977,
-      "job": 146807988851,
+      "commit": "eba748e65a589e94d14d43a9523a2e5af1ee5f9b",
+      "run": 47888540653,
+      "job": 146872132291,
       "tests": 24,
       "tracked": 20,
       "matched": 20
+    },
+    "reviewEvidenceSupplement": {
+      "report": "GOV_REVIEW.md",
+      "log": "LOG-0178",
+      "source": "Producer-provided original GOV-01c REVIEW LAB report in this conversation; per-ID wording recovered; no change to original acceptance."
     }
   },
   "work": {
-    "active": "V18.2",
-    "next": "V18.2",
+    "active": "V18.3",
+    "next": "V18.3",
     "resumeAfter": "V18.2",
     "status": "pending-ci",
     "blocked": [
-      "V18.3",
       "V18.4",
       "V18.5",
       "V19"
@@ -94,7 +116,7 @@
       "governance": 24
     },
     "role": "CORE",
-    "batchKind": "repair"
+    "batchKind": "docs"
   },
   "review": {
     "architecture": "reviewed-at-GOV-01c",

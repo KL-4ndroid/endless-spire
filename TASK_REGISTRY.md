@@ -32,3 +32,5 @@ LOG-0175: GOV-01c independent review PASS and producer confirmation recorded in 
 LOG-0176: GOV-01 formally closed with exact closure CI; V18.2 active, validated flat legacy migration candidate awaiting full CI. V18.3+ blocked until V18.2 exit criteria met.
 
 LOG-0177: V18.2 repair after #711 diagnostic assertion and 30min cancellation; full disjoint 58-file CI, 817 expected. V18.3+ blocked.
+
+LOG-0178: V18.2 pure-core accepted at eba748e with complete 817/817; V18.3 is sole next task after current docs checkpoint CI. V18.4–V19 blocked. Durable backup/IndexedDB/release gates remain. Original REV-002–006 exact findings recovered, all deferred.

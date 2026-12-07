@@ -28,3 +28,16 @@ Producer instructed REV-002 through REV-006 remain open P2/P3 follow-up debt, ou
 Known limitations separately recorded (no guessed ID mapping): identity/repair classification/policy self-modification and branch protection are not guaranteed by CI; cross-branch adoption and review cadence remain future gates; action runtime deprecation warning is maintenance, not a failing test. TD-10 cold-start evidence and producer approval now exist; closure CI pending and periodic/cross-branch obligations remain. TD-01–TD-09 and original release gates remain unchanged.
 
 TD-08 update LOG-0177: run 47880046112 hit 30min core limit; split exact tracked core files 57+1 on inventory PR only, no reduction, both strict typecheck, original guard/archive plus governance. All three jobs must succeed; awaiting evidence. TD-02 diagnostic p95 113.1ms (not V18 end-to-end), target unmet.
+
+## LOG-0178 — Original review finding details recovered
+Source: original GOV-01c REVIEW LAB PENDING report provided verbatim by the producer in this conversation; previous closure recorded the identifiers but did not have the individual wording. This supplement does not alter the reviewed SHA, original producer approval or final PASS. REV-001 was resolved by the verified CI as recorded above. The remaining findings stay open/deferred:
+| ID | Original severity | Original finding | Follow-up (not part of GOV-01) |
+|---|---|---|---|
+| REV-002 | P2 | 歷史文件存在過期指示 | Mark historical sections as such; preserve original history; verify live refs remain authoritative. DIRECTOR. |
+| REV-003 | P2 | PLAY 觀測證據較舊 | Refresh observation only after live PLAY evidence verification; do not modify PLAY branch. DIRECTOR/PLAY. |
+| REV-004 | P2 | 治理驗證並非權限強制隔離 | Preserve producer approval and independent review; separately consider actual branch protection with explicit authorization. DIRECTOR/REVIEW. |
+| REV-005 | P2 | 政策自我修改與任務順序限制 | Require independent scope/classification and policy-change review; no claim CI proves authorization. DIRECTOR/REVIEW. |
+| REV-006 | P3 | CI Action 執行環境警告 | Separately verify compatible action/runtime upgrades and all existing CI gates. CORE tooling. |
+No finding closed by this transcription. Original report noted latest PLAY run 47006503288 with four successful jobs at then-observed HEAD, without full test-count/blob recheck; this historical observation is not a new live PLAY acceptance claim.
+
+TD-08 LOG-0178: disjoint CI restored full acceptance; retain 30-minute job cap and complete coverage. TD-02 diagnostic p95 109.3ms, budget unmet.

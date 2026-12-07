@@ -29,3 +29,14 @@ The three governance commits after V18.1 ff63e6f44cdcf224049093c5259ce98cc8bdc39
 Producer also directed preservation of REV-002–REV-006, full CI/count/blob acceptance, no governance expansion, constitution change, lowered acceptance standards or effects on other branches. This is a record of explicit user authorization, not independently cryptographically authenticated human identity.
 ## Closure and next gate
 The independent review was read-only. The authorized closure is docs-only and binds reviewEvidence.commit to the immediate predecessor 3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c. All original release and dependency gates remain. Formal closure is conditional on live exact closure HEAD CI success and full logs/count/blob parity (813 expected), then V18.2 only: trusted detached legacy evidence, explicit schema 17/18 migration, original bytes backup and exact asset/rights parity; no caller balances or premature V18.3+. No main/PLAY change, merge, deployment, constitution change or runtime work. CI status of the closure commit is not yet verified at time of writing. A new session must fetch live evidence, not treat this record as proof of its own CI.
+
+## LOG-0178 — Original review finding details recovered
+Source: original GOV-01c REVIEW LAB PENDING report provided verbatim by the producer in this conversation; previous closure recorded the identifiers but did not have the individual wording. This supplement does not alter the reviewed SHA, original producer approval or final PASS. REV-001 was resolved by the verified CI as recorded above. The remaining findings stay open/deferred:
+| ID | Original severity | Original finding | Follow-up (not part of GOV-01) |
+|---|---|---|---|
+| REV-002 | P2 | 歷史文件存在過期指示 | Mark historical sections as such; preserve original history; verify live refs remain authoritative. DIRECTOR. |
+| REV-003 | P2 | PLAY 觀測證據較舊 | Refresh observation only after live PLAY evidence verification; do not modify PLAY branch. DIRECTOR/PLAY. |
+| REV-004 | P2 | 治理驗證並非權限強制隔離 | Preserve producer approval and independent review; separately consider actual branch protection with explicit authorization. DIRECTOR/REVIEW. |
+| REV-005 | P2 | 政策自我修改與任務順序限制 | Require independent scope/classification and policy-change review; no claim CI proves authorization. DIRECTOR/REVIEW. |
+| REV-006 | P3 | CI Action 執行環境警告 | Separately verify compatible action/runtime upgrades and all existing CI gates. CORE tooling. |
+No finding closed by this transcription. Original report noted latest PLAY run 47006503288 with four successful jobs at then-observed HEAD, without full test-count/blob recheck; this historical observation is not a new live PLAY acceptance claim.
