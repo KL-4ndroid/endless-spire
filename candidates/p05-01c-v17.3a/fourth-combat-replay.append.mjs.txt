@@ -3,26 +3,48 @@ import {replayFourthCombat,MAX_FOURTH_REPLAY_COMMANDS} from '../src/fourth-comba
 let fourthReplayCache;
 function fourthReplayFixture(){
  if(fourthReplayCache)return fourthReplayCache;
- const rich=richClearFixture(),b={...rich,m:memory(rich.clearBytes)};
- richPickup(b,[b.ordinary[0].fact.receiptId]);
- const retired=commitSafeRetreat(b.m,thirdCommand(b,{kind:'retreat'}),b.c,100).state,terminal=b.m.read();
- commitContinuationPublication(b.m,{...continuationRequest(retired.lifecycle,retired.claimRevision,null),expectedBytes:terminal},b.c,100);
- const prepared=b.m.read();commitFourthCombatPublication(b.m,fourthPublicationCommand(b,prepared),b.c,100);
- const bytes=b.m.read(),start=readFourthCombatPublication(bytes,b.c,100).start,l=start.native.journal.base.lifecycle;
- const store=new MemoryLifecycleJournalStore(canonical(l),b.c),oracle={store,c:b.c},commands=[];
- let selected;
- for(let i=0;i<MAX_FOURTH_REPLAY_COMMANDS-1;i++){
-  const j=read(oracle),t=profileTowerSnapshot(j.save,b.c);
-  const entries=j.rewards.pending.entries.filter(e=>e.fact.kind==='kill');
-  const gear=entries.find(e=>e.equipment.length>0),gem=entries.find(e=>e.additional.some(x=>x.kind==='gem'));
-  if(gear&&gem){selected=[...new Set([gear.fact.receiptId,gem.fact.receiptId])].sort();break;}
-  if(t.phase!=='fighting')break;
-  const a=command(t);commands.push({kind:'gameplay',profileId:l.save.profileId,sourceRevision:j.save.revision,claimRevision:start.claimRevision,action:a});
-  const r=apply(oracle,a);
-  assert.notEqual(profileTowerSnapshot(r.journal.save,b.c).phase,'defeated','fourth replay fixture must survive');
+ // The former fixed third-clear seed could produce NO gem in fourth 1F.
+ // Try a small set of legal third-restart seeds with independently observed
+ // fourth-run loot. Probe actual V5 combat first, not fabricated receipts or
+ // forced drop chances. Only publish the selected real third/fourth history.
+ const rich=richThirdFixture(),dead=rich.d.terminal.lifecycle,c=rich.c;
+ let selectedPlan;
+ for(const seed of [20,6,1,3]){
+  const third=probeRun(dead,c,seed,false);
+  if(!third)continue;
+  const oracle={c,store:new MemoryLifecycleJournalStore(canonical(third.final),c)};
+  apply(oracle,{kind:'retreat'});const started=apply(oracle,{kind:'start'}).journal;
+  const actions=[];
+  for(let i=0;i<MAX_FOURTH_REPLAY_COMMANDS-1;i++){
+   const j=read(oracle),t=profileTowerSnapshot(j.save,c);
+   const entries=j.rewards.pending.entries.filter(e=>e.fact.kind==='kill');
+   const gear=entries.find(e=>e.equipment.length>0),gem=entries.find(e=>e.additional.some(x=>x.kind==='gem'));
+   if(gear&&gem){
+    const ids=[...new Set([gear.fact.receiptId,gem.fact.receiptId])].sort();
+    selectedPlan={third,started,actions,final:j,ids};break;
+   }
+   if(t.phase!=='fighting')break;
+   const action=command(t);actions.push(action);apply(oracle,action);
+  }
+  if(selectedPlan)break;
  }
- assert.ok(selected,'actual fourth-run gear and gem not found in bounded oracle');
- const final=read(oracle),entries=selected.map(id=>final.rewards.pending.entries.find(e=>e.fact.receiptId===id));
+ assert.ok(selectedPlan,'no actual fourth-run gear and gem after four legal third restart seeds');
+ const m=memory(canonical(rich.d.envelope)),b={...rich,m};
+ const restarted=commitSecondRestart(m,{kind:'gameplay',profileId:b.profileId,sourceRevision:dead.save.revision,claimRevision:rich.d.claimRevision,action:{kind:'restart',seed:selectedPlan.third.seed}},c,100).state;
+ activateThirdScopeJournal(m,b.profileId,restarted.terminal.lifecycle.save.revision,restarted.claimRevision,c,100);
+ for(const action of selectedPlan.third.actions)thirdRun(b,thirdCommand(b,action));
+ const cleared=readThird(b),clearLifecycle=cleared.current.journal.base.lifecycle;
+ assert.deepEqual(clearLifecycle,selectedPlan.third.final);
+ const ordinary=clearLifecycle.rewards.pending.entries.filter(e=>e.fact.kind==='kill'&&cleared.remainingActiveReceiptIds.includes(e.fact.receiptId));
+ assert.ok(ordinary.length>=2);
+ richPickup(b,[ordinary[0].fact.receiptId]);
+ const retired=commitSafeRetreat(m,thirdCommand(b,{kind:'retreat'}),c,100).state,terminal=m.read();
+ commitContinuationPublication(m,{...continuationRequest(retired.lifecycle,retired.claimRevision,null),expectedBytes:terminal},c,100);
+ const prepared=m.read();commitFourthCombatPublication(m,fourthPublicationCommand(b,prepared),c,100);
+ const bytes=m.read(),start=readFourthCombatPublication(bytes,c,100).start,l=start.native.journal.base.lifecycle;
+ assert.deepEqual(l,selectedPlan.started);
+ const commands=selectedPlan.actions.map((action,i)=>({kind:'gameplay',profileId:l.save.profileId,sourceRevision:l.save.revision+i,claimRevision:start.claimRevision,action}));
+ const final=selectedPlan.final,selected=selectedPlan.ids,entries=selected.map(id=>final.rewards.pending.entries.find(e=>e.fact.receiptId===id));
  const pickup={kind:'pickup',profileId:l.save.profileId,sourceRevision:final.save.revision,claimRevision:start.claimRevision,receiptIds:selected};
  return fourthReplayCache={b,bytes,start,commands,final,entries,pickup};
 }
