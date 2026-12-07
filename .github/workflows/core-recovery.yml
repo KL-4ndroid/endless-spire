@@ -40,3 +40,55 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
+  core-candidate:
+    needs: core-baseline
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.5-inventory'
+    name: core-candidate-${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [retirement, remaining]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify exact candidate checkout
+        run: |
+          git rev-parse HEAD
+          git diff --exit-code
+          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v18.1
+      - name: Install pinned TypeScript
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - name: Verify isolated V18.1 overlay
+        run: |
+          test "$(git hash-object candidates/p05-01c-v18.1/multi-run-assets.ts.txt)" = "c513b0efba1fe0b02522665d1ea10af673469581"
+          test "$(git hash-object candidates/p05-01c-v18.1/multi-run-assets.append.mjs.txt)" = "05cb7f1b276a0466e4e0c6621a2b198e151bb1af"
+          git hash-object candidates/p05-01c-v18.1/multi-run-assets.ts.txt candidates/p05-01c-v18.1/multi-run-assets.append.mjs.txt
+          cp candidates/p05-01c-v18.1/multi-run-assets.ts.txt packages/core/src/multi-run-assets.ts
+          cat candidates/p05-01c-v18.1/multi-run-assets.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
+          test "$(git hash-object packages/core/src/multi-run-assets.ts)" = "c513b0efba1fe0b02522665d1ea10af673469581"
+          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "63056c9de69786eb17fd423b3ada255820b33753"
+          git hash-object packages/core/src/multi-run-assets.ts packages/core/tests/second-retirement.test.mjs
+          git diff --check
+          npm run typecheck
+      - name: Run all tests in retirement file
+        if: matrix.shard == 'retirement'
+        run: node --experimental-strip-types --test packages/core/tests/second-retirement.test.mjs
+      - name: Run all other core tests and guard
+        if: matrix.shard == 'remaining'
+        shell: bash
+        run: |
+          files=()
+          for file in packages/core/tests/*.test.mjs; do
+            if [[ "$file" != packages/core/tests/second-retirement.test.mjs ]]; then files+=("$file"); fi
+          done
+          test "${#files[@]}" -gt 0
+          printf '%s\n' "${files[@]}"
+          node --experimental-strip-types --test "${files[@]}"
+          npm run test:push-docs
