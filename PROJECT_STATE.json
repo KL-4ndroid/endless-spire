@@ -6,8 +6,8 @@
     "pr": 5
   },
   "revision": {
-    "plan": 172,
-    "log": "LOG-0173"
+    "plan": 173,
+    "log": "LOG-0174"
   },
   "observed": {
     "date": "2026-12-07",
@@ -27,40 +27,40 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "19cc0a310220594fa71cd20323f1d9dbd7731622",
-    "tree": "d174ff03a2b5e5908e9cde0c69626d3e61656fb5",
-    "run": 47783420412,
-    "job": 146507630502,
+    "commit": "58ddc195d2592839d5429ca6b773f04ce5777329",
+    "tree": "8e05c68c063b418354f7dcab9abac290fd3048ae",
+    "run": 47792797033,
+    "job": 146538981209,
     "core": 779,
     "guard": 10,
     "total": 789,
-    "tracked": 120,
-    "matched": 120,
+    "tracked": 122,
+    "matched": 122,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16043574029,
-    "artifactSha256": "02423af7e5eff3e51f7533e867034af5f44aa4ff00f39296927f74e44ae207e7"
+    "artifact": 16048638294,
+    "artifactSha256": "d45a6bcbc2b53604a5cc1d3ef515a61319895b286ce31a3e0a1186d26f35c9dc"
   },
   "governance": {
-    "status": "pending-ci",
+    "status": "review-required",
     "reviewEvidence": null,
     "lastVerified": {
-      "commit": "19cc0a310220594fa71cd20323f1d9dbd7731622",
-      "run": 47783420412,
-      "job": 146507630712,
-      "tests": 10,
-      "tracked": 18,
-      "matched": 18
+      "commit": "58ddc195d2592839d5429ca6b773f04ce5777329",
+      "run": 47792797033,
+      "job": 146538981717,
+      "tests": 24,
+      "tracked": 20,
+      "matched": 20
     }
   },
   "work": {
-    "active": "GOV-01b",
+    "active": "GOV-01c",
     "next": "GOV-01c",
     "resumeAfter": "V18.2",
-    "status": "pending-ci",
+    "status": "review-required",
     "blocked": [
       "V18.2",
       "V18.3",

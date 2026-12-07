@@ -24,3 +24,5 @@
 PR #6 獨立，讀該 branch 的 apps/web/PLAY_LAB.md、ALPHA_ACCEPTANCE.md 與該分支最新 plan/log。PLAY 工作狀態只由其實際 head/CI 及文件判定；CORE 不覆寫、不要把兩分支本地 LOG 編號當全局唯一。合併或同步規格需製作人授權。
 
 GOV-01b.2 (substep of GOV-01b): verify additional policy tests, exact Git history checks and previous Actions run/job metadata; all 813 expected tests across separate suites. GOV-01c requires independent new-window report and producer confirmation. No gameplay resume before accepted.
+
+LOG-0174: GOV-01a/b exact baseline accepted 813/813. GOV-01c is the sole active/next task; status review-required, state-transition CI pending. V18.2 remains blocked until independent cold-start, explicit producer confirmation, documented acceptance and CI.
