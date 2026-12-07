@@ -68,7 +68,7 @@ function project(anchor:PublishedFourthCombat,current:NativeClaimJournal,c:Profi
  return {native:current,inventory,resources,claims,claimRevision,remainingActiveReceiptIds,remainingArchivedReceiptIds,expiredOrdinaryIds:sorted(prior.expiredOrdinaryIds)};
 }
 export function replayFourthCombat(bytes:string,commands:readonly NativeCommand[],c:ProfileContent,cap:number):ReplayResult{
- check(Array.isArray(commands)&&commands.length<=MAX_FOURTH_REPLAY_COMMANDS,'fourth replay command capacity');
+ check(Array.isArray(commands as unknown)&&commands.length<=MAX_FOURTH_REPLAY_COMMANDS,'fourth replay command capacity');
  const anchor=readFourthCombatPublication(bytes,c,cap),prior=anchor.start,offset=prior.claimRevision;
  const m=scratch(canonical(prior.native.envelope));
  let state=project(anchor,prior.native,c,cap),receipts:readonly Receipt[]=[],pickupAck:ClaimAck|null=null;

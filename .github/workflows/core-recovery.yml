@@ -62,12 +62,12 @@ jobs:
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
       - name: Verify isolated V17.3a fourth-combat replay
         run: |
-          test "$(git hash-object candidates/p05-01c-v17.3a/fourth-combat-replay.ts.txt)" = "fba9889ab98399990cdb6efdc95f7cb6f5506274"
+          test "$(git hash-object candidates/p05-01c-v17.3a/fourth-combat-replay.ts.txt)" = "23cf9bbaa71aeb732d654b12a91b11d49688d571"
           test "$(git hash-object candidates/p05-01c-v17.3a/fourth-combat-replay.append.mjs.txt)" = "de6fbbb0992e08ef4d1df547858d3d94093ca88b"
           git hash-object candidates/p05-01c-v17.3a/fourth-combat-replay.ts.txt candidates/p05-01c-v17.3a/fourth-combat-replay.append.mjs.txt
           cp candidates/p05-01c-v17.3a/fourth-combat-replay.ts.txt packages/core/src/fourth-combat-replay.ts
           cat candidates/p05-01c-v17.3a/fourth-combat-replay.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          test "$(git hash-object packages/core/src/fourth-combat-replay.ts)" = "fba9889ab98399990cdb6efdc95f7cb6f5506274"
+          test "$(git hash-object packages/core/src/fourth-combat-replay.ts)" = "23cf9bbaa71aeb732d654b12a91b11d49688d571"
           test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "363385a3d973a1aa9dd594da80602184d19fcb31"
           git hash-object packages/core/src/fourth-combat-replay.ts packages/core/tests/second-retirement.test.mjs
           git diff --check
