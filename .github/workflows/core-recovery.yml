@@ -40,37 +40,3 @@ jobs:
           path: ${{ runner.temp }}/endless-spire-source.zip
           retention-days: 7
           if-no-files-found: error
-  core-candidate:
-    needs: core-baseline
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.5-inventory'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22.16.0'
-      - name: Verify exact candidate checkout
-        run: |
-          git rev-parse HEAD
-          git diff --exit-code
-          git ls-tree -r HEAD -- packages/core scripts .githooks package.json .gitignore candidates/p05-01c-v17.3a
-      - name: Install pinned TypeScript
-        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - name: Verify isolated V17.3a fourth-combat replay
-        run: |
-          test "$(git hash-object candidates/p05-01c-v17.3a/fourth-combat-replay.ts.txt)" = "23cf9bbaa71aeb732d654b12a91b11d49688d571"
-          test "$(git hash-object candidates/p05-01c-v17.3a/fourth-combat-replay.append.mjs.txt)" = "e9efdadc1518a64b92195504992d9e9a9a9e63c2"
-          git hash-object candidates/p05-01c-v17.3a/fourth-combat-replay.ts.txt candidates/p05-01c-v17.3a/fourth-combat-replay.append.mjs.txt
-          cp candidates/p05-01c-v17.3a/fourth-combat-replay.ts.txt packages/core/src/fourth-combat-replay.ts
-          cat candidates/p05-01c-v17.3a/fourth-combat-replay.append.mjs.txt >> packages/core/tests/second-retirement.test.mjs
-          test "$(git hash-object packages/core/src/fourth-combat-replay.ts)" = "23cf9bbaa71aeb732d654b12a91b11d49688d571"
-          test "$(git hash-object packages/core/tests/second-retirement.test.mjs)" = "485800b9c4bf75a730c8bc1f82c06dfd4b1fcc02"
-          git hash-object packages/core/src/fourth-combat-replay.ts packages/core/tests/second-retirement.test.mjs
-          git diff --check
-          npm run typecheck
-          npm run test
-          npm run test:push-docs
