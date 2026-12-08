@@ -34,3 +34,5 @@ LOG-0176: GOV-01 formally closed with exact closure CI; V18.2 active, validated 
 LOG-0177: V18.2 repair after #711 diagnostic assertion and 30min cancellation; full disjoint 58-file CI, 817 expected. V18.3+ blocked.
 
 LOG-0178: V18.2 pure-core accepted at eba748e with complete 817/817; V18.3 is sole next task after current docs checkpoint CI. V18.4–V19 blocked. Durable backup/IndexedDB/release gates remain. Original REV-002–006 exact findings recovered, all deferred.
+
+LOG-0179: V18.3a detached generic retirement/start candidate pending 820/820. V18.3b integrates validated migration/history, real terminal and extraction commands, exact atomic publication/retry. V18.4+ blocked; no new round-specific save schema.

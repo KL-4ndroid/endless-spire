@@ -6,8 +6,8 @@
     "pr": 5
   },
   "revision": {
-    "plan": 177,
-    "log": "LOG-0178"
+    "plan": 178,
+    "log": "LOG-0179"
   },
   "observed": {
     "date": "2026-12-08",
@@ -27,10 +27,10 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "eba748e65a589e94d14d43a9523a2e5af1ee5f9b",
-    "tree": "1d0f729338ff3a33c65e7a9e91e63f34b1cb4e34",
-    "run": 47888540653,
-    "job": 146872131699,
+    "commit": "496563899dc576026e4ba8195029e25da613076a",
+    "tree": "97af397ee5bbf2124650bd12ff65eb1f4b16261c",
+    "run": 47948448322,
+    "job": 147079945029,
     "core": 783,
     "guard": 10,
     "total": 793,
@@ -41,11 +41,11 @@
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16092505312,
-    "artifactSha256": "04d8f0d5b4a2f351aa37461b4cd2c70d53eb5698cd4dd3c08cf197093e34b1e1",
+    "artifact": 16118467260,
+    "artifactSha256": "ad74da9e7c7f64c565b8675cba35c8615b4b7c7dedd4ec9f3195249ada0fbc3e",
     "shards": [
       {
-        "job": 146872131699,
+        "job": 147079945029,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
@@ -53,7 +53,7 @@
         "matched": 123
       },
       {
-        "job": 146872132321,
+        "job": 147079944554,
         "name": "core-retirement",
         "core": 68,
         "files": 1,
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "eba748e65a589e94d14d43a9523a2e5af1ee5f9b",
-      "run": 47888540653,
-      "job": 146872132291,
+      "commit": "496563899dc576026e4ba8195029e25da613076a",
+      "run": 47948448322,
+      "job": 147079945294,
       "tests": 24,
       "tracked": 20,
       "matched": 20
@@ -111,17 +111,17 @@
       "V19"
     ],
     "expected": {
-      "core": 783,
+      "core": 786,
       "guard": 10,
       "governance": 24
     },
     "role": "CORE",
-    "batchKind": "docs"
+    "batchKind": "feature"
   },
   "review": {
     "architecture": "reviewed-at-GOV-01c",
     "gameDesign": "reviewed-at-GOV-01c",
-    "effectiveBatchesSinceAdoption": 1,
+    "effectiveBatchesSinceAdoption": 2,
     "lastArchitectureBatch": 0,
     "lastGameDesignBatch": 0,
     "architectureEvidence": {

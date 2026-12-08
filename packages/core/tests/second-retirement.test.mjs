@@ -1310,3 +1310,50 @@ test('V18.2 migration CAS conflict preserves original and lost acknowledgement r
  assert.equal(r.migration.originalBytes,bytes);assert.equal(m.read(),after);
  assert.throws(()=>commitMultiRunMigration(m,{expectedBytes:'{}'},b.c,100));assert.equal(m.read(),after);
 });
+
+ // V18.3a generic detached retirement kernel. Trusted fixture projections only.
+import {planMultiRunRetirement} from '../src/multi-run-retirement.ts';
+function retirementProjection(native){
+ const j=native.journal,c=j.coverage;
+ return {native,inventory:c.inventory,resources:c.resources,claims:c.claims,claimRevision:j.claimRevision,remainingActiveReceiptIds:[...c.remainingActiveReceiptIds].sort(),remainingArchivedReceiptIds:[...c.remainingArchivedReceiptIds].sort(),expiredOrdinaryIds:[...c.expiredKillIds].sort()};
+}
+function retirementRequest(p,action,restartSeed){
+ return {profileId:p.native.journal.coverage.profileId,sourceRevision:p.native.journal.base.revision,claimRevision:p.claimRevision,action,restartSeed};
+}
+test('V18.3a actual first-run death and restart retain claimed assets and expire only unclaimed ordinary rights',()=>{
+ const b=setup(true),before=b.m.read(),w=b.m.writes(),p=retirementProjection(readNativeClaimJournal(before,b.c,100));
+ const out=planMultiRunRetirement(p,retirementRequest(p,b.q.action,77),b.c,100);
+ assert.equal(out.kind,'death');assert.equal(out.sourceRunNumber,1);
+ assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
+ const oracle=commit(b).state;
+ assert.deepEqual(out.terminal,oracle.lifecycle);
+ const restarted=commitNativeRestart(b.m,{kind:'gameplay',profileId:b.q.profileId,sourceRevision:oracle.lifecycle.save.revision,claimRevision:oracle.claimRevision,action:{kind:'restart',seed:77}},b.c,100).state;
+ assert.deepEqual(out.preparation,restarted.lifecycle);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out.state[k],p[k]);
+ assert.deepEqual(out.state.expiredOrdinaryIds,[...oracle.expiredOrdinaryIds].sort());
+ assert.ok(!out.state.expiredOrdinaryIds.includes(b.k));
+ const t=profileTowerSnapshot(out.state.native.journal.base.lifecycle.save,b.c);
+ assert.equal(t.runNumber,2);assert.equal(t.phase,'fighting');assert.equal(t.floor,1);
+ assert.equal(out.state.native.journal.claimRevision,0);
+});
+test('V18.3a same kernel handles actual third-run safe retreat with global historical assets and milestone rights',()=>{
+ const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
+ richPickup(f,[b.ordinary[0].fact.receiptId]);
+ const prior=readThird(f),p={native:prior.current,inventory:prior.inventory,resources:prior.resources,claims:prior.claims,claimRevision:prior.claimRevision,remainingActiveReceiptIds:prior.remainingActiveReceiptIds,remainingArchivedReceiptIds:prior.remainingArchivedReceiptIds,expiredOrdinaryIds:prior.expiredOrdinaryIds};
+ const before=m.read(),w=m.writes(),out=planMultiRunRetirement(p,retirementRequest(p,{kind:'retreat'},null),b.c,100);
+ assert.equal(m.read(),before);assert.equal(m.writes(),w);assert.equal(out.kind,'retreat');assert.equal(out.sourceRunNumber,3);
+ const oracle=commitSafeRetreat(m,thirdCommand(f,{kind:'retreat'}),b.c,100).state;
+ assert.deepEqual(out.terminal,oracle.lifecycle);assert.deepEqual(out.preparation,oracle.lifecycle);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out.state[k],oracle[k]);
+ assert.deepEqual(out.state.expiredOrdinaryIds,oracle.expiredOrdinaryIds);assert.deepEqual(out.state.remainingArchivedReceiptIds,oracle.pendingMilestoneIds);
+ assert.deepEqual(out.state.native.journal.base.lifecycle.save.survival,oracle.lifecycle.save.survival);
+ const t=profileTowerSnapshot(out.state.native.journal.base.lifecycle.save,b.c);
+ assert.equal(t.runNumber,4);assert.equal(t.floor,1);assert.equal(t.phase,'fighting');
+});
+test('V18.3a rejects stale identity, wrong restart mode and inconsistent historical rights without external writes',()=>{
+ const b=setup(true),before=b.m.read(),w=b.m.writes(),p=retirementProjection(readNativeClaimJournal(before,b.c,100)),q=retirementRequest(p,b.q.action,77);
+ for(const bad of [{...q,profileId:'wrong'},{...q,sourceRevision:q.sourceRevision-1},{...q,claimRevision:q.claimRevision+1},{...q,restartSeed:null}])assert.throws(()=>planMultiRunRetirement(p,bad,b.c,100));
+ assert.throws(()=>planMultiRunRetirement({...p,claims:[...p.claims,p.claims[0]]},q,b.c,100),/historical partition/);
+ assert.throws(()=>planMultiRunRetirement({...p,remainingActiveReceiptIds:['fake']},q,b.c,100),/rights parity/);
+ assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
+});

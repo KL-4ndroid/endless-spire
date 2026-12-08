@@ -14,3 +14,5 @@
 跨契約改動：先列相依、版本/遷移影響、舊呼叫者相容性及測試；由對應角色與 REVIEW LAB 審查。只讀分析不需要修改權；超出已授權範圍需製作人裁決。候選不得自行接入正式寫入或 PLAY。
 
 LOG-0176 C06/C07 candidate: validateLegacyHistory accepts only canonical schema 17/18 bytes; migration reconstructs validated replay and independently compares generic ownership projection. Schema 19 flat fields (schemaVersion, legacySchema, source, request, commands) recover exact original canonical legacy bytes; no caller balances. Explicit whole-record CAS/retry only; separate real backup and IndexedDB gates remain; no new runtime writer or relaxed replay bounds.
+
+LOG-0179 C06/C07: generic retirement projection consumes trusted reachable prior only, verifies local actual terminal proof and rights, derives restart/start through existing core and retains global ownership. No direct native snapshot authorization or external CAS; V18.3b must bind validated history and exact atomic writer before gameplay activation.

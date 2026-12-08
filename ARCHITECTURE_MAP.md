@@ -13,3 +13,5 @@
 資料流：玩家命令 → 可信 Build/Run → 核心 tick/事件 → settlement facts → 待領權利 → 原子交易 → 永久帳本/存檔 → readonly snapshot → UI。存檔重載驗證同一權威，不重新發獎。此圖是索引，不是逐 import graph 的形式證明。改邊界前須查實際程式與 [SYSTEM_CONTRACTS](SYSTEM_CONTRACTS.md)；禁止無理由平行權威與複製舊架構。
 
 LOG-0176: multi-run-migration.ts (candidate) depends on fourth-combat-save/publication, multi-run-assets, checkpoint and ProfileAtomicStore. It verifies canonical old history and projects assets, then explicitly migrates to a flat schema 19 anchor. No gameplay command writer or new payout authority; not durable browser storage.
+
+LOG-0179: multi-run-retirement.ts is the internal generic retirement/next-run projection kernel consuming trusted MultiRunProjection and actual local retirement evidence. It does not accept untrusted historical balances or persist any record; caller reachability and atomic publication pending V18.3b.
