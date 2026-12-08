@@ -50,3 +50,6 @@ LOG-0183: V18.3b.1 detached migration-to-command bridge candidate, 884 Node +15 
 
 
 LOG-0184: V18.3b.2a detached same-encounter extraction end/resume candidate pending 887 Node+15 browser; terminal outcomes and atomic publication remain required.
+
+
+LOG-0185: V18.3b.2a CI startup blocker; evidence pointer repair only, no scope/count change. Full 902 tests and exact blobs required before next feature.

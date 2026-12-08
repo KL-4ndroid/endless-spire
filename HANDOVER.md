@@ -44,3 +44,7 @@ LOG-0182 fully accepted; detached schema19 continuation candidate on CORE PR #7,
 
 ## LOG-0184 — V18.3b.2a candidate
 LOG-0183 accepted 884 Node+15 browser. Detached same-encounter extraction interruption/resume candidate pending 887 Node+15 browser. No terminal channel, public writer or V18.4+; verify full exact CI before V18.3b.2b. Independent architecture review at 5 effective features or before major boundary change.
+
+
+## LOG-0185 — recovery checkpoint
+LOG-0183 attempt 1 remains historically accepted, diagnostic attempt 2 failed at startup. Latest-run evidence references moved to still-green LOG-0182 only; runtime/tests unchanged, expected 887 Node+15 browser, effective count 4. Verify exact repair HEAD full CI before any feature; root cause of startup failure still unknown.
