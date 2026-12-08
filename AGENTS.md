@@ -62,3 +62,6 @@ When local DNS or checkout is unavailable, use the repository's read-only GitHub
 
 ## GOV-01b.2 policy candidate (LOG-0173)
 Run governance policy tests and immutable history/prior run metadata checks on the CORE governance branch. Constitution blob locked; separate owner-approved amendment required. Record role, batchKind and review counters in state. Structured REVIEW evidence is not proof of independence or authorization: verify actual report, exact SHA/CI logs and producer confirmation. Never relax original gates or claim branch protection; GOV-01c remains mandatory.
+
+## LOG-0180 authorized integration routing
+INT-01 uses integration/v0.5-core-play until verified fast-forward main; then read main as canonical governance ref and develop from exact accepted main on feature/v0.5-continuation. Do not write original source branches. No feature development while integration/main CI pending. Exact one approved two-parent integration edge is checked in history; ordinary linear role/constitution/cadence guards remain. Retain all gates and both source histories.

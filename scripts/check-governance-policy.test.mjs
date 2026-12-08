@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validatePolicy,validateTransition,verifyRunMetadata,reviewRecord} from './check-governance-policy.mjs';
+import {validatePolicy,validateTransition,verifyRunMetadata,reviewRecord,validateIntegrationRecord,INTEGRATION_CORE,INTEGRATION_PLAY} from './check-governance-policy.mjs';
 const state=JSON.parse(readFileSync(new URL('../PROJECT_STATE.json',import.meta.url),'utf8'));
 const clone=()=>structuredClone(state);
 const sha='19cc0a310220594fa71cd20323f1d9dbd7731622';
 const paths=['PROJECT_STATE.json','DEVELOPMENT_PLAN.md','DEVELOPMENT_LOG.md','CHANGELOG.md'];
-const pending=()=>{const s=clone();s.governance.status='pending-ci';s.governance.reviewEvidence=null;s.work={...s.work,active:'GOV-01b',next:'GOV-01c',role:'DIRECTOR',batchKind:'governance'};s.review={...s.review,effectiveBatchesSinceAdoption:0,lastArchitectureBatch:0,lastGameDesignBatch:0,architectureEvidence:null,gameDesignEvidence:null};return s;};
+const pending=()=>{const s=clone();s.authority={branch:'feature/v0.5-inventory',pr:5};delete s.integration;s.governance.status='pending-ci';s.governance.reviewEvidence=null;s.work={...s.work,active:'GOV-01b',next:'GOV-01c',role:'DIRECTOR',batchKind:'governance'};s.review={...s.review,effectiveBatchesSinceAdoption:0,lastArchitectureBatch:0,lastGameDesignBatch:0,architectureEvidence:null,gameDesignEvidence:null};return s;};
 const evidence=(kind='cold-start')=>({kind,role:'REVIEW',commit:sha,result:'pass',report:'GOV_REVIEW.md',ownerConfirmation:'synthetic fixture only',findings:[]});
 const accepted=()=>{const s=pending();s.governance.status='accepted';s.governance.reviewEvidence=evidence();s.work={...s.work,active:'V18.2',next:'V18.3',role:'REVIEW',batchKind:'review',blocked:[]};return s;};
 test('actual checked-in policy valid',()=>validatePolicy(state));
@@ -23,3 +23,10 @@ test('structured cold-start transition accepted',()=>{const b=pending();b.govern
 test('overdue review blocks next runtime batch',()=>{const b=accepted(),a=accepted();b.review.effectiveBatchesSinceAdoption=5;a.review.effectiveBatchesSinceAdoption=5;a.work.role='CORE';a.work.batchKind='repair';assert.throws(()=>validateTransition(b,a,[...paths,'packages/core/src/arena.ts'],sha),/overdue/);});
 test('feature counter cannot be skipped',()=>{const b=accepted(),a=accepted();a.work.role='CORE';a.work.batchKind='feature';assert.throws(()=>validateTransition(b,a,[...paths,'packages/core/src/arena.ts'],sha),/counter/);});
 test('CI metadata exact SHA and successful job required',()=>{const e={run:1,job:2,commit:sha},run={id:1,head_sha:sha,status:'completed',conclusion:'success'},jobs=[{id:2,name:'core-baseline',status:'completed',conclusion:'success'}];verifyRunMetadata(e,run,jobs,'core-baseline');assert.throws(()=>verifyRunMetadata(e,{...run,head_sha:'a'.repeat(40)},jobs,'core-baseline'),/run metadata/);assert.throws(()=>verifyRunMetadata(e,run,[{...jobs[0],conclusion:'failure'}],'core-baseline'),/job metadata/);});
+
+const integrationAfter=()=>{const s=accepted();s.authority={branch:'main',pr:null};s.integration={"kind":"core-play","mainBase":"a37bb1c45bfa6572e6c7e78b91539e583c1c4165","coreHead":"9be4d73cf6804e925fb91df396defd9838327da4","playHead":"c685fe68489d425cd9517c3bb5df0b53f57d80db","branch":"integration/v0.5-core-play","nextBranch":"feature/v0.5-continuation","ownerConfirmation":"2026-12-08 (Asia/Taipei): 先把目前驗證通過但尚未合併的部分都合併進入main 然後再接著繼續開發","scope":"exact-source-integration","playRun":47006503288};s.work={...s.work,active:'INT-01',next:'V18.3',status:'pending-ci',blocked:['V18.3'],role:'DIRECTOR',batchKind:'docs'};s.lastVerifiedCore.commit=INTEGRATION_CORE;s.governance.lastVerified.commit=INTEGRATION_CORE;s.review.effectiveBatchesSinceAdoption=2;return s;};
+const integrationBefore=()=>({...integrationAfter(),authority:{branch:'feature/v0.5-inventory',pr:5},integration:undefined});
+test('authorized integration record preserves review and exact parents',()=>validateIntegrationRecord(integrationBefore(),integrationAfter(),[INTEGRATION_CORE,INTEGRATION_PLAY]));
+test('arbitrary merge parent rejected',()=>assert.throws(()=>validateIntegrationRecord(integrationBefore(),integrationAfter(),[INTEGRATION_CORE,'a'.repeat(40)]),/exact parents/));
+test('integration cannot silently reset review cadence',()=>{const s=integrationAfter();s.review.effectiveBatchesSinceAdoption=1;assert.throws(()=>validateIntegrationRecord(integrationBefore(),s,[INTEGRATION_CORE,INTEGRATION_PLAY]),/evidence\/cadence/);});
+test('ordinary transition cannot change canonical authority',()=>assert.throws(()=>validateTransition(integrationBefore(),integrationAfter(),paths,INTEGRATION_CORE),/authority transition/));

@@ -7,6 +7,7 @@
 | GOV-01b | 同 SHA 完整 core/guard 與治理檢查、錯誤注入測試、精確 tree/日誌/規格比對；確認治理不是僅文件 | GOV-01a |
 | GOV-01c | 另一個新對話只讀冷啟：不依賴舊聊天，辨識實際 head/CI、授權、下一步、未驗收/衝突、重複或跨分支改動；記錄獨立審查結果，完成後才能解除暫停 | GOV-01b |
 | V18.2 | 可信歷史證據與舊 schema 17/18 安全遷移；原始 bytes/資產比對 | GOV-01 完成 |
+| INT-01 | 製作人授權 CORE+PLAY 合併；精確整合CI、main提升與複驗 | V18.3a及PLAY現有驗收 |
 | V18.3 | 通用死亡/撤退/重啟，不設固定輪次 | V18.2 |
 | V18.4 | 解除 300 指令全歷史重播依賴，不降低可信性 | V18.3 |
 | V18.5 | 多輪真實戰鬥、拾取/退休/重啟、資產守恆與故障 | V18.4 |
@@ -36,3 +37,5 @@ LOG-0177: V18.2 repair after #711 diagnostic assertion and 30min cancellation; f
 LOG-0178: V18.2 pure-core accepted at eba748e with complete 817/817; V18.3 is sole next task after current docs checkpoint CI. V18.4–V19 blocked. Durable backup/IndexedDB/release gates remain. Original REV-002–006 exact findings recovered, all deferred.
 
 LOG-0179: V18.3a detached generic retirement/start candidate pending 820/820. V18.3b integrates validated migration/history, real terminal and extraction commands, exact atomic publication/retry. V18.4+ blocked; no new round-specific save schema.
+
+LOG-0180: INT-01 active, V18.3b next only after exact candidate and main CI. Both independent source histories retained; PLAY remains session-only, all release gates pending.

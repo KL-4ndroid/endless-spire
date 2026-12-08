@@ -14,7 +14,7 @@ export function validateGovernance(files){
  assert(files['HANDOVER.md'].length<=12000&&files['PROJECT_STATE.json'].length<=10000,'bootstrap size');
  const s=JSON.parse(files['PROJECT_STATE.json']);
  assert(s.schemaVersion===1&&s.repository==='KL-4ndroid/endless-spire','state identity');
- assert(typeof s.authority?.branch==='string'&&s.authority.branch.length>0&&integer(s.authority.pr)&&s.authority.pr>0,'authority');
+ assert(typeof s.authority?.branch==='string'&&s.authority.branch.length>0&&((integer(s.authority.pr)&&s.authority.pr>0)||(s.authority.branch==='main'&&s.authority.pr===null&&s.governance?.status==='accepted'&&s.integration?.kind==='core-play')),'authority');
  const p=files['DEVELOPMENT_PLAN.md'].match(/^計畫修訂：([0-9]+)（LOG-(\d{4,})）[ \t]*$/m);
  assert(p&&s.revision?.plan===Number(p[1])&&s.revision.log==='LOG-'+p[2],'plan revision');
  const ids=[...files['DEVELOPMENT_LOG.md'].matchAll(/^## \d{4}-\d{2}-\d{2}｜[^\n]+? \/ LOG-(\d{4,})｜[^\n]+$/gm)].map(m=>m[1]);

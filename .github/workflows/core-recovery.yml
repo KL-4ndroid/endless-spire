@@ -1,7 +1,7 @@
 name: Core recovery verification
 on:
   push:
-    branches: [main]
+    branches: [main, integration/v0.5-core-play, feature/v0.5-continuation]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -29,9 +29,9 @@ jobs:
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run test
-        if: github.head_ref != 'feature/v0.5-inventory'
-      - name: Run remaining tracked core tests (inventory only)
-        if: github.head_ref == 'feature/v0.5-inventory'
+        if: github.event_name != 'push' && github.head_ref != 'feature/v0.5-inventory'
+      - name: Run remaining tracked core tests (disjoint shard)
+        if: github.event_name == 'push' || github.head_ref == 'feature/v0.5-inventory'
         shell: bash
         run: |
           set -euo pipefail
@@ -63,7 +63,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   core-retirement:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.5-inventory'
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/v0.5-inventory')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -107,12 +107,12 @@ jobs:
         run: |
           git rev-parse HEAD
           git diff --exit-code
-          git ls-tree -r HEAD -- AGENTS.md GAME_CONSTITUTION.md MASTER_PLAN.md ARCHITECTURE_MAP.md SYSTEM_CONTRACTS.md PROJECT_STATE.json TASK_REGISTRY.md DECISION_RECORD.md ACCEPTANCE_MATRIX.md TECHNICAL_DEBT.md HANDOVER.md DEVELOPMENT_PLAN.md DEVELOPMENT_LOG.md CHANGELOG.md docs/DEVELOPMENT_STATE.md scripts/check-governance.mjs scripts/check-governance.test.mjs scripts/check-governance-policy.mjs scripts/check-governance-policy.test.mjs .github/workflows/core-recovery.yml
+          git ls-tree -r HEAD -- AGENTS.md GAME_CONSTITUTION.md MASTER_PLAN.md ARCHITECTURE_MAP.md SYSTEM_CONTRACTS.md PROJECT_STATE.json TASK_REGISTRY.md DECISION_RECORD.md ACCEPTANCE_MATRIX.md TECHNICAL_DEBT.md HANDOVER.md DEVELOPMENT_PLAN.md DEVELOPMENT_LOG.md CHANGELOG.md docs/DEVELOPMENT_STATE.md GOV_REVIEW.md scripts/check-governance.mjs scripts/check-governance.test.mjs scripts/check-governance-policy.mjs scripts/check-governance-policy.test.mjs .github/workflows/core-recovery.yml
       - run: node scripts/check-governance.mjs
       - run: node --test scripts/check-governance.test.mjs
       - run: node --test scripts/check-governance-policy.test.mjs
       - name: Verify immutable governance history and prior CI metadata
-        if: github.head_ref == 'feature/v0.5-inventory'
+        if: github.event_name == 'push' || github.head_ref == 'feature/v0.5-inventory'
         env:
           GOV_GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/check-governance-policy.mjs --history --remote

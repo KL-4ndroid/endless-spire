@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+test('real defeat and explicit retry return to 1F without stale scene',async({page},info)=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');const v=page.getByTestId('viewport');
+  await expect(v).toHaveAttribute('data-ready','true',{timeout:30000});
+  await expect(page.getByTestId('floor-kind')).toHaveText('普通樓層');
+  await expect(page.getByRole('button',{name:'前往下一層'})).toHaveCount(0);
+  await page.getByRole('button',{name:'開始 1F 測試'}).click();
+  await expect(page.getByTestId('phase')).toHaveText('defeated',{timeout:45000});
+  await expect(page.getByTestId('tower-panel')).toContainText('死亡樓層：1F');
+  await expect(page.getByRole('button',{name:'前往下一層'})).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('tower-defeat.png')});
+  await page.getByRole('button',{name:'從 1F 重新挑戰'}).click();
+  await expect(page.getByTestId('phase')).toHaveText('preparation');
+  await expect(page.getByTestId('run')).toHaveText('2');
+  await expect(page.getByTestId('floor')).toHaveText('1F');
+  await expect(page.getByTestId('highest')).toHaveText('0F');
+  await expect(v).toHaveAttribute('data-render-run','2');await expect(v).toHaveAttribute('data-render-enemies','0');
+  await expect(v).toHaveAttribute('data-render-tick','0');
+  await expect(v).toHaveAttribute('data-fx-received','0');
+  await page.getByRole('button',{name:'開始 1F 測試'}).click();
+  await expect(page.getByTestId('phase')).toHaveText('fighting');
+  await expect.poll(async()=>Number(await v.getAttribute('data-render-tick'))).toBeGreaterThan(2);
+  await expect(page.getByRole('alert')).toHaveCount(0);expect(errors).toEqual([]);
+});

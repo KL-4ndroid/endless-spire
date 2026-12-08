@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "KL-4ndroid/endless-spire",
   "authority": {
-    "branch": "feature/v0.5-inventory",
-    "pr": 5
+    "branch": "main",
+    "pr": null
   },
   "revision": {
-    "plan": 178,
-    "log": "LOG-0179"
+    "plan": 179,
+    "log": "LOG-0180"
   },
   "observed": {
     "date": "2026-12-08",
@@ -18,8 +18,8 @@
       "head": "c685fe68489d425cd9517c3bb5df0b53f57d80db",
       "pinnedCore": "a37bb1c45bfa6572e6c7e78b91539e583c1c4165",
       "mode": "session-only",
-      "verifiedCI": 47002772866,
-      "verifiedCommit": "7ee3ce19dd706f3a9551afbcb52d9e61a3b2713c",
+      "verifiedCI": 47006503288,
+      "verifiedCommit": "c685fe68489d425cd9517c3bb5df0b53f57d80db",
       "unit": 632,
       "chromium": 14,
       "webkit": 1,
@@ -27,38 +27,38 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "496563899dc576026e4ba8195029e25da613076a",
-    "tree": "97af397ee5bbf2124650bd12ff65eb1f4b16261c",
-    "run": 47948448322,
-    "job": 147079945029,
-    "core": 783,
+    "commit": "9be4d73cf6804e925fb91df396defd9838327da4",
+    "tree": "3f2814834c7f3dc9a3b8321c1ad4d501eb799c42",
+    "run": 48018100559,
+    "job": 147312046544,
+    "core": 786,
     "guard": 10,
-    "total": 793,
-    "tracked": 123,
-    "matched": 123,
+    "total": 796,
+    "tracked": 124,
+    "matched": 124,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16118467260,
-    "artifactSha256": "ad74da9e7c7f64c565b8675cba35c8615b4b7c7dedd4ec9f3195249ada0fbc3e",
+    "artifact": 16149831162,
+    "artifactSha256": "a83ccd25bb7c847e6c3373d05543f752b1278c9f83e34839c0d0528b026310b2",
     "shards": [
       {
-        "job": 147079945029,
+        "job": 147312046544,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
-        "tracked": 123,
-        "matched": 123
+        "tracked": 124,
+        "matched": 124
       },
       {
-        "job": 147079944554,
+        "job": 147312045925,
         "name": "core-retirement",
-        "core": 68,
+        "core": 71,
         "files": 1,
-        "tracked": 123,
-        "matched": 123
+        "tracked": 124,
+        "matched": 124
       }
     ]
   },
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "496563899dc576026e4ba8195029e25da613076a",
-      "run": 47948448322,
-      "job": 147079945294,
+      "commit": "9be4d73cf6804e925fb91df396defd9838327da4",
+      "run": 48018100559,
+      "job": 147312046451,
       "tests": 24,
       "tracked": 20,
       "matched": 20
@@ -101,11 +101,12 @@
     }
   },
   "work": {
-    "active": "V18.3",
+    "active": "INT-01",
     "next": "V18.3",
     "resumeAfter": "V18.2",
     "status": "pending-ci",
     "blocked": [
+      "V18.3",
       "V18.4",
       "V18.5",
       "V19"
@@ -113,10 +114,13 @@
     "expected": {
       "core": 786,
       "guard": 10,
-      "governance": 24
+      "governance": 28,
+      "web": 57,
+      "chromium": 14,
+      "webkit": 1
     },
-    "role": "CORE",
-    "batchKind": "feature"
+    "role": "DIRECTOR",
+    "batchKind": "docs"
   },
   "review": {
     "architecture": "reviewed-at-GOV-01c",
@@ -176,5 +180,16 @@
     "release": "unverified",
     "durability": "unverified",
     "performance": "unverified"
+  },
+  "integration": {
+    "kind": "core-play",
+    "mainBase": "a37bb1c45bfa6572e6c7e78b91539e583c1c4165",
+    "coreHead": "9be4d73cf6804e925fb91df396defd9838327da4",
+    "playHead": "c685fe68489d425cd9517c3bb5df0b53f57d80db",
+    "branch": "integration/v0.5-core-play",
+    "nextBranch": "feature/v0.5-continuation",
+    "ownerConfirmation": "2026-12-08 (Asia/Taipei): 先把目前驗證通過但尚未合併的部分都合併進入main 然後再接著繼續開發",
+    "scope": "exact-source-integration",
+    "playRun": 47006503288
   }
 }

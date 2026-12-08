@@ -14,3 +14,5 @@
 GOV-D-008 (LOG-0173, implementation candidate): freeze constitution blob at GOV adoption anchor, guard immutable linear history and scope; structured review evidence and cadence, read-only CI metadata. Separate owner-approved policy amendment required; no claim of cryptographic owner/reviewer identity or remote enforcement beyond CI.
 
 GOV-D-009 (LOG-0175, producer approved 2026-12-08): accept independent GOV-01c PASS at 3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c / CI 47816571748; authorize docs-only closure, retain REV-002–REV-006 as deferred technical debt, do not change constitution or other branches. Exact closure HEAD full CI required before V18.2; no other governance development phase authorized. See GOV_REVIEW.md.
+
+GOV-D-009 / LOG-0180: producer authorized INT-01 merge verified CORE and PLAY into main. Exact two-parent integration, no squash/history loss, canonical log prefix + immutable PLAY history index, scope-checked policy transition, split core and combined browser CI; main only after candidate full PASS, then main CI; original branch heads retained. No constitution or release scope change.
