@@ -6,12 +6,12 @@
     "pr": null
   },
   "revision": {
-    "plan": 180,
-    "log": "LOG-0181"
+    "plan": 181,
+    "log": "LOG-0182"
   },
   "observed": {
     "date": "2026-12-08",
-    "main": "a37bb1c45bfa6572e6c7e78b91539e583c1c4165",
+    "main": "2a16c368f20f81faef46b13e437de22a976285d6",
     "play": {
       "branch": "feature/playable-alpha",
       "pr": 6,
@@ -27,10 +27,10 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "9be4d73cf6804e925fb91df396defd9838327da4",
-    "tree": "3f2814834c7f3dc9a3b8321c1ad4d501eb799c42",
-    "run": 48018100559,
-    "job": 147312046544,
+    "commit": "2a16c368f20f81faef46b13e437de22a976285d6",
+    "tree": "78092d087cff58817f3ea664e31e06025ac0a8be",
+    "run": 48090378656,
+    "job": 147562081471,
     "core": 786,
     "guard": 10,
     "total": 796,
@@ -41,11 +41,11 @@
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16149831162,
-    "artifactSha256": "a83ccd25bb7c847e6c3373d05543f752b1278c9f83e34839c0d0528b026310b2",
+    "artifact": 16181377457,
+    "artifactSha256": "9595400bc974f362c234e22b1efda30d34d2156c19c3f12bc162a5ec550779ed",
     "shards": [
       {
-        "job": 147312046544,
+        "job": 147562081471,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
@@ -53,7 +53,7 @@
         "matched": 124
       },
       {
-        "job": 147312045925,
+        "job": 147562082012,
         "name": "core-retirement",
         "core": 71,
         "files": 1,
@@ -87,12 +87,12 @@
       ]
     },
     "lastVerified": {
-      "commit": "9be4d73cf6804e925fb91df396defd9838327da4",
-      "run": 48018100559,
-      "job": 147312046451,
-      "tests": 24,
-      "tracked": 20,
-      "matched": 20
+      "commit": "2a16c368f20f81faef46b13e437de22a976285d6",
+      "run": 48090378656,
+      "job": 147562081912,
+      "tests": 28,
+      "tracked": 21,
+      "matched": 21
     },
     "reviewEvidenceSupplement": {
       "report": "GOV_REVIEW.md",
@@ -101,12 +101,11 @@
     }
   },
   "work": {
-    "active": "INT-01",
+    "active": "V18.3",
     "next": "V18.3",
     "resumeAfter": "V18.2",
     "status": "pending-ci",
     "blocked": [
-      "V18.3",
       "V18.4",
       "V18.5",
       "V19"
@@ -120,7 +119,7 @@
       "webkit": 1
     },
     "role": "CORE",
-    "batchKind": "repair"
+    "batchKind": "docs"
   },
   "review": {
     "architecture": "reviewed-at-GOV-01c",

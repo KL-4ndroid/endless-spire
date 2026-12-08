@@ -41,3 +41,6 @@ LOG-0179: V18.3a detached generic retirement/start candidate pending 820/820. V1
 LOG-0180: INT-01 active, V18.3b next only after exact candidate and main CI. Both independent source histories retained; PLAY remains session-only, all release gates pending.
 
 LOG-0181: INT-01 repair after initial CORE/GOV failure, all PLAY jobs passed but no combined acceptance. Full 881 Node and 15 browser retest, exact history and hashes before main; V18.3b remains blocked.
+
+
+LOG-0182: INT-01 integrated-verified at exact main 2a16c368f20f81faef46b13e437de22a976285d6 (881 Node +15 browser, all CI and blob parity). V18.3b sole next runtime task after continuation docs checkpoint exact CI; V18.4+ blocked.

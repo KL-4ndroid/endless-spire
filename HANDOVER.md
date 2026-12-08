@@ -32,3 +32,7 @@ Read integration/v0.5-core-play until INT-01 candidate is accepted and exact tes
 
 ## LOG-0181 — integration repair gate
 First combined PLAY CI passed but CORE typecheck and governance fixture failed. Only pure core type environment, isolated CI install and synthetic fixture repaired; full exact new 881 Node +15 browser gate remains mandatory. Keep main and both original branch refs unchanged until all candidate jobs and evidence pass; main push CI required before V18.3b. No feature counter change.
+
+
+## LOG-0182 — INT-01 integrated-verified; CORE continuation
+Main and integration exact 2a16c368f20f81faef46b13e437de22a976285d6 passed full combined CI and 489/489 blob parity each. INT-01 accepted; read main as canonical authority and feature/v0.5-continuation as active CORE development ref. This docs-only checkpoint awaits full exact CI before V18.3b. Never write original CORE/PLAY branches or main without separate authorization; keep all original gates.
