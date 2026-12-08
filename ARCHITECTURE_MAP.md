@@ -18,3 +18,6 @@ LOG-0179: multi-run-retirement.ts is the internal generic retirement/next-run pr
 
 
 LOG-0183: multi-run-continuation.ts candidate depends on multi-run-migration, native-claim, multi-run-assets and multi-run-retirement. Reconstructs legacy anchor and resets only after proven terminal; internal detached command bridge, not a second storage or reward authority.
+
+
+LOG-0184: multi-run-continuation adds detached extraction rebase via existing claim-rebase and claim-transaction, then native activation at exact same-encounter end. No alternate payout or storage authority.

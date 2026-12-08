@@ -40,3 +40,7 @@ Main and integration exact 2a16c368f20f81faef46b13e437de22a976285d6 passed full 
 
 ## LOG-0183 — V18.3b.1 candidate
 LOG-0182 fully accepted; detached schema19 continuation candidate on CORE PR #7, 884 Node +15 browser pending. No new persisted schema or public writer. Verify exact CI first, then actual terminal/extraction and atomic publication. V18.4+ blocked; main/PLAY unchanged.
+
+
+## LOG-0184 — V18.3b.2a candidate
+LOG-0183 accepted 884 Node+15 browser. Detached same-encounter extraction interruption/resume candidate pending 887 Node+15 browser. No terminal channel, public writer or V18.4+; verify full exact CI before V18.3b.2b. Independent architecture review at 5 effective features or before major boundary change.

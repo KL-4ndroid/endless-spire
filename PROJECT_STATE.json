@@ -6,8 +6,8 @@
     "pr": null
   },
   "revision": {
-    "plan": 182,
-    "log": "LOG-0183"
+    "plan": 183,
+    "log": "LOG-0184"
   },
   "observed": {
     "date": "2026-12-09",
@@ -27,38 +27,38 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "242b685642e5ac030ec82d659bf48f17d0ba1cda",
-    "tree": "8d24e460c28014d9249395fb22b3a48ae9a64dbb",
-    "run": 48095937115,
-    "job": 147581925521,
-    "core": 786,
+    "commit": "1688575486b238931667c1dd2c316236d4c0dea6",
+    "tree": "91488050916a81f14cc1d1486ed178ca75b7ce12",
+    "run": 48111420508,
+    "job": 147637176772,
+    "core": 789,
     "guard": 10,
-    "total": 796,
-    "tracked": 124,
-    "matched": 124,
+    "total": 799,
+    "tracked": 125,
+    "matched": 125,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16185085841,
-    "artifactSha256": "2ff42195e7fc00944f36ab0be1e4126ccab0808c0df1677001707208a059ea29",
+    "artifact": 16192780092,
+    "artifactSha256": "68326a1cf3b0812539a88f718fac93a93b9a6e5f37d8700a817f8b7b8632dbbc",
     "shards": [
       {
-        "job": 147581925521,
+        "job": 147637176772,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
-        "tracked": 124,
-        "matched": 124
+        "tracked": 125,
+        "matched": 125
       },
       {
-        "job": 147581925214,
+        "job": 147637176822,
         "name": "core-retirement",
-        "core": 71,
+        "core": 74,
         "files": 1,
-        "tracked": 124,
-        "matched": 124
+        "tracked": 125,
+        "matched": 125
       }
     ]
   },
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "242b685642e5ac030ec82d659bf48f17d0ba1cda",
-      "run": 48095937115,
-      "job": 147581925773,
+      "commit": "1688575486b238931667c1dd2c316236d4c0dea6",
+      "run": 48111420508,
+      "job": 147637176402,
       "tests": 28,
       "tracked": 21,
       "matched": 21
@@ -111,7 +111,7 @@
       "V19"
     ],
     "expected": {
-      "core": 789,
+      "core": 792,
       "guard": 10,
       "governance": 28,
       "web": 57,
@@ -124,7 +124,7 @@
   "review": {
     "architecture": "reviewed-at-GOV-01c",
     "gameDesign": "reviewed-at-GOV-01c",
-    "effectiveBatchesSinceAdoption": 3,
+    "effectiveBatchesSinceAdoption": 4,
     "lastArchitectureBatch": 0,
     "lastGameDesignBatch": 0,
     "architectureEvidence": {

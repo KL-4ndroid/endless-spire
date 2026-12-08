@@ -1387,3 +1387,43 @@ test('V18.3b.1 bridge rejects noncanonical history, injected balances, stale rev
  assert.throws(()=>replayMultiRunContinuation(migrated.bytes,[{kind:'retire',profileId:q.profileId,sourceRevision:q.sourceRevision,claimRevision:q.claimRevision,action:{kind:'retreat'},restartSeed:null}],b.c,100),/retreat/);
  assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
 });
+
+ // V18.3b.2a: real extraction control/interrupt and resume from schema19.
+function extractionContinuationCommand(p,actions){
+ return {kind:'extract',profileId:p.native.journal.coverage.profileId,sourceRevision:p.native.journal.base.revision,claimRevision:p.claimRevision,actions};
+}
+test('V18.3b.2a actual begin and explicit cancel preserve schema19 assets and resume real native combat',()=>{
+ const {b,bytes,start,commands}=fourthReplayFixture(),before=b.m.read(),w=b.m.writes(),m=planMultiRunMigration(bytes,b.c,100);
+ const actions=[{kind:'begin-extraction'},{kind:'cancel-extraction'}],q=extractionContinuationCommand(start,actions);
+ const f={c:b.c,store:new MemoryLifecycleJournalStore(canonical(start.native.journal.base.lifecycle),b.c)};
+ for(const a of actions)apply(f,a);
+ const resumed=replayMultiRunContinuation(m.bytes,[q],b.c,100);
+ assert.deepEqual(resumed.state.native.journal.base.lifecycle,read(f));
+ assert.equal(resumed.state.native.envelope.last,null);assert.deepEqual(resumed.receipts,[]);
+ for(const k of ['inventory','resources','claims','claimRevision','remainingActiveReceiptIds','remainingArchivedReceiptIds','expiredOrdinaryIds'])assert.deepEqual(resumed.state[k],start[k]);
+ const step={...commands[0],sourceRevision:commands[0].sourceRevision+2};apply(f,step.action);
+ const continued=replayMultiRunContinuation(m.bytes,[q,step],b.c,100);
+ assert.deepEqual(continued.state.native.journal.base.lifecycle,read(f));
+ assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
+});
+test('V18.3b.2a actual movement interrupts a channel and reproduces the lifecycle oracle',()=>{
+ const {b,bytes,start}=fourthReplayFixture(),m=planMultiRunMigration(bytes,b.c,100);
+ const actions=[{kind:'begin-extraction'},{kind:'step',movement:{x:1,y:0}}],q=extractionContinuationCommand(start,actions);
+ const f={c:b.c,store:new MemoryLifecycleJournalStore(canonical(start.native.journal.base.lifecycle),b.c)};
+ apply(f,actions[0]);assert.notEqual(profileTowerSnapshot(read(f).save,b.c).extractionStartedTick,null);
+ const last=apply(f,actions[1]),result=replayMultiRunContinuation(m.bytes,[q],b.c,100),t=profileTowerSnapshot(result.state.native.journal.base.lifecycle.save,b.c);
+ assert.equal(t.extractionStartedTick,null);assert.equal(t.phase,'fighting');assert.equal(t.runNumber,4);
+ assert.deepEqual(result.state.native.journal.base.lifecycle,last.journal);assert.deepEqual(result.receipts,last.receipts);
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(result.state[k],start[k]);
+});
+test('V18.3b.2a rejects incomplete, repeated and over-budget channel commands without external writes',()=>{
+ const {b,bytes,start}=fourthReplayFixture(),m=planMultiRunMigration(bytes,b.c,100),store=memory(m.bytes);
+ const begin={kind:'begin-extraction'},cancel={kind:'cancel-extraction'};
+ const q=extractionContinuationCommand(start,[begin,cancel]);
+ assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,actions:[begin]}],b.c,100),/sequence/);
+ assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,actions:[begin,cancel,cancel]}],b.c,100),/end exactly once/);
+ assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,actions:[begin,begin]}],b.c,100),/sequence/);
+ assert.throws(()=>replayMultiRunContinuation(m.bytes,Array(151).fill(q),b.c,100),/combined command capacity/);
+ assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,sourceRevision:q.sourceRevision+1}],b.c,100),/stale identity/);
+ assert.equal(store.read(),m.bytes);assert.equal(store.writes(),0);
+});

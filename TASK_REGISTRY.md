@@ -47,3 +47,6 @@ LOG-0182: INT-01 integrated-verified at exact main 2a16c368f20f81faef46b13e437de
 
 
 LOG-0183: V18.3b.1 detached migration-to-command bridge candidate, 884 Node +15 browser pending. V18.3b still requires positive actual terminal/extraction and atomic writer; no V18.4+.
+
+
+LOG-0184: V18.3b.2a detached same-encounter extraction end/resume candidate pending 887 Node+15 browser; terminal outcomes and atomic publication remain required.

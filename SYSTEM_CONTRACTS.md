@@ -19,3 +19,6 @@ LOG-0179 C06/C07: generic retirement projection consumes trusted reachable prior
 
 
 LOG-0183 C06/C07: detached continuation from canonical schema19 reuses native command authority and encounter projection; explicit terminal command delegates to V18.3a kernel. No external publication, no persisted schema change, no extraction/floor change; bounded replay and exact migration proof retained. Actual terminal and writer acceptance still pending.
+
+
+LOG-0184 C06/C07: bounded same-encounter channel sequence reuses actual V5/V6 rebase and existing V7 activation, global projection/rights parity; nested actions count against original replay bound. Terminal channel, persisted intermediate state and public writer not enabled.
