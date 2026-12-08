@@ -39,3 +39,5 @@ LOG-0178: V18.2 pure-core accepted at eba748e with complete 817/817; V18.3 is so
 LOG-0179: V18.3a detached generic retirement/start candidate pending 820/820. V18.3b integrates validated migration/history, real terminal and extraction commands, exact atomic publication/retry. V18.4+ blocked; no new round-specific save schema.
 
 LOG-0180: INT-01 active, V18.3b next only after exact candidate and main CI. Both independent source histories retained; PLAY remains session-only, all release gates pending.
+
+LOG-0181: INT-01 repair after initial CORE/GOV failure, all PLAY jobs passed but no combined acceptance. Full 881 Node and 15 browser retest, exact history and hashes before main; V18.3b remains blocked.

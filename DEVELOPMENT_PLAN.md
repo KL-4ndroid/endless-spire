@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-08  
-計畫修訂：179（LOG-0180）  
-目前里程碑：V18.3a正式820/820；PLAY獨立632/632及15 browser通過；INT-01整合候選待全CI。  
+計畫修訂：180（LOG-0181）  
+目前里程碑：INT-01 PLAY四組CI通過；CORE型別隔離及治理測試修復候選待CI。  
 目前分支：integration/v0.5-core-play（候選，main 尚未變更；驗收後 main 為正式權威）。
-下一個任務：INT-01完整跨分支CI與exact tree驗收；成功才推進main並複驗，然後V18.3b。
+下一個任務：核對INT-01修復版完整881項Node及15項瀏覽器測試、歷史/Blob/套件證據；全部通過才推進main並複驗，然後V18.3b。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -561,3 +561,7 @@ PLAY immutable source history index (original branch-local headings; full origin
 - 2026-12-03｜PLAY LAB / LOG-0131｜Alpha 封裝驗收與 PLAY-07a 本地效能診斷候選
 - 2026-12-03｜PLAY LAB / LOG-0132｜PLAY-07a.1 桌面操作回歸修復候選
 - 2026-12-03｜PLAY LAB / LOG-0133｜PLAY-07a 正式驗收及 PLAY-07b 私有 staging 部署
+
+## LOG-0181 — INT-01 integration environment repair
+
+INT-01 exact integration candidate bb2b80915b910f59807c5103e84fe10075482474 tree 359a61856687306cf2affa20c07b67d2d3577901: CORE run 48074118260 failed, baseline job 147504433512 and retirement 147504434231 both TS2304 (AbortSignal, ReferrerPolicy, RequestDestination) from automatically visible @types/react-dom in root workspace install; no core test count claim. Governance job 147504434032: 9/10 consistency tests, fixture for pending governance still inherited main authority, failed earlier authority check rather than intended premature-resume guard; policy/history/remote verification steps not executed. PLAY run 48074118297 all four jobs successful at exact combined SHA: play-contract 147504433929 strict core/contract typecheck, 10/10 guard and 57/57 web zero fail/cancel/skip/todo; browser 147504433343 14/14 Chromium and build, WebKit 147504433831 1/1 and build; 110+55+55=220/220 logged PLAY blob checks match immutable tree, lock verified; package job 147505411036 verified exact RELEASE identity and four manifest files, approved artifact 16174017825 outer digest 63a56d8461ca9dbf872d31bcec8545208ed38b8e4f97f2cfe4b4a0225151f9d0 (CI log, no independent byte rehash). PLAY success does not permit main promotion while CORE/GOV fail. Repair only: explicitly types:[] in pure ES2022 core tsconfig, retaining strict/noUncheckedIndexedAccess/exactOptionalPropertyTypes/noEmit/no DOM and all existing compiler checks; root core CI installs pinned root TypeScript with --workspaces=false in both shards (PLAY keeps exact npm ci lock), avoiding ambient frontend dependency leakage. Correct synthetic pending governance fixture to actual original authority, null review and blocked V18.2, retain same premature-resume rejection assertion and ten tests; do not weaken any policy or modify history/merge edge. No runtime, save, web, dependency lock, constitution, policy implementation or source branch change. All original tests preserved: 786 core +10 guard +28 governance +57 web=881 unique Node, 14 Chromium+1 WebKit, both CI runs, all seven jobs, exact log/blob/manifest, strict typechecks, same 30min cap and disjoint 58 core files. Duplicate PLAY guard execution excluded from unique count. Full new exact CI required. GOV-01 closed; prior independently verified CORE and PLAY branch evidence preserved; INT-01 remains blocked until candidate and promoted main fully pass. No main update, feature work, deployment, local rerun or independent artifact byte download. Repair does not count toward 5/10 cadence (still 2).

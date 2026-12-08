@@ -6,8 +6,8 @@
     "pr": null
   },
   "revision": {
-    "plan": 179,
-    "log": "LOG-0180"
+    "plan": 180,
+    "log": "LOG-0181"
   },
   "observed": {
     "date": "2026-12-08",
@@ -119,8 +119,8 @@
       "chromium": 14,
       "webkit": 1
     },
-    "role": "DIRECTOR",
-    "batchKind": "docs"
+    "role": "CORE",
+    "batchKind": "repair"
   },
   "review": {
     "architecture": "reviewed-at-GOV-01c",

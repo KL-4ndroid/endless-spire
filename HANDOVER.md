@@ -29,3 +29,6 @@ Run 47880046112 cancelled at 30min, 782/783 core, one diagnostic assertion failu
 
 ## LOG-0180 — authorized CORE+PLAY integration (supersedes earlier branch routing)
 Read integration/v0.5-core-play until INT-01 candidate is accepted and exact tested commit is promoted to main; then main is canonical governance authority. PROJECT_STATE.authority main is target authority, not a claim of completed promotion. Confirm live main, integration and original PR #5/#6 refs, exact full combined CI/log/blob evidence and main push CI before V18.3b. While pending/failing, do not edit original branches or resume features. Two-parent history retains both original branch logs; use canonical LOG-0180+ only. Continue from verified integrated main on feature/v0.5-continuation; no direct main feature pushes, no public deployment. Future main promotion separately approved. Role scopes/cadence and all original browser/durability/release gates remain.
+
+## LOG-0181 — integration repair gate
+First combined PLAY CI passed but CORE typecheck and governance fixture failed. Only pure core type environment, isolated CI install and synthetic fixture repaired; full exact new 881 Node +15 browser gate remains mandatory. Keep main and both original branch refs unchanged until all candidate jobs and evidence pass; main push CI required before V18.3b. No feature counter change.
