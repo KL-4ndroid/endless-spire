@@ -1357,3 +1357,33 @@ test('V18.3a rejects stale identity, wrong restart mode and inconsistent histori
  assert.throws(()=>planMultiRunRetirement({...p,remainingActiveReceiptIds:['fake']},q,b.c,100),/rights parity/);
  assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
 });
+
+ // V18.3b.1: detached bridge, validated schema19 only, existing real fixture.
+import {replayMultiRunContinuation} from '../src/multi-run-continuation.ts';
+test('V18.3b.1 canonical schema19 anchor replays real ordinary steps with exact global projection',()=>{
+ const {b,bytes,commands}=fourthReplayFixture(),before=b.m.read(),w=b.m.writes();
+ const migrated=planMultiRunMigration(bytes,b.c,100),batch=commands.slice(0,2);
+ assert.equal(batch.length,2);
+ const actual=replayMultiRunContinuation(migrated.bytes,batch,b.c,100),oracle=replayFourthCombat(bytes,batch,b.c,100);
+ assert.deepEqual(actual.state,oracle.state);assert.deepEqual(actual.receipts,oracle.receipts);
+ assert.equal(actual.pickupAck,null);assert.equal(actual.retirement,null);
+ assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
+});
+test('V18.3b.1 schema18 migration continues actual pickup using global rather than native local claim revision',()=>{
+ const {b,combat,pickup,bytes,commands}=fourthSaveFixture(),m=memory(combat);
+ const migrated=planMultiRunMigration(combat,b.c,100);
+ const actual=replayMultiRunContinuation(migrated.bytes,[pickup],b.c,100);
+ const oracle=replayFourthCombat(bytes,[...commands,pickup],b.c,100);
+ assert.deepEqual(actual.state,oracle.state);assert.deepEqual(actual.pickupAck,oracle.pickupAck);
+ assert.equal(actual.retirement,null);assert.equal(m.read(),combat);assert.equal(m.writes(),0);
+});
+test('V18.3b.1 bridge rejects noncanonical history, injected balances, stale revisions and premature retreat',()=>{
+ const {b,bytes,start,commands}=fourthReplayFixture(),m=memory(bytes),migrated=planMultiRunMigration(bytes,b.c,100);
+ const q=commands[0];
+ assert.throws(()=>replayMultiRunContinuation(' '+migrated.bytes,[],b.c,100),/canonical/);
+ assert.throws(()=>replayMultiRunContinuation(migrated.bytes,[{...q,inventory:{}}],b.c,100),/fields/);
+ assert.throws(()=>replayMultiRunContinuation(migrated.bytes,Array(MAX_FOURTH_REPLAY_COMMANDS+1).fill(q),b.c,100),/capacity/);
+ assert.throws(()=>replayMultiRunContinuation(migrated.bytes,[{...q,claimRevision:start.claimRevision+1}],b.c,100),/stale identity/);
+ assert.throws(()=>replayMultiRunContinuation(migrated.bytes,[{kind:'retire',profileId:q.profileId,sourceRevision:q.sourceRevision,claimRevision:q.claimRevision,action:{kind:'retreat'},restartSeed:null}],b.c,100),/retreat/);
+ assert.equal(m.read(),bytes);assert.equal(m.writes(),0);
+});

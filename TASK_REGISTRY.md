@@ -44,3 +44,6 @@ LOG-0181: INT-01 repair after initial CORE/GOV failure, all PLAY jobs passed but
 
 
 LOG-0182: INT-01 integrated-verified at exact main 2a16c368f20f81faef46b13e437de22a976285d6 (881 Node +15 browser, all CI and blob parity). V18.3b sole next runtime task after continuation docs checkpoint exact CI; V18.4+ blocked.
+
+
+LOG-0183: V18.3b.1 detached migration-to-command bridge candidate, 884 Node +15 browser pending. V18.3b still requires positive actual terminal/extraction and atomic writer; no V18.4+.

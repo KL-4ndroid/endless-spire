@@ -36,3 +36,7 @@ First combined PLAY CI passed but CORE typecheck and governance fixture failed. 
 
 ## LOG-0182 — INT-01 integrated-verified; CORE continuation
 Main and integration exact 2a16c368f20f81faef46b13e437de22a976285d6 passed full combined CI and 489/489 blob parity each. INT-01 accepted; read main as canonical authority and feature/v0.5-continuation as active CORE development ref. This docs-only checkpoint awaits full exact CI before V18.3b. Never write original CORE/PLAY branches or main without separate authorization; keep all original gates.
+
+
+## LOG-0183 — V18.3b.1 candidate
+LOG-0182 fully accepted; detached schema19 continuation candidate on CORE PR #7, 884 Node +15 browser pending. No new persisted schema or public writer. Verify exact CI first, then actual terminal/extraction and atomic publication. V18.4+ blocked; main/PLAY unchanged.

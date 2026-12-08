@@ -15,3 +15,6 @@
 LOG-0176: multi-run-migration.ts (candidate) depends on fourth-combat-save/publication, multi-run-assets, checkpoint and ProfileAtomicStore. It verifies canonical old history and projects assets, then explicitly migrates to a flat schema 19 anchor. No gameplay command writer or new payout authority; not durable browser storage.
 
 LOG-0179: multi-run-retirement.ts is the internal generic retirement/next-run projection kernel consuming trusted MultiRunProjection and actual local retirement evidence. It does not accept untrusted historical balances or persist any record; caller reachability and atomic publication pending V18.3b.
+
+
+LOG-0183: multi-run-continuation.ts candidate depends on multi-run-migration, native-claim, multi-run-assets and multi-run-retirement. Reconstructs legacy anchor and resets only after proven terminal; internal detached command bridge, not a second storage or reward authority.

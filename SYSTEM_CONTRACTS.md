@@ -16,3 +16,6 @@
 LOG-0176 C06/C07 candidate: validateLegacyHistory accepts only canonical schema 17/18 bytes; migration reconstructs validated replay and independently compares generic ownership projection. Schema 19 flat fields (schemaVersion, legacySchema, source, request, commands) recover exact original canonical legacy bytes; no caller balances. Explicit whole-record CAS/retry only; separate real backup and IndexedDB gates remain; no new runtime writer or relaxed replay bounds.
 
 LOG-0179 C06/C07: generic retirement projection consumes trusted reachable prior only, verifies local actual terminal proof and rights, derives restart/start through existing core and retains global ownership. No direct native snapshot authorization or external CAS; V18.3b must bind validated history and exact atomic writer before gameplay activation.
+
+
+LOG-0183 C06/C07: detached continuation from canonical schema19 reuses native command authority and encounter projection; explicit terminal command delegates to V18.3a kernel. No external publication, no persisted schema change, no extraction/floor change; bounded replay and exact migration proof retained. Actual terminal and writer acceptance still pending.
