@@ -53,3 +53,6 @@ LOG-0184: V18.3b.2a detached same-encounter extraction end/resume candidate pend
 
 
 LOG-0185: V18.3b.2a CI startup blocker; evidence pointer repair only, no scope/count change. Full 902 tests and exact blobs required before next feature.
+
+
+LOG-0186: V18.3b.2a accepted at exact LOG-0185 with 902/902, 491/491; docs checkpoint pending same gate. Next V18.3b.2b then independent architecture review; V18.4+ blocked.

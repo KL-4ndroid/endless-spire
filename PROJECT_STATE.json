@@ -6,11 +6,11 @@
     "pr": null
   },
   "revision": {
-    "plan": 184,
-    "log": "LOG-0185"
+    "plan": 185,
+    "log": "LOG-0186"
   },
   "observed": {
-    "date": "2026-12-09",
+    "date": "2026-12-15",
     "main": "2a16c368f20f81faef46b13e437de22a976285d6",
     "play": {
       "branch": "feature/playable-alpha",
@@ -27,38 +27,38 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "242b685642e5ac030ec82d659bf48f17d0ba1cda",
-    "tree": "8d24e460c28014d9249395fb22b3a48ae9a64dbb",
-    "run": 48095937115,
-    "job": 147581925521,
-    "core": 786,
+    "commit": "6d9c3d9add49ec5d92ceb3cbcceba04db2f9f62f",
+    "tree": "58d355338b2f6472b89f33e9b941cb6d3ff1f091",
+    "run": 48132621700,
+    "job": 151778198680,
+    "core": 792,
     "guard": 10,
-    "total": 796,
-    "tracked": 124,
-    "matched": 124,
+    "total": 802,
+    "tracked": 125,
+    "matched": 125,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16185085841,
-    "artifactSha256": "2ff42195e7fc00944f36ab0be1e4126ccab0808c0df1677001707208a059ea29",
+    "artifact": 16775460667,
+    "artifactSha256": "9d439dd1d66478b66945a98755d98497125486d4034f4641667f2789b2581db2",
     "shards": [
       {
-        "job": 147581925521,
+        "job": 151778198680,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
-        "tracked": 124,
-        "matched": 124
+        "tracked": 125,
+        "matched": 125
       },
       {
-        "job": 147581925214,
+        "job": 151778198532,
         "name": "core-retirement",
-        "core": 71,
+        "core": 77,
         "files": 1,
-        "tracked": 124,
-        "matched": 124
+        "tracked": 125,
+        "matched": 125
       }
     ]
   },
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "242b685642e5ac030ec82d659bf48f17d0ba1cda",
-      "run": 48095937115,
-      "job": 147581925773,
+      "commit": "6d9c3d9add49ec5d92ceb3cbcceba04db2f9f62f",
+      "run": 48132621700,
+      "job": 151778198788,
       "tests": 28,
       "tracked": 21,
       "matched": 21
@@ -119,7 +119,7 @@
       "webkit": 1
     },
     "role": "CORE",
-    "batchKind": "repair"
+    "batchKind": "docs"
   },
   "review": {
     "architecture": "reviewed-at-GOV-01c",

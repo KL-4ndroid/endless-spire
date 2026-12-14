@@ -48,3 +48,7 @@ LOG-0183 accepted 884 Node+15 browser. Detached same-encounter extraction interr
 
 ## LOG-0185 — recovery checkpoint
 LOG-0183 attempt 1 remains historically accepted, diagnostic attempt 2 failed at startup. Latest-run evidence references moved to still-green LOG-0182 only; runtime/tests unchanged, expected 887 Node+15 browser, effective count 4. Verify exact repair HEAD full CI before any feature; root cause of startup failure still unknown.
+
+
+## LOG-0186 — accepted LOG-0185, docs checkpoint pending
+Exact LOG-0185 6d9c3d9add49ec5d92ceb3cbcceba04db2f9f62f: CORE 48132621700 attempt 3, PLAY 48132621482 attempt 2, all seven success, 902/902, 491/491 logged blob rows; evidence PR #7 comment 7706117005. CI startup recovered after producer made repository public. Current docs checkpoint requires same full CI; then V18.3b.2b real terminal outcomes, independent review at effective feature 5/before public atomic writer. CORE can continue in chat; collect genuine local blockers for consolidated Codex handoff. No main/PLAY/constitution change, no new feature count.
