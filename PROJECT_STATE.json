@@ -6,11 +6,11 @@
     "pr": null
   },
   "revision": {
-    "plan": 186,
-    "log": "LOG-0187"
+    "plan": 187,
+    "log": "LOG-0188"
   },
   "observed": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "main": "e71f0ffdaa524776df233db107a38fda46cca66d",
     "play": {
       "branch": "feature/playable-alpha",
@@ -27,13 +27,13 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "e71f0ffdaa524776df233db107a38fda46cca66d",
-    "tree": "7a07f3113d428b601424e2ff11236a3c73ba3b5c",
-    "run": 49362924535,
-    "job": 151914686961,
-    "core": 792,
+    "commit": "7efca327abee48d50f75a5d9171f466c3a9773d2",
+    "tree": "e7ffd439a75601cd89122cba4ebd1f818e1f2547",
+    "run": 49440530568,
+    "job": 152188510268,
+    "core": 796,
     "guard": 10,
-    "total": 802,
+    "total": 806,
     "tracked": 125,
     "matched": 125,
     "fail": 0,
@@ -41,11 +41,11 @@
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16796805050,
-    "artifactSha256": "919f402e5a2cedf7383c1207445126c7f326df05ad5fc02d57494210bd4c1efb",
+    "artifact": 16833248969,
+    "artifactSha256": "9db61340438c85ed106969376ba7b1625dc34ca6b0f1291e49339e7f5ebe0b73",
     "shards": [
       {
-        "job": 151914686961,
+        "job": 152188510268,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
@@ -53,9 +53,9 @@
         "matched": 125
       },
       {
-        "job": 151914687590,
+        "job": 152188509641,
         "name": "core-retirement",
-        "core": 77,
+        "core": 81,
         "files": 1,
         "tracked": 125,
         "matched": 125
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "e71f0ffdaa524776df233db107a38fda46cca66d",
-      "run": 49362924535,
-      "job": 151914687521,
+      "commit": "7efca327abee48d50f75a5d9171f466c3a9773d2",
+      "run": 49440530568,
+      "job": 152188510070,
       "tests": 28,
       "tracked": 21,
       "matched": 21
@@ -118,34 +118,46 @@
       "chromium": 14,
       "webkit": 1
     },
-    "role": "CORE",
-    "batchKind": "feature"
+    "role": "REVIEW",
+    "batchKind": "review"
   },
   "review": {
-    "architecture": "review-required-after-candidate-ci",
+    "architecture": "accepted-G05-batch-5-closure-ci-pending",
     "gameDesign": "reviewed-at-GOV-01c",
     "effectiveBatchesSinceAdoption": 5,
-    "lastArchitectureBatch": 0,
+    "lastArchitectureBatch": 5,
     "lastGameDesignBatch": 0,
     "architectureEvidence": {
       "kind": "architecture",
       "role": "REVIEW",
-      "commit": "3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c",
+      "commit": "7efca327abee48d50f75a5d9171f466c3a9773d2",
       "result": "pass",
       "report": "GOV_REVIEW.md",
-      "ownerConfirmation": "2026-12-08 (Asia/Taipei), explicit producer message in GOV-01c conversation: 以製作人身分，正式接受 REVIEW LAB 的 GOV-01c 獨立冷啟驗收報告。核准執行 GOV-01 正式治理結案。",
+      "ownerConfirmation": "2026-12-16 (Asia/Taipei), explicit producer message in CORE conversation: 以製作人身分正式接受 G05 獨立架構審查 PASS 報告，核准治理結案，依上述安排持續推進 V18.3b.3，維持開發優先與集中驗收。",
       "findings": [
         {
           "severity": "P2",
-          "description": "REV-002 through REV-006 retained as open deferred P2/P3 technical debt per producer; original per-ID wording and individual severity are not available in the accessible report. P2 is a conservative tracking classification for this aggregate, not a reassignment of the original IDs. Recover exact original findings before closure."
+          "description": "G05-001 內部可信投影的信任邊界仍依賴呼叫者；V18.3b.3：公開入口只能從已驗證存檔 bytes 與合法命令建立 projection，不得直接接受外部 projection/cursor/餘額或權利作為權威。"
         },
         {
           "severity": "P2",
-          "description": "Governance self-check cannot authenticate reviewer/producer identity, independently classify repair vs feature, or substitute GitHub branch protection/cross-branch adoption; preserve independent review and producer authorization."
+          "description": "G05-002 提取與退休的 ACK 契約尚未適合公開原子提交；V18.3b.3：明確定義提交單位、ACK 與 lost-ack 重試語意，提取退休及後續指令不得遺失應交付的交易證據。"
+        },
+        {
+          "severity": "P2",
+          "description": "G05-003 里程碑權利已保存，但完整領取路徑仍有限制；P05-01c 完整生命週期驗收：證明保留權利可在合法 preparation 階段實際領取，不擅自放寬 pickup phase 規則。"
+        },
+        {
+          "severity": "P2",
+          "description": "G05-004 終局專用非法輸入測試仍可補強；V18.3b.3：實際致命提取遺漏 restartSeed、成功提取額外 seed、終局後多餘動作、合併歷史恰好300及超出1、最後 tick 同時產生新獎勵與終局的全域權利守恆；拒絕且不寫入。"
         },
         {
           "severity": "P3",
-          "description": "GitHub Actions logs warn checkout/setup-node/upload-artifact v4 actions target deprecated Node 20 and run under Node 24; monitor compatible action upgrades separately; no workflow change in closure."
+          "description": "G05-005 退休前後的重複計算成本；併入 TD-01/TD-02、V18.4/V19；量測端到端、優化重播與重建，不移除可信性或守恆檢查。"
+        },
+        {
+          "severity": "P3",
+          "description": "G05-006 通用命令型別比實際允許的操作更寬；V18.3b.3 公開 API 定型時使 TypeScript 型別與實際允許命令一致，不新增未授權行為。"
         }
       ]
     },
