@@ -18,9 +18,17 @@ export type MultiRunProjection=Readonly<{
 const same=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
 const sorted=(xs:readonly string[])=>[...xs].sort();
 export function projectMultiRunAssets(prior:MultiRunProjection,currentBytes:string,c:ProfileContent,cap:number):MultiRunProjection{
+ return project(prior,currentBytes,c,cap,false);
+}
+/** Internal detached channel cursor, only after replay of real V5 commands.
+ * Never a published successor or a separately trusted history. */
+export function projectMultiRunChannelAssets(prior:MultiRunProjection,currentBytes:string,c:ProfileContent,cap:number):MultiRunProjection{
+ return project(prior,currentBytes,c,cap,true);
+}
+function project(prior:MultiRunProjection,currentBytes:string,c:ProfileContent,cap:number,channel:boolean):MultiRunProjection{
  const current=readNativeClaimJournal(currentBytes,c,cap),j=current.journal,a=prior.native.journal.base.lifecycle,l=j.base.lifecycle;
  const p=a.save.profile,q=l.save.profile,t=profileTowerSnapshot(a.save,c),u=profileTowerSnapshot(l.save,c);
- check(a.save.profileId===l.save.profileId&&a.save.contentVersion===l.save.contentVersion&&l.save.revision>=a.save.revision&&safeInt(t.runNumber,1,Number.MAX_SAFE_INTEGER)&&u.runNumber===t.runNumber&&t.runSeed===u.runSeed&&u.floor===t.floor&&t.replaySerial===u.replaySerial&&t.replay===u.replay&&['fighting','floor-cleared','completed'].includes(u.phase)&&u.extractionStartedTick===null&&l.death===null&&l.retreat===undefined,'multi-run projection scope');
+ check(a.save.profileId===l.save.profileId&&a.save.contentVersion===l.save.contentVersion&&l.save.revision>=a.save.revision&&safeInt(t.runNumber,1,Number.MAX_SAFE_INTEGER)&&u.runNumber===t.runNumber&&t.runSeed===u.runSeed&&u.floor===t.floor&&t.replaySerial===u.replaySerial&&t.replay===u.replay&&['fighting','floor-cleared','completed'].includes(u.phase)&&(channel?u.phase==='fighting'&&u.extractionStartedTick!==null&&current.envelope.last===null:u.extractionStartedTick===null)&&l.death===null&&l.retreat===undefined,'multi-run projection scope');
  check(same(a.retention,l.retention)&&a.save.ledger.retiredKills===l.save.ledger.retiredKills&&a.save.survival.cycle===l.save.survival.cycle&&same(p.equipment,q.equipment)&&same(p.gems,q.gems)&&same(p.resources,q.resources)&&same(p.talents,q.talents)&&same(p.masteryIds,q.masteryIds)&&q.earnedTalentPoints>=p.earnedTalentPoints&&(q.level>p.level||q.xp>=p.xp)&&q.level>=p.level&&q.highestCleared>=p.highestCleared&&q.deathCount===p.deathCount,'multi-run projection progression');
  const historical=new Set(prior.claims.map(r=>r.receiptId)),expired=new Set(prior.expiredOrdinaryIds);
  check(historical.size===prior.claims.length&&expired.size===prior.expiredOrdinaryIds.length&&[...historical].every(id=>!expired.has(id))&&safeInt(prior.claimRevision,0,Number.MAX_SAFE_INTEGER),'multi-run historical partition');

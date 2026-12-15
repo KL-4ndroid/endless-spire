@@ -22,3 +22,6 @@ LOG-0183 C06/C07: detached continuation from canonical schema19 reuses native co
 
 
 LOG-0184 C06/C07: bounded same-encounter channel sequence reuses actual V5/V6 rebase and existing V7 activation, global projection/rights parity; nested actions count against original replay bound. Terminal channel, persisted intermediate state and public writer not enabled.
+
+
+LOG-0187 C06/C07: bounded extraction command optionally carries explicit restartSeed only on actual lethal terminal tick; terminal only at final tick, derive from rebuilt validated pre-tick V6/native cursor, re-execute retirement proof and compare lifecycle, preserve global/local claims and receipts. Terminal reset of encounter anchor only; ordinary interrupted channel unchanged. No persistence publication or new trusted caller inputs; full CI and review required.

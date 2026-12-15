@@ -6,12 +6,12 @@
     "pr": null
   },
   "revision": {
-    "plan": 185,
-    "log": "LOG-0186"
+    "plan": 186,
+    "log": "LOG-0187"
   },
   "observed": {
     "date": "2026-12-15",
-    "main": "2a16c368f20f81faef46b13e437de22a976285d6",
+    "main": "e71f0ffdaa524776df233db107a38fda46cca66d",
     "play": {
       "branch": "feature/playable-alpha",
       "pr": 6,
@@ -27,10 +27,10 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "6d9c3d9add49ec5d92ceb3cbcceba04db2f9f62f",
-    "tree": "58d355338b2f6472b89f33e9b941cb6d3ff1f091",
-    "run": 48132621700,
-    "job": 151778198680,
+    "commit": "e71f0ffdaa524776df233db107a38fda46cca66d",
+    "tree": "7a07f3113d428b601424e2ff11236a3c73ba3b5c",
+    "run": 49362924535,
+    "job": 151914686961,
     "core": 792,
     "guard": 10,
     "total": 802,
@@ -41,11 +41,11 @@
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16775460667,
-    "artifactSha256": "9d439dd1d66478b66945a98755d98497125486d4034f4641667f2789b2581db2",
+    "artifact": 16796805050,
+    "artifactSha256": "919f402e5a2cedf7383c1207445126c7f326df05ad5fc02d57494210bd4c1efb",
     "shards": [
       {
-        "job": 151778198680,
+        "job": 151914686961,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
@@ -53,7 +53,7 @@
         "matched": 125
       },
       {
-        "job": 151778198532,
+        "job": 151914687590,
         "name": "core-retirement",
         "core": 77,
         "files": 1,
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "6d9c3d9add49ec5d92ceb3cbcceba04db2f9f62f",
-      "run": 48132621700,
-      "job": 151778198788,
+      "commit": "e71f0ffdaa524776df233db107a38fda46cca66d",
+      "run": 49362924535,
+      "job": 151914687521,
       "tests": 28,
       "tracked": 21,
       "matched": 21
@@ -111,7 +111,7 @@
       "V19"
     ],
     "expected": {
-      "core": 792,
+      "core": 796,
       "guard": 10,
       "governance": 28,
       "web": 57,
@@ -119,12 +119,12 @@
       "webkit": 1
     },
     "role": "CORE",
-    "batchKind": "docs"
+    "batchKind": "feature"
   },
   "review": {
-    "architecture": "reviewed-at-GOV-01c",
+    "architecture": "review-required-after-candidate-ci",
     "gameDesign": "reviewed-at-GOV-01c",
-    "effectiveBatchesSinceAdoption": 4,
+    "effectiveBatchesSinceAdoption": 5,
     "lastArchitectureBatch": 0,
     "lastGameDesignBatch": 0,
     "architectureEvidence": {

@@ -21,3 +21,6 @@ LOG-0183: multi-run-continuation.ts candidate depends on multi-run-migration, na
 
 
 LOG-0184: multi-run-continuation adds detached extraction rebase via existing claim-rebase and claim-transaction, then native activation at exact same-encounter end. No alternate payout or storage authority.
+
+
+LOG-0187: internal trusted replay channel cursor -> existing retirement evidence/kernel -> next unclaimed native encounter anchor. Ordinary projection still rejects active extraction. No additional payout authority, new persisted schema, public writer or history-cap relaxation. Candidate full CI and independent architecture review pending.

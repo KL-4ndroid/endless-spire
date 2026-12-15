@@ -1427,3 +1427,115 @@ test('V18.3b.2a rejects incomplete, repeated and over-budget channel commands wi
  assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,sourceRevision:q.sourceRevision+1}],b.c,100),/stale identity/);
  assert.equal(store.read(),m.bytes);assert.equal(store.writes(),0);
 });
+
+// V18.3b.2b: actual active-channel cursor is detached and never a normal successor.
+import {projectMultiRunChannelAssets} from '../src/multi-run-assets.ts';
+function terminalCursor(l,c){
+ const {m}=migrate(canonical(l),c),n=activateNativeClaimJournal(m,l.save.profileId,l.save.revision,0,c,100).state;
+ return retirementProjection(n);
+}
+test('V18.3b.2b active channel cursor preserves ordinary projection gate and actual lethal retirement',()=>{
+ const f=fixture(1);apply(f,{kind:'start'});const anchor=terminalCursor(read(f),f.c);
+ let before;
+ for(let i=0;i<300;i++){
+  const l=read(f),r=apply(f,{kind:'step'});if(profileTowerSnapshot(r.journal.save,f.c).phase==='defeated'){before=l;break;}
+ }
+ assert.ok(before,'actual lethal tick within bounded fixture');
+ const oracle={c:f.c,store:new MemoryLifecycleJournalStore(canonical(before),f.c)};
+ apply(oracle,{kind:'begin-extraction'});const channel=terminalCursor(read(oracle),f.c),bytes=canonical(channel.native.envelope);
+ assert.throws(()=>projectMultiRunAssets(anchor,bytes,f.c,100),/scope/);
+ assert.throws(()=>projectMultiRunChannelAssets(anchor,canonical(anchor.native.envelope),f.c,100),/scope/);
+ const prior=projectMultiRunChannelAssets(anchor,bytes,f.c,100),final=apply(oracle,{kind:'step'}).journal;
+ const result=planMultiRunRetirement(prior,retirementRequest(prior,{kind:'step'},77),f.c,100);
+ assert.deepEqual(result.terminal,final);assert.equal(result.kind,'death');
+ apply(oracle,{kind:'restart',seed:77});apply(oracle,{kind:'start'});assert.deepEqual(result.state.native.journal.base.lifecycle,read(oracle));
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(result.state[k],anchor[k]);
+});
+
+let fourthTerminalCache;
+function fourthTerminalFixture(){
+ if(fourthTerminalCache)return fourthTerminalCache;
+ const f=fourthReplayFixture(),{b,bytes,commands,pickup}=f;
+ const migration=planMultiRunMigration(bytes,b.c,100),picked=replayFourthCombat(bytes,[...commands,pickup],b.c,100).state;
+ return fourthTerminalCache={...f,migration,picked};
+}
+function fourthTerminalPath(wantDeath){
+ const f=fourthTerminalFixture(),{b,final,picked,commands,pickup}=f,oracle={c:b.c,store:new MemoryLifecycleJournalStore(canonical(final),b.c)};
+ const batch=[...commands,pickup];
+ while(batch.length<MAX_FOURTH_REPLAY_COMMANDS-4){
+  const l=read(oracle),t=profileTowerSnapshot(l.save,b.c);
+  if(t.phase==='floor-cleared'){
+   assert.equal(wantDeath,false);return {f,batch,source:l,action:{kind:'retreat'}};
+  }
+  assert.equal(t.phase,'fighting');const a=wantDeath?{kind:'step'}:command(t),r=apply(oracle,a);
+  if(profileTowerSnapshot(r.journal.save,b.c).phase==='defeated'){
+   assert.equal(wantDeath,true);return {f,batch,source:l,action:a};
+  }
+  batch.push({kind:'gameplay',profileId:l.save.profileId,sourceRevision:l.save.revision,claimRevision:picked.claimRevision,action:a});
+ }
+ throw Error('fourth terminal path outside existing combined command budget');
+}
+function checkFourthTerminal(f,result,oracle,kind,receipts){
+ const {b,picked}=f,r=result.retirement;assert.ok(r);assert.equal(r.kind,kind);assert.equal(r.sourceRunNumber,4);
+ assert.deepEqual(r.terminal,read(oracle));assert.deepEqual(result.receipts,receipts);
+ const seed=77;if(kind==='death')apply(oracle,{kind:'restart',seed});
+ assert.deepEqual(r.preparation,read(oracle));apply(oracle,{kind:'start'});
+ assert.deepEqual(result.state.native.journal.base.lifecycle,read(oracle));
+ assert.equal(result.state.native.journal.claimRevision,0);assert.equal(profileTowerSnapshot(read(oracle).save,b.c).runNumber,5);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(result.state[k],picked[k]);
+ const claimed=new Set(picked.claims.map(x=>x.receiptId)),d=r.terminal.death??r.terminal.retreat;
+ assert.deepEqual(result.state.expiredOrdinaryIds,[...new Set([...picked.expiredOrdinaryIds,...d.expiredKillIds.filter(id=>!claimed.has(id))])].sort());
+ assert.deepEqual(result.state.remainingActiveReceiptIds,[]);
+ assert.deepEqual(result.state.remainingArchivedReceiptIds,r.terminal.retention.entries.map(e=>e.fact.receiptId).filter(id=>!claimed.has(id)).sort());
+}
+test('V18.3b.2b real schema19 safe retreat after fourth clear preserves picked ownership and starts fifth combat',()=>{
+ const {f,batch,source,action}=fourthTerminalPath(false),{b,migration,picked}=f,before=b.m.read(),w=b.m.writes();
+ const oracle={c:b.c,store:new MemoryLifecycleJournalStore(canonical(source),b.c)},terminal=apply(oracle,action);
+ const q={kind:'retire',profileId:source.save.profileId,sourceRevision:source.save.revision,claimRevision:picked.claimRevision,action,restartSeed:null};
+ const result=replayMultiRunContinuation(migration.bytes,[...batch,q],b.c,100);
+ checkFourthTerminal(f,result,oracle,'retreat',terminal.receipts);assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
+});
+test('V18.3b.2b actual fourth death with and without extraction uses one retirement kernel and preserves ownership',()=>{
+ const {f,batch,source,action}=fourthTerminalPath(true),{b,migration,picked}=f,before=b.m.read(),w=b.m.writes();
+ const q={kind:'retire',profileId:source.save.profileId,sourceRevision:source.save.revision,claimRevision:picked.claimRevision,action,restartSeed:77};
+ const direct={c:b.c,store:new MemoryLifecycleJournalStore(canonical(source),b.c)},dead=apply(direct,action);
+ const result=replayMultiRunContinuation(migration.bytes,[...batch,q],b.c,100);checkFourthTerminal(f,result,direct,'death',dead.receipts);
+ const actions=[{kind:'begin-extraction'},action],oracle={c:b.c,store:new MemoryLifecycleJournalStore(canonical(source),b.c)};
+ const begin=apply(oracle,actions[0]),end=apply(oracle,action);
+ const extract={kind:'extract',profileId:q.profileId,sourceRevision:q.sourceRevision,claimRevision:q.claimRevision,actions,restartSeed:77};
+ const actual=replayMultiRunContinuation(migration.bytes,[...batch,extract],b.c,100);
+ checkFourthTerminal(f,actual,oracle,'death',[...begin.receipts,...end.receipts]);
+ assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
+});
+// Select a real 90-tick channel using the authoritative profile simulation.
+// Then independently replay the selected exact actions through V5 and schema19.
+function fourthExtractionPath(f){
+ const {b,start}=f,l=start.native.journal.base.lifecycle;
+ for(const duration of [40,80,120,0])for(const movement of [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}]){
+  let save=l.save,valid=true;const prefix=Array.from({length:duration},()=>({kind:'step',movement}));
+  for(const a of prefix){save=prepareProfileTransaction(save,save.revision,a,b.c).save;if(profileTowerSnapshot(save,b.c).phase!=='fighting'){valid=false;break;}}
+  if(!valid)continue;
+  const actions=[{kind:'begin-extraction'},...Array.from({length:V14_TICKS},()=>({kind:'step'}))];
+  for(let i=0;i<actions.length;i++){
+   save=prepareProfileTransaction(save,save.revision,actions[i],b.c).save;const t=profileTowerSnapshot(save,b.c);
+   if(i===V14_TICKS&&t.phase==='preparation')return {prefix,actions};
+   if(t.phase!=='fighting'||t.extractionStartedTick===null)break;
+  }
+ }
+ throw Error('no real fourth extraction within bounded movement search');
+}
+test('V18.3b.2b real full extraction from schema19 retires exactly once and permits fifth-run commands',()=>{
+ const f=fourthReplayFixture(),{b,bytes,start}=f,before=b.m.read(),w=b.m.writes(),{prefix,actions}=fourthExtractionPath(f);
+ const migration=planMultiRunMigration(bytes,b.c,100),oracle={c:b.c,store:new MemoryLifecycleJournalStore(canonical(start.native.journal.base.lifecycle),b.c)};
+ const batch=prefix.map(action=>{const l=read(oracle),q={kind:'gameplay',profileId:l.save.profileId,sourceRevision:l.save.revision,claimRevision:start.claimRevision,action};apply(oracle,action);return q;});
+ const source=read(oracle),q={kind:'extract',profileId:source.save.profileId,sourceRevision:source.save.revision,claimRevision:start.claimRevision,actions};
+ const receipts=actions.flatMap(a=>apply(oracle,a).receipts);assert.equal(receipts.filter(r=>r.kind==='retreat').length,1);
+ assert.equal(profileTowerSnapshot(read(oracle).save,b.c).phase,'preparation');
+ const out=replayMultiRunContinuation(migration.bytes,[...batch,q],b.c,100);
+ checkFourthTerminal({...f,picked:start},out,oracle,'retreat',receipts);
+ const l=read(oracle),a={kind:'step'},step={kind:'gameplay',profileId:l.save.profileId,sourceRevision:l.save.revision,claimRevision:start.claimRevision,action:a};apply(oracle,a);
+ const resumed=replayMultiRunContinuation(migration.bytes,[...batch,q,step],b.c,100);
+ assert.deepEqual(resumed.state.native.journal.base.lifecycle,read(oracle));assert.equal(resumed.retirement,null);
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(resumed.state[k],out.state[k]);
+ assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
+});

@@ -52,3 +52,7 @@ LOG-0183 attempt 1 remains historically accepted, diagnostic attempt 2 failed at
 
 ## LOG-0186 — accepted LOG-0185, docs checkpoint pending
 Exact LOG-0185 6d9c3d9add49ec5d92ceb3cbcceba04db2f9f62f: CORE 48132621700 attempt 3, PLAY 48132621482 attempt 2, all seven success, 902/902, 491/491 logged blob rows; evidence PR #7 comment 7706117005. CI startup recovered after producer made repository public. Current docs checkpoint requires same full CI; then V18.3b.2b real terminal outcomes, independent review at effective feature 5/before public atomic writer. CORE can continue in chat; collect genuine local blockers for consolidated Codex handoff. No main/PLAY/constitution change, no new feature count.
+
+
+## LOG-0187 — terminal continuation candidate
+Main e71f0ffdaa524776df233db107a38fda46cca66d fully accepted (902/902, 491/491). V18.3b.2b candidate on continuation: actual terminal extraction/death through existing retirement proof, no external writer, 906 expected. Local typecheck, test syntax and one targeted actual lethal cursor case pass; other three new integration tests require full CI. Local fourth fixture death/clear paths fit bounds; full extraction probe incomplete. Producer approved substantive development batches with concentrated acceptance, no gate waiver. Effective count 5, independent architecture review after exact candidate CI and before V18.3b.3. No main/PLAY/constitution change.

@@ -56,3 +56,6 @@ LOG-0185: V18.3b.2a CI startup blocker; evidence pointer repair only, no scope/c
 
 
 LOG-0186: V18.3b.2a accepted at exact LOG-0185 with 902/902, 491/491; docs checkpoint pending same gate. Next V18.3b.2b then independent architecture review; V18.4+ blocked.
+
+
+LOG-0187: V18.3b.2b terminal channel/retirement candidate, expected 906/906. Next full exact CI then independent architecture review at effective feature 5; only then V18.3b.3. V18.4+ blocked.
