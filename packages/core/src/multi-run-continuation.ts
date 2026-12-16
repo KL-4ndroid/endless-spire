@@ -18,10 +18,10 @@ import type {ClaimAck} from './claim-transaction.ts';
 // schema 19. No external writes, cached caller balances, new save schema,
 // automatic death retry or floor transition. A terminal extraction uses the
 // same retirement proof as a direct terminal action. V18.4 owns bounds.
-type RetirementCommand=Readonly<{kind:'retire';profileId:string;sourceRevision:number;claimRevision:number;action:Extract<ProfileAction,{kind:'step'|'retreat'}>;restartSeed:number|null}>;
+type RetirementCommand=Readonly<{kind:'retire';profileId:string;sourceRevision:number;claimRevision:number;action:Extract<ProfileAction,{kind:'step'|'retreat'}>;restartSeed:number|null;prepareOnly?:true}>;
 type ExtractionAction=Extract<ProfileAction,{kind:'begin-extraction'|'cancel-extraction'|'step'}>;
-type ExtractionCommand=Readonly<{kind:'extract';profileId:string;sourceRevision:number;claimRevision:number;actions:readonly ExtractionAction[];restartSeed?:number}>;
-type GameplayCommand=Readonly<Omit<Extract<NativeCommand,{kind:'gameplay'}>,'action'>&{action:Extract<ProfileAction,{kind:'step'}>}>;
+type ExtractionCommand=Readonly<{kind:'extract';profileId:string;sourceRevision:number;claimRevision:number;actions:readonly ExtractionAction[];restartSeed?:number;prepareOnly?:true}>;
+type GameplayCommand=Readonly<Omit<Extract<NativeCommand,{kind:'gameplay'}>,'action'>&{action:Extract<ProfileAction,{kind:'step'|'start'}>}>;
 export type MultiRunCommand=Extract<NativeCommand,{kind:'pickup'}>|GameplayCommand|RetirementCommand|ExtractionCommand;
 export type MultiRunReplay=Readonly<{state:MultiRunProjection;receipts:readonly Receipt[];pickupAck:ClaimAck|null;retirement:MultiRunRetirement|null}>;
 export type MultiRunAck=Readonly<Omit<MultiRunReplay,'state'>>;
@@ -33,13 +33,16 @@ function validatedCommands(raw:unknown):readonly MultiRunCommand[]{
  check(Array.isArray(raw)&&raw.length<=MAX_FOURTH_REPLAY_COMMANDS,'multi-run continuation command capacity');
  for(const q of raw){
   check(object(q)&&(q.kind==='gameplay'||q.kind==='pickup'||q.kind==='retire'||q.kind==='extract'),'multi-run continuation command');
-  const keys=q.kind==='pickup'?'claimRevision,kind,profileId,receiptIds,sourceRevision':q.kind==='retire'?'action,claimRevision,kind,profileId,restartSeed,sourceRevision':q.kind==='extract'?(Object.hasOwn(q,'restartSeed')?'actions,claimRevision,kind,profileId,restartSeed,sourceRevision':'actions,claimRevision,kind,profileId,sourceRevision'):'action,claimRevision,kind,profileId,sourceRevision';
+  const baseKeys=q.kind==='pickup'?'claimRevision,kind,profileId,receiptIds,sourceRevision':q.kind==='retire'?'action,claimRevision,kind,profileId,restartSeed,sourceRevision':q.kind==='extract'?(Object.hasOwn(q,'restartSeed')?'actions,claimRevision,kind,profileId,restartSeed,sourceRevision':'actions,claimRevision,kind,profileId,sourceRevision'):'action,claimRevision,kind,profileId,sourceRevision';
+  const hasPreparation=Object.hasOwn(q,'prepareOnly');
+  check(!hasPreparation||((q.kind==='retire'||q.kind==='extract')&&q.prepareOnly===true),'multi-run continuation preparation mode');
+  const keys=(hasPreparation?[...baseKeys.split(','),'prepareOnly'].sort().join(','):baseKeys);
   check(Object.keys(q).sort().join(',')===keys&&typeof q.profileId==='string'&&q.profileId.length>0&&safeInt(q.sourceRevision,0,Number.MAX_SAFE_INTEGER-1)&&safeInt(q.claimRevision,0,Number.MAX_SAFE_INTEGER),'multi-run continuation command fields');
   if(q.kind==='pickup')check(Array.isArray(q.receiptIds),'multi-run continuation pickup');
   else if(q.kind==='extract'){
    check(Array.isArray(q.actions)&&q.actions.length>=2&&q.actions.length<=EXTRACTION_TICKS+1&&q.actions.every((a,i)=>object(a)&&(i===0?a.kind==='begin-extraction':a.kind==='step'||a.kind==='cancel-extraction')&&canonical(a).length<=4096),'multi-run extraction action sequence');
    check(!Object.hasOwn(q,'restartSeed')||safeInt(q.restartSeed,0,0xffffffff),'multi-run extraction restart seed');
-  }else check(object(q.action)&&(q.action.kind==='step'||(q.kind==='retire'&&q.action.kind==='retreat')),'multi-run continuation action not enabled');
+  }else check(object(q.action)&&(q.action.kind==='step'||(q.kind==='retire'&&q.action.kind==='retreat')||(q.kind==='gameplay'&&q.action.kind==='start')),'multi-run continuation action not enabled');
   if(q.kind==='retire')check(q.restartSeed===null||safeInt(q.restartSeed,0,0xffffffff),'multi-run continuation restart seed');
  }
  const bytes=canonical(raw);check(bytes.length<=MAX_FOURTH_COMMAND_CHARS,'multi-run continuation command size');
@@ -68,7 +71,7 @@ function endedExtraction(anchor:MultiRunProjection,state:MultiRunProjection,q:Ex
    check(native.status==='migrated'&&native.state.envelope.last===null,'multi-run extraction terminal cursor');
    const prior=projectMultiRunChannelAssets(anchor,m.read(),c,cap);
    check(same(prior.inventory,state.inventory)&&same(prior.resources,state.resources)&&same(prior.claims,state.claims)&&prior.claimRevision===state.claimRevision&&same(prior.expiredOrdinaryIds,state.expiredOrdinaryIds)&&state.remainingActiveReceiptIds.every(id=>prior.remainingActiveReceiptIds.includes(id))&&same(prior.remainingArchivedReceiptIds,state.remainingArchivedReceiptIds),'multi-run extraction terminal global parity');
-   const retirement=planMultiRunRetirement(prior,{profileId:q.profileId,sourceRevision:revision,claimRevision:q.claimRevision,action:a,restartSeed:q.restartSeed??null},c,cap);
+   const retirement=planMultiRunRetirement(prior,{profileId:q.profileId,sourceRevision:revision,claimRevision:q.claimRevision,action:a,restartSeed:q.restartSeed??null,...(q.prepareOnly?{prepareOnly:true as const}:{})},c,cap);
    check(same(retirement.terminal,z),'multi-run extraction terminal oracle parity');
    return {state:retirement.state,receipts:[...receipts,...r.receipts],retirement};
   }
@@ -84,6 +87,7 @@ function endedExtraction(anchor:MultiRunProjection,state:MultiRunProjection,q:Ex
   inner=canonical(rebuilt.batches.length?rebuilt:rebuilt.base);
  }
  check(q.restartSeed===undefined,'multi-run extraction restart seed mode');
+ check(q.prepareOnly===undefined,'multi-run extraction preparation mode requires retirement');
  const m=scratch(inner),native=activateNativeClaimJournal(m,q.profileId,revision,j.claimRevision,c,cap);
  check(native.status==='migrated'&&native.state.envelope.last===null,'multi-run extraction native resume');
  const next=projectMultiRunAssets(anchor,m.read(),c,cap);

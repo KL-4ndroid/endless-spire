@@ -25,3 +25,8 @@ test('multi-run save preflight counts legacy and nested extraction commands befo
  assert.throws(()=>commitMultiRunSave(store,{expectedBytes:anchor,commands:[...atLimit,action]}, {},100),/combined command capacity/);
  assert.equal(store.read(),anchor);
 });
+test('multi-run save rejects malformed preparation options before replay or CAS',()=>{
+ const retire={kind:'retire',profileId:'p',sourceRevision:0,claimRevision:0,action:{kind:'retreat'},restartSeed:null};
+ const extract={kind:'extract',profileId:'p',sourceRevision:0,claimRevision:0,actions:[{kind:'begin-extraction'},{kind:'cancel-extraction'}]};
+ for(const q of [{...retire,prepareOnly:false},{...extract,prepareOnly:1},{...action,prepareOnly:true}])assert.throws(()=>commitMultiRunSave(noWrite(),{expectedBytes:canonical19,commands:[q]}, {},100),/preparation mode/);
+});

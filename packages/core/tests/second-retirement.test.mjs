@@ -1335,6 +1335,9 @@ test('V18.3a actual first-run death and restart retain claimed assets and expire
  const t=profileTowerSnapshot(out.state.native.journal.base.lifecycle.save,b.c);
  assert.equal(t.runNumber,2);assert.equal(t.phase,'fighting');assert.equal(t.floor,1);
  assert.equal(out.state.native.journal.claimRevision,0);
+ const paused=planMultiRunRetirement(p,{...retirementRequest(p,b.q.action,77),prepareOnly:true},b.c,100);
+ assert.deepEqual(paused.state.native.journal.base.lifecycle,out.preparation);
+ for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds','remainingArchivedReceiptIds'])assert.deepEqual(paused.state[k],out.state[k]);
 });
 test('V18.3a same kernel handles actual third-run safe retreat with global historical assets and milestone rights',()=>{
  const b=richClearFixture(),m=memory(b.clearBytes),f={...b,m};
@@ -1421,6 +1424,7 @@ test('V18.3b.2a rejects incomplete, repeated and over-budget channel commands wi
  const begin={kind:'begin-extraction'},cancel={kind:'cancel-extraction'};
  const q=extractionContinuationCommand(start,[begin,cancel]);
  assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,actions:[begin]}],b.c,100),/sequence/);
+ assert.throws(()=>commitMultiRunSave(store,{expectedBytes:m.bytes,commands:[{...q,prepareOnly:true}]},b.c,100),/preparation mode requires retirement/);
  assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,actions:[begin,cancel,cancel]}],b.c,100),/end exactly once/);
  assert.throws(()=>replayMultiRunContinuation(m.bytes,[{...q,actions:[begin,begin]}],b.c,100),/sequence/);
  assert.throws(()=>replayMultiRunContinuation(m.bytes,Array(151).fill(q),b.c,100),/combined command capacity/);
@@ -1533,6 +1537,9 @@ test('V18.3b.2b real full extraction from schema19 retires exactly once and perm
  assert.equal(profileTowerSnapshot(read(oracle).save,b.c).phase,'preparation');
  const out=replayMultiRunContinuation(migration.bytes,[...batch,q],b.c,100);
  checkFourthTerminal({...f,picked:start},out,oracle,'retreat',receipts);
+ const paused=replayMultiRunContinuation(migration.bytes,[...batch,{...q,prepareOnly:true}],b.c,100);
+ assert.deepEqual(paused.state.native.journal.base.lifecycle,out.retirement.preparation);assert.deepEqual(paused.receipts,receipts);
+ for(const k of ['inventory','resources','claims','claimRevision','remainingArchivedReceiptIds','expiredOrdinaryIds'])assert.deepEqual(paused.state[k],out.state[k]);
  const l=read(oracle),a={kind:'step'},step={kind:'gameplay',profileId:l.save.profileId,sourceRevision:l.save.revision,claimRevision:start.claimRevision,action:a};apply(oracle,a);
  const resumed=replayMultiRunContinuation(migration.bytes,[...batch,q,step],b.c,100);
  assert.deepEqual(resumed.state.native.journal.base.lifecycle,read(oracle));assert.equal(resumed.retirement,null);
@@ -1611,4 +1618,48 @@ test('V18.3b.3 actual successful extraction rejects surplus restart seed before 
  const q={...base,kind:'extract',sourceRevision:source.revision+prefix.length,actions,restartSeed:77};
  assert.throws(()=>commitMultiRunSave(m,{expectedBytes:m.read(),commands:[...batch,q]},b.c,100),/restart seed mode/);
  assert.equal(m.read(),migration.bytes);assert.equal(m.writes(),0);
+});
+
+// V18.3b.4: retain old auto-start semantics, but allow an explicit preparation
+// stop so archived milestone rights are actually claimable via the existing API.
+test('V18.3b.4 real retirement preparation permits archived pickup and explicit native start',()=>{
+ const f=played(),{m,v5}=migrate(f.clear,f.c);activateNativeClaimJournal(m,v5.save.profileId,v5.save.revision,0,f.c,100);
+ const p=retirementProjection(readNativeClaimJournal(m.read(),f.c,100));
+ const q={...retirementRequest(p,{kind:'retreat'},null),prepareOnly:true};
+ const r=planMultiRunRetirement(p,q,f.c,100),a=r.state,j=a.native.journal;
+ assert.equal(profileTowerSnapshot(j.base.lifecycle.save,f.c).phase,'preparation');assert.deepEqual(j.base.lifecycle,r.preparation);
+ assert.ok(a.remainingArchivedReceiptIds.length>0);assert.deepEqual(a.remainingActiveReceiptIds,[]);
+ const id=a.remainingArchivedReceiptIds[0],store=memory(canonical(a.native.envelope));
+ const pickup={kind:'pickup',profileId:q.profileId,sourceRevision:j.base.revision,claimRevision:0,receiptIds:[id]};
+ commitNativeClaimAction(store,pickup,f.c,100);
+ const picked=projectMultiRunAssets(a,store.read(),f.c,100);
+ assert.equal(picked.claimRevision,a.claimRevision+1);assert.equal(picked.remainingArchivedReceiptIds.includes(id),false);
+ commitNativeClaimAction(store,{kind:'gameplay',profileId:q.profileId,sourceRevision:j.base.revision,claimRevision:1,action:{kind:'start'}},f.c,100);
+ const started=projectMultiRunAssets(a,store.read(),f.c,100);
+ assert.equal(profileTowerSnapshot(started.native.journal.base.lifecycle.save,f.c).phase,'fighting');
+ for(const k of ['inventory','resources','claims','claimRevision','remainingArchivedReceiptIds','expiredOrdinaryIds'])assert.deepEqual(started[k],picked[k]);
+});
+test('V18.3b.4 actual schema20 retirement reload, archived pickup and fifth combat preserve all rights',()=>{
+ const {f,batch,source,action}=fourthTerminalPath(false),{b,migration,picked}=f,m=memory(migration.bytes);
+ const q={kind:'retire',profileId:source.save.profileId,sourceRevision:source.save.revision,claimRevision:picked.claimRevision,action,restartSeed:null,prepareOnly:true};
+ const retired=commitMultiRunSave(m,{expectedBytes:m.read(),commands:[...batch,q]},b.c,100),a=retired.save.state,j=a.native.journal;
+ assert.equal(retired.status,'committed');assert.equal(m.writes(),1);assert.equal(profileTowerSnapshot(j.base.lifecycle.save,b.c).phase,'preparation');
+ assert.deepEqual(readMultiRunSave(m.read(),b.c,100),retired.save);
+ for(const k of ['inventory','resources','claims','claimRevision'])assert.deepEqual(a[k],picked[k]);
+ assert.ok(a.remainingArchivedReceiptIds.length>0);assert.deepEqual(a.remainingActiveReceiptIds,[]);
+ const id=a.remainingArchivedReceiptIds[0],entry=j.base.lifecycle.retention.entries.find(e=>e.fact.receiptId===id);assert.ok(entry);
+ const pickup={kind:'pickup',profileId:q.profileId,sourceRevision:j.base.revision,claimRevision:a.claimRevision,receiptIds:[id]};
+ const start={kind:'gameplay',profileId:q.profileId,sourceRevision:j.base.revision,claimRevision:a.claimRevision+1,action:{kind:'start'}};
+ const before=m.read(),request={expectedBytes:before,commands:[pickup,start]},r=commitMultiRunSave(m,request,b.c,100),s=r.save.state;
+ assert.equal(m.writes(),2);assert.equal(s.claimRevision,a.claimRevision+1);assert.equal(s.claims.length,a.claims.length+1);
+ assert.equal(s.claims.filter(x=>x.receiptId===id).length,1);assert.deepEqual(s.remainingArchivedReceiptIds,a.remainingArchivedReceiptIds.filter(x=>x!==id));
+ const t=profileTowerSnapshot(s.native.journal.base.lifecycle.save,b.c);assert.equal(t.phase,'fighting');assert.equal(t.runNumber,5);assert.equal(t.floor,1);
+ const resources={...a.resources};for(const reward of entry.additional)if(reward.kind==='resource')resources[reward.resource]=(resources[reward.resource]??0)+reward.amount;
+ assert.deepEqual(s.resources,resources);for(const old of [...a.inventory.equipment.items,...a.inventory.stash,...entry.equipment.map(x=>x.item)])assert.deepEqual([...s.inventory.equipment.items,...s.inventory.stash].find(x=>x.id===old.id),old);
+ assert.deepEqual(s.inventory.gems,[...a.inventory.gems,...entry.additional.filter(x=>x.kind==='gem').map(x=>x.gem)]);assert.deepEqual(s.expiredOrdinaryIds,a.expiredOrdinaryIds);
+ assert.equal(r.save.acknowledgements.length,2);assert.deepEqual(r.save.acknowledgements[0].pickupAck.receiptIds,[id]);assert.deepEqual(r.save.acknowledgements[1].receipts,[]);
+ assert.deepEqual(readMultiRunSave(m.read(),b.c,100),r.save);
+ const retry=commitMultiRunSave(m,request,b.c,100);assert.equal(retry.status,'already-committed');assert.deepEqual(retry.save,r.save);assert.equal(m.writes(),2);
+ const final=m.read(),again={...pickup,sourceRevision:s.native.journal.base.revision,claimRevision:s.claimRevision};
+ assert.throws(()=>commitMultiRunSave(m,{expectedBytes:final,commands:[again]},b.c,100),/historical or unavailable/);assert.equal(m.read(),final);assert.equal(m.writes(),2);
 });

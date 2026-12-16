@@ -6,8 +6,8 @@
     "pr": null
   },
   "revision": {
-    "plan": 188,
-    "log": "LOG-0189"
+    "plan": 189,
+    "log": "LOG-0190"
   },
   "observed": {
     "date": "2026-12-16",
@@ -27,38 +27,38 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "5299897c2143a8b160ce84f77bcdae6d783d3c4c",
-    "tree": "3654edeb8703ed2fa781fa8b591cf2fabb291bfe",
-    "run": 49591814829,
-    "job": 152710996213,
-    "core": 796,
+    "commit": "407bf695f72c68912ae6f5e9a38a9be13bcc79f8",
+    "tree": "b342ed721db9be720d8d7a8721a087877b2e37fd",
+    "run": 49771688976,
+    "job": 153331807301,
+    "core": 805,
     "guard": 10,
-    "total": 806,
-    "tracked": 125,
-    "matched": 125,
+    "total": 815,
+    "tracked": 127,
+    "matched": 127,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16906490301,
-    "artifactSha256": "02f4189208e1595e23fa71087250af64ba93c3470b18c130ce25d8ab557035c4",
+    "artifact": 16986800913,
+    "artifactSha256": "a9ccc3a6f271acd36f4121764ae01dfff26b895e1f16c1b0fb0bf92af6383233",
     "shards": [
       {
-        "job": 152710996213,
+        "job": 153331807301,
         "name": "core-baseline",
-        "core": 715,
-        "files": 57,
-        "tracked": 125,
-        "matched": 125
+        "core": 719,
+        "files": 58,
+        "tracked": 127,
+        "matched": 127
       },
       {
-        "job": 152710996814,
+        "job": 153331806965,
         "name": "core-retirement",
-        "core": 81,
+        "core": 86,
         "files": 1,
-        "tracked": 125,
-        "matched": 125
+        "tracked": 127,
+        "matched": 127
       }
     ]
   },
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "5299897c2143a8b160ce84f77bcdae6d783d3c4c",
-      "run": 49591814829,
-      "job": 152710996822,
+      "commit": "407bf695f72c68912ae6f5e9a38a9be13bcc79f8",
+      "run": 49771688976,
+      "job": 153331806445,
       "tests": 28,
       "tracked": 21,
       "matched": 21
@@ -111,7 +111,7 @@
       "V19"
     ],
     "expected": {
-      "core": 805,
+      "core": 808,
       "guard": 10,
       "governance": 28,
       "web": 57,
@@ -124,7 +124,7 @@
   "review": {
     "architecture": "accepted-G05-batch-5-closure-verified",
     "gameDesign": "reviewed-at-GOV-01c",
-    "effectiveBatchesSinceAdoption": 6,
+    "effectiveBatchesSinceAdoption": 7,
     "lastArchitectureBatch": 5,
     "lastGameDesignBatch": 0,
     "architectureEvidence": {

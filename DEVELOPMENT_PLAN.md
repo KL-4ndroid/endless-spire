@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
 更新日期：2026-12-16  
-計畫修訂：188（LOG-0189）
-目前里程碑：G05 正式結案；V18.3b.3 通用原子存檔功能候選待完整 CI。
+計畫修訂：189（LOG-0190）
+目前里程碑：V18.3b.3 驗收通過；V18.3b.4 準備階段及歷史里程碑領取候選。
 目前分支：feature/v0.5-continuation（以已驗收 main 為基準）。
-下一個任務：LOG-0189 完整 CI 與精確 Blob 驗收，補齊 V18.3 全部生命週期 gate，再推進後續。
+下一個任務：LOG-0190 完整 CI 與精確 Blob 驗收，完成剩餘 V18.3 生命週期 gate。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -604,3 +604,7 @@ Producer formally accepted independent G05 PASS (report dated 2026-12-15; author
 
 ## LOG-0189 — V18.3b.3 原子存檔候選
 LOG-0189: V18.3b.3 schema20 atomic save candidate. G05 closure verified at exact LOG-0188 (906/906, 491/491). One exact CAS per nonempty batch; ordered ACK replay, exact-byte retry, schema19 read/explicit legacy migration, no caller asset authority. 805 core +10 guard +28 governance +57 web +15 browser =915 expected; full CI pending. G05-001/002/004/006 remain open pending acceptance, G05-003 lifecycle and G05-005 V18.4/V19 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
+
+
+## LOG-0190 — V18.3b.4 準備階段與里程碑領取候選
+LOG-0190: LOG-0189 V18.3b.3 candidate-verified 915/915 and 495/495; V18.3b.4 preparation/pickup/start feature candidate. Optional prepareOnly:true on actual terminal retirement/extraction, explicit legal start, old auto-start history unchanged, schema20 unchanged; existing pickup entitlement/phase rules retained. 808 core +10 guard +28 governance +57 web +15 browser =918 expected; full CI pending. G05-001/002/006 verified at LOG-0189; G05-003 pending public lifecycle test; G05-004 negative/boundary and final-tick kernel coverage verified, public reachable same-tick coverage remains open; G05-005 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
