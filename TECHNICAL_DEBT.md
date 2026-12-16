@@ -54,3 +54,6 @@ All six remain open; no original debt closed, no new P0/P1. Source and authoriza
 | G05-004 | P2 | 終局專用非法輸入測試仍可補強；現行已有拒絕條件，審查未發現已證實的非法通過；屬測試覆蓋補強。 | multi-run-continuation.ts L30–44、L62–71；測試 #78–81 | V18.3b.3：實際致命提取遺漏 restartSeed、成功提取額外 seed、終局後多餘動作、合併歷史恰好300及超出1、最後 tick 同時產生新獎勵與終局的全域權利守恆；拒絕且不寫入。 | open |
 | G05-005 | P3 | 退休前後的重複計算成本；本次審查未量測新效能數據。 | endedExtraction、claim rebase、retirement evidence 及 oracle parity | 併入 TD-01/TD-02、V18.4/V19；量測端到端、優化重播與重建，不移除可信性或守恆檢查。 | open |
 | G05-006 | P3 | 通用命令型別比實際允許的操作更寬；執行期拒絕不支援操作，未構成現行權限繞過。 | MultiRunCommand 引用 NativeCommand；multi-run-continuation.ts runtime action validation | V18.3b.3 公開 API 定型時使 TypeScript 型別與實際允許命令一致，不新增未授權行為。 | open |
+
+
+LOG-0189: V18.3b.3 schema20 atomic save candidate. G05 closure verified at exact LOG-0188 (906/906, 491/491). One exact CAS per nonempty batch; ordered ACK replay, exact-byte retry, schema19 read/explicit legacy migration, no caller asset authority. 805 core +10 guard +28 governance +57 web +15 browser =915 expected; full CI pending. G05-001/002/004/006 remain open pending acceptance, G05-003 lifecycle and G05-005 V18.4/V19 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.

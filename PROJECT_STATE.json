@@ -6,8 +6,8 @@
     "pr": null
   },
   "revision": {
-    "plan": 187,
-    "log": "LOG-0188"
+    "plan": 188,
+    "log": "LOG-0189"
   },
   "observed": {
     "date": "2026-12-16",
@@ -27,10 +27,10 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "7efca327abee48d50f75a5d9171f466c3a9773d2",
-    "tree": "e7ffd439a75601cd89122cba4ebd1f818e1f2547",
-    "run": 49440530568,
-    "job": 152188510268,
+    "commit": "5299897c2143a8b160ce84f77bcdae6d783d3c4c",
+    "tree": "3654edeb8703ed2fa781fa8b591cf2fabb291bfe",
+    "run": 49591814829,
+    "job": 152710996213,
     "core": 796,
     "guard": 10,
     "total": 806,
@@ -41,11 +41,11 @@
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16833248969,
-    "artifactSha256": "9db61340438c85ed106969376ba7b1625dc34ca6b0f1291e49339e7f5ebe0b73",
+    "artifact": 16906490301,
+    "artifactSha256": "02f4189208e1595e23fa71087250af64ba93c3470b18c130ce25d8ab557035c4",
     "shards": [
       {
-        "job": 152188510268,
+        "job": 152710996213,
         "name": "core-baseline",
         "core": 715,
         "files": 57,
@@ -53,7 +53,7 @@
         "matched": 125
       },
       {
-        "job": 152188509641,
+        "job": 152710996814,
         "name": "core-retirement",
         "core": 81,
         "files": 1,
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "7efca327abee48d50f75a5d9171f466c3a9773d2",
-      "run": 49440530568,
-      "job": 152188510070,
+      "commit": "5299897c2143a8b160ce84f77bcdae6d783d3c4c",
+      "run": 49591814829,
+      "job": 152710996822,
       "tests": 28,
       "tracked": 21,
       "matched": 21
@@ -111,20 +111,20 @@
       "V19"
     ],
     "expected": {
-      "core": 796,
+      "core": 805,
       "guard": 10,
       "governance": 28,
       "web": 57,
       "chromium": 14,
       "webkit": 1
     },
-    "role": "REVIEW",
-    "batchKind": "review"
+    "role": "CORE",
+    "batchKind": "feature"
   },
   "review": {
-    "architecture": "accepted-G05-batch-5-closure-ci-pending",
+    "architecture": "accepted-G05-batch-5-closure-verified",
     "gameDesign": "reviewed-at-GOV-01c",
-    "effectiveBatchesSinceAdoption": 5,
+    "effectiveBatchesSinceAdoption": 6,
     "lastArchitectureBatch": 5,
     "lastGameDesignBatch": 0,
     "architectureEvidence": {

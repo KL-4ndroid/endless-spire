@@ -21,8 +21,10 @@ import type {ClaimAck} from './claim-transaction.ts';
 type RetirementCommand=Readonly<{kind:'retire';profileId:string;sourceRevision:number;claimRevision:number;action:Extract<ProfileAction,{kind:'step'|'retreat'}>;restartSeed:number|null}>;
 type ExtractionAction=Extract<ProfileAction,{kind:'begin-extraction'|'cancel-extraction'|'step'}>;
 type ExtractionCommand=Readonly<{kind:'extract';profileId:string;sourceRevision:number;claimRevision:number;actions:readonly ExtractionAction[];restartSeed?:number}>;
-export type MultiRunCommand=NativeCommand|RetirementCommand|ExtractionCommand;
+type GameplayCommand=Readonly<Omit<Extract<NativeCommand,{kind:'gameplay'}>,'action'>&{action:Extract<ProfileAction,{kind:'step'}>}>;
+export type MultiRunCommand=Extract<NativeCommand,{kind:'pickup'}>|GameplayCommand|RetirementCommand|ExtractionCommand;
 export type MultiRunReplay=Readonly<{state:MultiRunProjection;receipts:readonly Receipt[];pickupAck:ClaimAck|null;retirement:MultiRunRetirement|null}>;
+export type MultiRunAck=Readonly<Omit<MultiRunReplay,'state'>>;
 const same=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
 function scratch(initial:string):ProfileAtomicStore{
  let value=initial;return {read:()=>value,compareAndSwap:(a,b)=>{if(a!==value)return false;value=b;return true;}};
@@ -93,27 +95,29 @@ function endedExtraction(anchor:MultiRunProjection,state:MultiRunProjection,q:Ex
  * Rebuild global and local claim revisions separately. Reset the encounter
  * anchor only after native retirement, never after a pickup or ordinary tick.
  * A terminal step uses an explicit retire command with the restart seed. */
-export function replayMultiRunContinuation(migrationBytes:string,commands:readonly MultiRunCommand[],c:ProfileContent,cap:number):MultiRunReplay{
+export function replayMultiRunContinuationWithAcks(migrationBytes:string,commands:readonly MultiRunCommand[],c:ProfileContent,cap:number):MultiRunReplay & {acknowledgements:readonly MultiRunAck[]}{
  const batch=validatedCommands(commands);
- const migration=readMultiRunMigration(migrationBytes,c,cap);
  const raw=parseCheckpoint(migrationBytes,MAX_MULTI_RUN_MIGRATION_CHARS);
  check(Array.isArray(raw.commands)&&raw.commands.length+batch.reduce((n,q)=>n+(q.kind==='extract'?q.actions.length:1),0)<=MAX_FOURTH_REPLAY_COMMANDS&&canonical([...raw.commands,...batch]).length<=MAX_FOURTH_COMMAND_CHARS,'multi-run continuation combined command capacity');
+ const migration=readMultiRunMigration(migrationBytes,c,cap);
  const legacyAnchor=canonical({schemaVersion:FOURTH_COMBAT_PUBLICATION_SCHEMA,source:raw.source,request:raw.request});
  let anchor:MultiRunProjection=readFourthCombatPublication(legacyAnchor,c,cap).start,state=migration.state;
  let receipts:readonly Receipt[]=[],pickupAck:ClaimAck|null=null,retirement:MultiRunRetirement|null=null;
+ const acknowledgements:MultiRunAck[]=[];
+ const ack=()=>acknowledgements.push({receipts,pickupAck,retirement});
  for(const q of batch){
   const j=state.native.journal;
   check(q.profileId===j.coverage.profileId&&q.sourceRevision===j.base.revision&&q.claimRevision===state.claimRevision&&state.claimRevision===anchor.claimRevision+j.claimRevision,'multi-run continuation stale identity/revision');
   receipts=[];pickupAck=null;retirement=null;
   if(q.kind==='extract'){
    const next=endedExtraction(anchor,state,q,c,cap);
-   state=next.state;receipts=next.receipts;retirement=next.retirement;if(retirement!==null)anchor=state;continue;
+   state=next.state;receipts=next.receipts;retirement=next.retirement;if(retirement!==null)anchor=state;ack();continue;
   }
   if(q.kind==='retire'){
    const {kind:_,...request}=q;
    retirement=planMultiRunRetirement(state,request,c,cap);
    state=retirement.state;anchor=state;receipts=retirement.terminal.last?.receipts??[];
-   continue;
+   ack();continue;
   }
   if(q.kind==='pickup'){
    const allowed=new Set([...state.remainingActiveReceiptIds,...state.remainingArchivedReceiptIds]);
@@ -129,7 +133,12 @@ export function replayMultiRunContinuation(migrationBytes:string,commands:readon
    check(r.pickupAck!==null&&next.claimRevision===state.claimRevision+1&&next.claims.length===state.claims.length+q.receiptIds.length,'multi-run continuation pickup parity');
    pickupAck={...r.pickupAck,claimRevision:next.claimRevision};
   }
-  state=next;receipts=r.receipts;
+  state=next;receipts=r.receipts;ack();
  }
- return {state,receipts,pickupAck,retirement};
+ return {state,receipts,pickupAck,retirement,acknowledgements};
+}
+
+export function replayMultiRunContinuation(migrationBytes:string,commands:readonly MultiRunCommand[],c:ProfileContent,cap:number):MultiRunReplay{
+ const {acknowledgements:_,...result}=replayMultiRunContinuationWithAcks(migrationBytes,commands,c,cap);
+ return result;
 }

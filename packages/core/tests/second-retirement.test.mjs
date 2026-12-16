@@ -1539,3 +1539,76 @@ test('V18.3b.2b real full extraction from schema19 retires exactly once and perm
  for(const k of ['inventory','resources','claims','claimRevision','expiredOrdinaryIds'])assert.deepEqual(resumed.state[k],out.state[k]);
  assert.equal(b.m.read(),before);assert.equal(b.m.writes(),w);
 });
+
+import {commitMultiRunSave,readMultiRunSave,MULTI_RUN_SAVE_SCHEMA} from '../src/multi-run-save.ts';
+test('V18.3b.3 atomic batch preserves ACKs, cold reload, exact retry and faults',()=>{
+ const {b,bytes,commands,pickup}=fourthReplayFixture(),migration=planMultiRunMigration(bytes,b.c,100),m=memory(migration.bytes);
+ const batch=[...commands,pickup],q={expectedBytes:migration.bytes,commands:batch};
+ const initial=readMultiRunSave(m.read(),b.c,100);assert.deepEqual(initial.state,migration.state);assert.deepEqual(initial.acknowledgements,[]);
+ for(const store of [{read:m.read,compareAndSwap:()=>false},{read:m.read,compareAndSwap:()=>{throw Error('prewrite fault');}}]){
+  assert.throws(()=>commitMultiRunSave(store,q,b.c,100),/conflict|prewrite fault/);assert.equal(m.read(),migration.bytes);assert.equal(m.writes(),0);
+ }
+ for(const bad of [{...q,inventory:{}},{...q,commands:[]},{...q,commands:[{...commands[0],sourceRevision:-1}]}]){
+  assert.throws(()=>commitMultiRunSave(m,bad,b.c,100));assert.equal(m.writes(),0);
+ }
+ const lost={read:m.read,compareAndSwap:(a,z)=>{assert.equal(m.compareAndSwap(a,z),true);throw Error('lost ACK');}};
+ assert.throws(()=>commitMultiRunSave(lost,q,b.c,100),/lost ACK/);assert.equal(m.writes(),1);
+ assert.equal(JSON.parse(m.read()).schemaVersion,MULTI_RUN_SAVE_SCHEMA);
+ const retry=commitMultiRunSave(m,q,b.c,100);assert.equal(retry.status,'already-committed');assert.equal(m.writes(),1);
+ assert.deepEqual(retry.save.state,replayFourthCombat(bytes,batch,b.c,100).state);
+ assert.equal(retry.save.acknowledgements.length,batch.length);assert.ok(retry.save.acknowledgements.at(-1).pickupAck);
+ assert.deepEqual(readMultiRunSave(m.read(),b.c,100),retry.save);
+ assert.throws(()=>commitMultiRunSave(m,{...q,commands:batch.slice(0,-1)},b.c,100),/stale/);assert.equal(m.writes(),1);
+ assert.throws(()=>readMultiRunSave(' '+m.read(),b.c,100),/canonical/);
+ assert.throws(()=>readMultiRunSave(canonical({...JSON.parse(m.read()),resources:{}}),b.c,100),/envelope/);
+ assert.equal(migration.originalBytes,bytes);
+});
+test('V18.3b.3 actual lethal extraction and subsequent step retain retirement ACK; invalid terminal cannot write',()=>{
+ const {f,batch,source,action}=fourthTerminalPath(true),{b,migration,picked}=f,m=memory(migration.bytes);
+ const q={kind:'extract',profileId:source.save.profileId,sourceRevision:source.save.revision,claimRevision:picked.claimRevision,actions:[{kind:'begin-extraction'},action],restartSeed:77};
+ const oracle={c:b.c,store:new MemoryLifecycleJournalStore(canonical(source),b.c)};
+ const receipts=q.actions.flatMap(a=>apply(oracle,a).receipts);apply(oracle,{kind:'restart',seed:77});apply(oracle,{kind:'start'});
+ const step={kind:'gameplay',profileId:q.profileId,sourceRevision:read(oracle).save.revision,claimRevision:q.claimRevision,action:{kind:'step'}};apply(oracle,step.action);
+ const {restartSeed:_,...missing}=q;
+ for(const bad of [missing,{...q,actions:[...q.actions,{kind:'step'}]}]){
+  assert.throws(()=>commitMultiRunSave(m,{expectedBytes:m.read(),commands:[...batch,bad]},b.c,100),/terminal|seed/);assert.equal(m.writes(),0);
+ }
+ const request={expectedBytes:migration.bytes,commands:[...batch,q,step]},r=commitMultiRunSave(m,request,b.c,100);
+ const a=r.save.acknowledgements;assert.equal(a.length,request.commands.length);assert.equal(a.at(-2).retirement.kind,'death');assert.deepEqual(a.at(-2).receipts,receipts);assert.equal(a.at(-1).retirement,null);
+ assert.deepEqual(r.save.state.native.journal.base.lifecycle,read(oracle));assert.equal(m.writes(),1);
+ assert.deepEqual(readMultiRunSave(m.read(),b.c,100),r.save);
+});
+test('V18.3b.3 explicit legacy schema18 migration, old backup and successor CAS semantics',()=>{
+ const {b,combat,pickup}=fourthSaveFixture(),m=memory(combat);
+ assert.throws(()=>readMultiRunSave(combat,b.c,100),/envelope/);
+ const migration=commitMultiRunMigration(m,{expectedBytes:combat},b.c,100).migration;
+ assert.equal(migration.originalBytes,combat);assert.equal(m.writes(),1);
+ const q={expectedBytes:m.read(),commands:[pickup]},r=commitMultiRunSave(m,q,b.c,100);
+ assert.equal(r.status,'committed');assert.equal(m.writes(),2);assert.ok(r.save.acknowledgements[0].pickupAck);
+ assert.deepEqual(readMultiRunSave(m.read(),b.c,100),r.save);
+ assert.equal(readMultiRunMigration(migration.bytes,b.c,100).originalBytes,combat);
+ assert.throws(()=>commitMultiRunSave(m,{expectedBytes:migration.bytes,commands:[{...pickup,receiptIds:[]}]},b.c,100),/stale/);
+ assert.equal(m.writes(),2);
+});
+test('V18.3b.3 legacy plus nested channel actions exactly 300; 301 is rejected without writing',()=>{
+ const {b,bytes,commands}=fourthReplayFixture(),legacy=memory(bytes);
+ commitFourthCombatSave(legacy,{expectedBytes:bytes,commands:[commands[0]]},b.c,100);
+ const migration=planMultiRunMigration(legacy.read(),b.c,100),m=memory(migration.bytes),s=migration.state;
+ const base={profileId:s.native.journal.coverage.profileId,claimRevision:s.claimRevision};
+ const revision=s.native.journal.base.revision;
+ const controls=Array.from({length:149},(_,i)=>({...base,kind:'extract',sourceRevision:revision+2*i,actions:[{kind:'begin-extraction'},{kind:'cancel-extraction'}]}));
+ const step={...commands[1],sourceRevision:revision+298};
+ const r=commitMultiRunSave(m,{expectedBytes:m.read(),commands:[...controls,step]},b.c,100);
+ assert.equal(r.status,'committed');assert.equal(r.save.acknowledgements.length,150);assert.equal(m.writes(),1);
+ const before=m.read(),extra={...step,sourceRevision:revision+299};
+ assert.throws(()=>commitMultiRunSave(m,{expectedBytes:before,commands:[extra]},b.c,100),/combined command capacity/);
+ assert.equal(m.read(),before);assert.equal(m.writes(),1);
+});
+test('V18.3b.3 actual successful extraction rejects surplus restart seed before any write',()=>{
+ const f=fourthReplayFixture(),{b,bytes,start}=f,{prefix,actions}=fourthExtractionPath(f),migration=planMultiRunMigration(bytes,b.c,100),m=memory(migration.bytes);
+ const source=start.native.journal.base.lifecycle.save,base={profileId:source.profileId,claimRevision:start.claimRevision};
+ const batch=prefix.map((action,i)=>({...base,kind:'gameplay',sourceRevision:source.revision+i,action}));
+ const q={...base,kind:'extract',sourceRevision:source.revision+prefix.length,actions,restartSeed:77};
+ assert.throws(()=>commitMultiRunSave(m,{expectedBytes:m.read(),commands:[...batch,q]},b.c,100),/restart seed mode/);
+ assert.equal(m.read(),migration.bytes);assert.equal(m.writes(),0);
+});

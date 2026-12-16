@@ -264,6 +264,27 @@ test('real replay extraction final tick awards XP and expires fresh kills; lost 
   assert.deepEqual(j.retention,before.retention);assert.equal(j.save.profile.deathCount,low.profile.deathCount);assert.deepEqual(assets(j.save),assets(low));assert.equal(reopened.read(),persisted);
   console.log('extraction final kill coverage',JSON.stringify({fresh:fresh.length,expired:j.retreat.expiredKillIds.length,excluded:j.retreat.excludedKillIds.length,frontier:j.save.survival.frontier}));
 });
+// Exercise the global retirement kernel on the real final-tick projectile
+// fixture. Its channel cursor is a test checkpoint, NOT a public save anchor.
+import {canonical} from '../src/checkpoint.ts';
+import {migrateClaimJournal} from '../src/claim-journal.ts';
+import {activateNativeClaimJournal} from '../src/native-claim.ts';
+import {planMultiRunRetirement} from '../src/multi-run-retirement.ts';
+test('V18.3b.3 terminal tick fresh ordinary rights are globally expired, never granted',()=>{
+  const {c,low,direct}=extractionFixture(),source=enabled(low,c);let bytes=source.read();
+  const memory={read:()=>bytes,compareAndSwap:(a,b)=>{if(a!==bytes)return false;bytes=b;return true;}};
+  migrateClaimJournal(memory,low.revision,c,100);
+  const native=activateNativeClaimJournal(memory,low.profileId,low.revision,0,c,100).state,j=native.journal,v=j.coverage;
+  const prior={native,inventory:v.inventory,resources:v.resources,claims:v.claims,claimRevision:j.claimRevision,remainingActiveReceiptIds:[...v.remainingActiveReceiptIds].sort(),remainingArchivedReceiptIds:[...v.remainingArchivedReceiptIds].sort(),expiredOrdinaryIds:[...v.expiredKillIds].sort()};
+  const before=bytes,fresh=direct.receipts.filter(r=>r.kind==='kill').map(r=>r.id).sort();assert.ok(fresh.length>0);
+  const out=planMultiRunRetirement(prior,{profileId:low.profileId,sourceRevision:low.revision,claimRevision:prior.claimRevision,action:{kind:'step'},restartSeed:null},c,100);
+  assert.equal(out.kind,'retreat');assert.deepEqual(out.terminal.save,direct.save);assert.deepEqual(out.terminal.last.receipts,direct.receipts);
+  assert.deepEqual(out.state.expiredOrdinaryIds,[...new Set([...prior.expiredOrdinaryIds,...prior.remainingActiveReceiptIds.filter(id=>id.includes('/kill/')),...fresh])].sort());
+  assert.deepEqual(out.state.remainingActiveReceiptIds,[]);
+  assert.deepEqual(out.state.remainingArchivedReceiptIds,prior.remainingArchivedReceiptIds);
+  for(const key of ['inventory','resources','claims','claimRevision'])assert.deepEqual(out.state[key],prior[key]);
+  assert.equal(bytes,before);assert.equal(canonical(prior.native.envelope),before);
+});
 test('retreat disposition rejects wrong scope, duplicate or omitted receipt and bad retired count',()=>{
   const {c,bytes}=clearRetreatFixture(),store=reOpen(bytes,c);apply(store,c,{kind:'retreat'});const good=JSON.parse(store.read());
   for(const alter of [x=>x.retreat.expiredKillIds.pop(),x=>x.retreat.excludedKillIds.push(x.retreat.expiredKillIds[0]),x=>x.retreat.scope.runSeed++,x=>x.retreat.scope.floor=20,x=>x.retreat.revision--,x=>x.retreat.retiredBefore++,x=>x.retreat.expiredKillIds[0]='fake']){
