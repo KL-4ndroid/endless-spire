@@ -21,3 +21,15 @@ LOG-0180 G07 integration: exact CORE and PLAY parent identities, one authorized 
 
 
 LOG-0186: LOG-0185 exact full remote acceptance evidence in PR #7 comment 7706117005; all 7 jobs, 902 tests, 491 logged blob rows and verified artifacts. Current docs checkpoint and future runtime remain subject to same full gate; no local evidence substitution or release claims.
+
+
+LOG-0188 G05: independent architecture PASS and producer acceptance at exact LOG-0187 recorded in GOV_REVIEW. G04/C06/C07 V18.3b.3 requires validated exact bytes, no caller projection, one CAS, explicit ACK unit and lost-ack retry, cold reload, competing writer/prewrite faults, illegal terminal and bounds, compatible backup. No new gate or reduced existing gate; six findings tracked in TECHNICAL_DEBT. Full closure CI before runtime.
+
+
+LOG-0189: V18.3b.3 schema20 atomic save candidate. G05 closure verified at exact LOG-0188 (906/906, 491/491). One exact CAS per nonempty batch; ordered ACK replay, exact-byte retry, schema19 read/explicit legacy migration, no caller asset authority. 805 core +10 guard +28 governance +57 web +15 browser =915 expected; full CI pending. G05-001/002/004/006 remain open pending acceptance, G05-003 lifecycle and G05-005 V18.4/V19 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
+
+
+LOG-0190: LOG-0189 V18.3b.3 candidate-verified 915/915 and 495/495; V18.3b.4 preparation/pickup/start feature candidate. Optional prepareOnly:true on actual terminal retirement/extraction, explicit legal start, old auto-start history unchanged, schema20 unchanged; existing pickup entitlement/phase rules retained. 808 core +10 guard +28 governance +57 web +15 browser =918 expected; full CI pending. G05-001/002/006 verified at LOG-0189; G05-003 pending public lifecycle test; G05-004 negative/boundary and final-tick kernel coverage verified, public reachable same-tick coverage remains open; G05-005 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
+
+
+LOG-0191: producer requests basic runnable version before V19, avoid overengineering. LOG-0190 accepted 918/918, 495/495; G05-003 public archived pickup verified. Existing full-extraction test now uses public schema20 CAS, retains oracle/paused/resumed coverage. No new runtime schema or feature count; 918 expected, pending CI. Prioritize ordinary complete loop, safe solution beyond 300 commands and representative repeated cycles; defer extra rare public same-tick coverage (G05-004 remains open, internal kernel already tested) and optional optimizations. Original data safety/regression/review gates retained; no claim of V18.4/5 completion, no durable/release claim. V18.4+ remain blocked until basic V18.3 gate confirmed.

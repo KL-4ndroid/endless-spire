@@ -41,3 +41,25 @@ Source: original GOV-01c REVIEW LAB PENDING report provided verbatim by the prod
 No finding closed by this transcription. Original report noted latest PLAY run 47006503288 with four successful jobs at then-observed HEAD, without full test-count/blob recheck; this historical observation is not a new live PLAY acceptance claim.
 
 TD-08 LOG-0178: disjoint CI restored full acceptance; retain 30-minute job cap and complete coverage. TD-02 diagnostic p95 109.3ms, budget unmet.
+
+
+## LOG-0188 — G05 independent architecture review findings
+All six remain open; no original debt closed, no new P0/P1. Source and authorization in GOV_REVIEW.md, reviewed exact LOG-0187. Integrate into existing development batches, not separate governance phases.
+
+| ID | Severity | Finding | Evidence | Exit / Owner scope | Status |
+|---|---|---|---|---|---|
+| G05-001 | P2 | 內部可信投影的信任邊界仍依賴呼叫者；目前 detached continuation 從可信歷史內部產生 projection，未發現現行寫入漏洞。 | multi-run-assets.ts L9–26、L48；multi-run-retirement.ts L10–25、L62 | V18.3b.3：公開入口只能從已驗證存檔 bytes 與合法命令建立 projection，不得直接接受外部 projection/cursor/餘額或權利作為權威。 | open |
+| G05-002 | P2 | 提取與退休的 ACK 契約尚未適合公開原子提交；現行 replay 僅回傳最後一個外部命令的 receipts/pickupAck/retirement；#81 明確預期後續 step 的 retirement=null。 | multi-run-continuation.ts L103–134 | V18.3b.3：明確定義提交單位、ACK 與 lost-ack 重試語意，提取退休及後續指令不得遺失應交付的交易證據。 | open |
+| G05-003 | P2 | 里程碑權利已保存，但完整領取路徑仍有限制；通用退休在 preparation 後直接 start；權利保留不等於已有通用領取操作。 | explicit-pickup.ts L20–27；multi-run-retirement.ts L54–64 | P05-01c 完整生命週期驗收：證明保留權利可在合法 preparation 階段實際領取，不擅自放寬 pickup phase 規則。 | open |
+| G05-004 | P2 | 終局專用非法輸入測試仍可補強；現行已有拒絕條件，審查未發現已證實的非法通過；屬測試覆蓋補強。 | multi-run-continuation.ts L30–44、L62–71；測試 #78–81 | V18.3b.3：實際致命提取遺漏 restartSeed、成功提取額外 seed、終局後多餘動作、合併歷史恰好300及超出1、最後 tick 同時產生新獎勵與終局的全域權利守恆；拒絕且不寫入。 | open |
+| G05-005 | P3 | 退休前後的重複計算成本；本次審查未量測新效能數據。 | endedExtraction、claim rebase、retirement evidence 及 oracle parity | 併入 TD-01/TD-02、V18.4/V19；量測端到端、優化重播與重建，不移除可信性或守恆檢查。 | open |
+| G05-006 | P3 | 通用命令型別比實際允許的操作更寬；執行期拒絕不支援操作，未構成現行權限繞過。 | MultiRunCommand 引用 NativeCommand；multi-run-continuation.ts runtime action validation | V18.3b.3 公開 API 定型時使 TypeScript 型別與實際允許命令一致，不新增未授權行為。 | open |
+
+
+LOG-0189: V18.3b.3 schema20 atomic save candidate. G05 closure verified at exact LOG-0188 (906/906, 491/491). One exact CAS per nonempty batch; ordered ACK replay, exact-byte retry, schema19 read/explicit legacy migration, no caller asset authority. 805 core +10 guard +28 governance +57 web +15 browser =915 expected; full CI pending. G05-001/002/004/006 remain open pending acceptance, G05-003 lifecycle and G05-005 V18.4/V19 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
+
+
+LOG-0190: LOG-0189 V18.3b.3 candidate-verified 915/915 and 495/495; V18.3b.4 preparation/pickup/start feature candidate. Optional prepareOnly:true on actual terminal retirement/extraction, explicit legal start, old auto-start history unchanged, schema20 unchanged; existing pickup entitlement/phase rules retained. 808 core +10 guard +28 governance +57 web +15 browser =918 expected; full CI pending. G05-001/002/006 verified at LOG-0189; G05-003 pending public lifecycle test; G05-004 negative/boundary and final-tick kernel coverage verified, public reachable same-tick coverage remains open; G05-005 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
+
+
+LOG-0191: producer requests basic runnable version before V19, avoid overengineering. LOG-0190 accepted 918/918, 495/495; G05-003 public archived pickup verified. Existing full-extraction test now uses public schema20 CAS, retains oracle/paused/resumed coverage. No new runtime schema or feature count; 918 expected, pending CI. Prioritize ordinary complete loop, safe solution beyond 300 commands and representative repeated cycles; defer extra rare public same-tick coverage (G05-004 remains open, internal kernel already tested) and optional optimizations. Original data safety/regression/review gates retained; no claim of V18.4/5 completion, no durable/release claim. V18.4+ remain blocked until basic V18.3 gate confirmed.

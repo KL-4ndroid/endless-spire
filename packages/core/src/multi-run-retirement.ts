@@ -10,7 +10,7 @@ import {validateInventory,exportInventory} from './inventory.ts';
 // V18.3a internal detached kernel. The caller must derive prior from a
 // validated, reachable history. Native bytes alone cannot prove global assets.
 // No external store writes, new save schema or untrusted projection reader.
-type Request=Readonly<{profileId:string;sourceRevision:number;claimRevision:number;action:Extract<ProfileAction,{kind:'step'|'retreat'}>;restartSeed:number|null}>;
+type Request=Readonly<{profileId:string;sourceRevision:number;claimRevision:number;action:Extract<ProfileAction,{kind:'step'|'retreat'}>;restartSeed:number|null;prepareOnly?:true}>;
 export type MultiRunRetirement=Readonly<{kind:'death'|'retreat';sourceRunNumber:number;terminal:LifecycleJournal;preparation:LifecycleJournal;state:MultiRunProjection}>;
 const same=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
 const sorted=(xs:readonly string[])=>[...xs].sort();
@@ -18,7 +18,7 @@ function scratch(initial:string):ProfileAtomicStore{
  let value=initial;return {read:()=>value,compareAndSwap:(a,b)=>{if(value!==a)return false;value=b;return true;}};
 }
 export function planMultiRunRetirement(prior:MultiRunProjection,q:Request,c:ProfileContent,cap:number):MultiRunRetirement{
- check(object(q)&&Object.keys(q).sort().join(',')==='action,claimRevision,profileId,restartSeed,sourceRevision'&&typeof q.profileId==='string'&&q.profileId.length>0&&safeInt(q.sourceRevision,0,Number.MAX_SAFE_INTEGER-3)&&safeInt(q.claimRevision,0,Number.MAX_SAFE_INTEGER)&&object(q.action)&&(q.action.kind==='step'||q.action.kind==='retreat')&&(q.restartSeed===null||safeInt(q.restartSeed,0,0xffffffff)),'multi-run retirement request');
+ check(object(q)&&Object.keys(q).sort().join(',')===(Object.hasOwn(q,'prepareOnly')?'action,claimRevision,prepareOnly,profileId,restartSeed,sourceRevision':'action,claimRevision,profileId,restartSeed,sourceRevision')&&(!Object.hasOwn(q,'prepareOnly')||q.prepareOnly===true)&&typeof q.profileId==='string'&&q.profileId.length>0&&safeInt(q.sourceRevision,0,Number.MAX_SAFE_INTEGER-3)&&safeInt(q.claimRevision,0,Number.MAX_SAFE_INTEGER)&&object(q.action)&&(q.action.kind==='step'||q.action.kind==='retreat')&&(q.restartSeed===null||safeInt(q.restartSeed,0,0xffffffff)),'multi-run retirement request');
  const bytes=canonical(prior.native.envelope),native=readNativeClaimJournal(bytes,c,cap),j=native.journal,l=j.base.lifecycle,t=profileTowerSnapshot(l.save,c);
  check(same(native,prior.native)&&l.save.profileId===q.profileId&&l.save.revision===q.sourceRevision&&prior.claimRevision===q.claimRevision&&prior.claimRevision>=j.claimRevision&&safeInt(t.runNumber,1,Number.MAX_SAFE_INTEGER-1),'multi-run retirement identity/revision');
  const consumed=new Set(prior.claims.map(r=>r.receiptId)),expired=new Set(prior.expiredOrdinaryIds);
@@ -56,10 +56,12 @@ export function planMultiRunRetirement(prior:MultiRunProjection,q:Request,c:Prof
  check(migrated.status==='migrated'&&same(migrated.journal.lifecycle,preparation),'multi-run retirement native migration');
  const activated=activateNativeClaimJournal(m,q.profileId,rev,0,c,cap);
  check(activated.status==='migrated','multi-run retirement native activation');
- const started=commitNativeClaimAction(m,{kind:'gameplay',profileId:q.profileId,sourceRevision:rev,claimRevision:0,action:{kind:'start'}},c,cap),z=started.state.journal.base.lifecycle,w=profileTowerSnapshot(z.save,c);
- check(started.status==='committed'&&started.receipts.length===0&&started.pickupAck===null&&z.save.revision===rev+1&&w.phase==='fighting'&&w.floor===1&&w.runNumber===t.runNumber+1&&w.runSeed===v.runSeed&&w.extractionStartedTick===null&&z.death===null&&z.retreat===undefined,'multi-run retirement start parity');
+ // The original command still starts immediately. Explicit prepareOnly keeps
+ // the validated next-run preparation state available for archived pickup.
+ const started=q.prepareOnly?null:commitNativeClaimAction(m,{kind:'gameplay',profileId:q.profileId,sourceRevision:rev,claimRevision:0,action:{kind:'start'}},c,cap),nativeState=started?.state??activated.state,z=nativeState.journal.base.lifecycle,w=profileTowerSnapshot(z.save,c);
+ if(started)check(started.status==='committed'&&started.receipts.length===0&&started.pickupAck===null&&z.save.revision===rev+1&&w.phase==='fighting'&&w.floor===1&&w.runNumber===t.runNumber+1&&w.runSeed===v.runSeed&&w.extractionStartedTick===null&&z.death===null&&z.retreat===undefined,'multi-run retirement start parity');
  check(same(z.save.profile,preparation.save.profile)&&same(z.save.survival,preparation.save.survival)&&same(z.save.ledger,preparation.save.ledger)&&same(z.retention,preparation.retention),'multi-run retirement start progression');
- const anchor:MultiRunProjection={native:started.state,inventory:prior.inventory,resources:prior.resources,claims:prior.claims,claimRevision:prior.claimRevision,remainingActiveReceiptIds:[],remainingArchivedReceiptIds:pending,expiredOrdinaryIds};
+ const anchor:MultiRunProjection={native:nativeState,inventory:prior.inventory,resources:prior.resources,claims:prior.claims,claimRevision:prior.claimRevision,remainingActiveReceiptIds:[],remainingArchivedReceiptIds:pending,expiredOrdinaryIds};
  const state=projectMultiRunAssets(anchor,m.read(),c,cap);
  check(same(state,anchor),'multi-run retirement next anchor parity');
  return {kind:proof.kind,sourceRunNumber:t.runNumber,terminal,preparation,state};

@@ -22,3 +22,12 @@ LOG-0183 C06/C07: detached continuation from canonical schema19 reuses native co
 
 
 LOG-0184 C06/C07: bounded same-encounter channel sequence reuses actual V5/V6 rebase and existing V7 activation, global projection/rights parity; nested actions count against original replay bound. Terminal channel, persisted intermediate state and public writer not enabled.
+
+
+LOG-0187 C06/C07: bounded extraction command optionally carries explicit restartSeed only on actual lethal terminal tick; terminal only at final tick, derive from rebuilt validated pre-tick V6/native cursor, re-execute retirement proof and compare lifecycle, preserve global/local claims and receipts. Terminal reset of encounter anchor only; ordinary interrupted channel unchanged. No persistence publication or new trusted caller inputs; full CI and review required.
+
+
+LOG-0189: V18.3b.3 schema20 atomic save candidate. G05 closure verified at exact LOG-0188 (906/906, 491/491). One exact CAS per nonempty batch; ordered ACK replay, exact-byte retry, schema19 read/explicit legacy migration, no caller asset authority. 805 core +10 guard +28 governance +57 web +15 browser =915 expected; full CI pending. G05-001/002/004/006 remain open pending acceptance, G05-003 lifecycle and G05-005 V18.4/V19 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
+
+
+LOG-0190: LOG-0189 V18.3b.3 candidate-verified 915/915 and 495/495; V18.3b.4 preparation/pickup/start feature candidate. Optional prepareOnly:true on actual terminal retirement/extraction, explicit legal start, old auto-start history unchanged, schema20 unchanged; existing pickup entitlement/phase rules retained. 808 core +10 guard +28 governance +57 web +15 browser =918 expected; full CI pending. G05-001/002/006 verified at LOG-0189; G05-003 pending public lifecycle test; G05-004 negative/boundary and final-tick kernel coverage verified, public reachable same-tick coverage remains open; G05-005 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.

@@ -52,3 +52,19 @@ LOG-0183 attempt 1 remains historically accepted, diagnostic attempt 2 failed at
 
 ## LOG-0186 — accepted LOG-0185, docs checkpoint pending
 Exact LOG-0185 6d9c3d9add49ec5d92ceb3cbcceba04db2f9f62f: CORE 48132621700 attempt 3, PLAY 48132621482 attempt 2, all seven success, 902/902, 491/491 logged blob rows; evidence PR #7 comment 7706117005. CI startup recovered after producer made repository public. Current docs checkpoint requires same full CI; then V18.3b.2b real terminal outcomes, independent review at effective feature 5/before public atomic writer. CORE can continue in chat; collect genuine local blockers for consolidated Codex handoff. No main/PLAY/constitution change, no new feature count.
+
+
+## LOG-0187 — terminal continuation candidate
+Main e71f0ffdaa524776df233db107a38fda46cca66d fully accepted (902/902, 491/491). V18.3b.2b candidate on continuation: actual terminal extraction/death through existing retirement proof, no external writer, 906 expected. Local typecheck, test syntax and one targeted actual lethal cursor case pass; other three new integration tests require full CI. Local fourth fixture death/clear paths fit bounds; full extraction probe incomplete. Producer approved substantive development batches with concentrated acceptance, no gate waiver. Effective count 5, independent architecture review after exact candidate CI and before V18.3b.3. No main/PLAY/constitution change.
+
+
+## LOG-0188 — G05 accepted by producer; closure CI pending
+Independent REVIEW LAB PASS at 7efca327abee48d50f75a5d9171f466c3a9773d2, 906/906, 491/491; producer accepted 2026-12-16. GOV_REVIEW records report and six open findings. Effective count 5, lastArchitectureBatch 5, lastGameDesignBatch 0. After full closure CI directly implement V18.3b.3: exact store bytes/reachable history, typed legal commands, one CAS, full ACK unit, conflict/prewrite/lost ack/cold reload/negative terminal/bounds/legacy tests. G05-003 legal archived pickup in complete lifecycle, G05-005 V18.4/V19. No new governance phase, no main/PLAY/constitution changes.
+
+
+## LOG-0189–0190 — V18.3
+LOG-0189 accepted 915/915, 495/495. LOG-0190 preparation/pickup/start candidate: 918 expected; exact full CI then remaining V18.3 gates. V18.4+ blocked; no main/PLAY/constitution changes.
+
+
+## LOG-0191 — 基礎版優先
+LOG-0190 verified 918/918, 495/495. Test-only public extraction refinement pending 918 full CI. Prioritize normal loop, safe >300 command solution, representative repeated cycles; optional extra rare-case coverage deferred/open. No weakened trust or original release gates.

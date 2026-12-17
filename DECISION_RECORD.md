@@ -16,3 +16,13 @@ GOV-D-008 (LOG-0173, implementation candidate): freeze constitution blob at GOV 
 GOV-D-009 (LOG-0175, producer approved 2026-12-08): accept independent GOV-01c PASS at 3c03acc2ab9fc844b0be447f0f8cc7871c0dd48c / CI 47816571748; authorize docs-only closure, retain REV-002–REV-006 as deferred technical debt, do not change constitution or other branches. Exact closure HEAD full CI required before V18.2; no other governance development phase authorized. See GOV_REVIEW.md.
 
 GOV-D-009 / LOG-0180: producer authorized INT-01 merge verified CORE and PLAY into main. Exact two-parent integration, no squash/history loss, canonical log prefix + immutable PLAY history index, scope-checked policy transition, split core and combined browser CI; main only after candidate full PASS, then main CI; original branch heads retained. No constitution or release scope change.
+
+
+GOV-D-010 / LOG-0187 (approved 2026-12-15): producer requested headless development priority and concentrated large-batch acceptance. Group logically related code/tests in substantive batches, avoid redundant docs-only checkpoints, retain per-push atomic documents and original full exact CI, independent review cadence, main authorization, device/durability/release gates. No governance policy amendment or gate reduction.
+
+
+GOV-D-011 / LOG-0188 (producer approved 2026-12-16): accept independent G05 PASS for exact LOG-0187, record REVIEW transition at count 5, retain six findings with original severity and exit conditions, preserve all prior debt and gates. Continue V18.3b.3 directly after closure CI, development-first and concentrated acceptance; no main merge or policy amendment.
+
+
+## LOG-0191 — 製作人基礎版優先指示
+2026-12-17 Asia/Taipei: 「盡量快速把V19之前的工作完成 不要太複雜，先完成基礎能正式跑起來的版本即可」。Implementation interpretation: combine work, avoid extra architecture/schema/rare-case exploration unless required for normal progression or data integrity. V18.4 still requires addressing 300-command interruption safely; merely raising the limit is not original V18.4 completion. V18.5 representative real multiple cycles first. Keep incomplete original acceptance and deferred debt explicit; no main merge authorization or durability/release waiver inferred.
