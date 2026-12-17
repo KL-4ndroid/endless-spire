@@ -1,10 +1,10 @@
 # 無盡之塔｜開發計畫 DEVELOPMENT_PLAN
 
-更新日期：2026-12-16  
-計畫修訂：189（LOG-0190）
-目前里程碑：V18.3b.3 驗收通過；V18.3b.4 準備階段及歷史里程碑領取候選。
+更新日期：2026-12-17  
+計畫修訂：190（LOG-0191）
+目前里程碑：V18.3b.4 已驗收；V18.3 基礎版公開撤退驗收候選。
 目前分支：feature/v0.5-continuation（以已驗收 main 為基準）。
-下一個任務：LOG-0190 完整 CI 與精確 Blob 驗收，完成剩餘 V18.3 生命週期 gate。
+下一個任務：LOG-0191 集中 CI；通過後確認 V18.3 基礎版出口，集中處理 V18.4/V18.5 必要功能。
 
 ## 1. 不可遺失的核心目標
 單機 Web ARPG；永久角色養成；每次升級獲天賦點；自由搭配天賦、主動/輔助技能石與裝備連線；打怪掉裝備、技能石及資源；死亡保留已提交的永久進度且從塔 1F 重來；越高層怪物越複雜；不跑圖、不解任務、不強制重刷副本。ChatGPT + Codex 原始碼開發，GitHub 是唯一正式版本來源。
@@ -608,3 +608,7 @@ LOG-0189: V18.3b.3 schema20 atomic save candidate. G05 closure verified at exact
 
 ## LOG-0190 — V18.3b.4 準備階段與里程碑領取候選
 LOG-0190: LOG-0189 V18.3b.3 candidate-verified 915/915 and 495/495; V18.3b.4 preparation/pickup/start feature candidate. Optional prepareOnly:true on actual terminal retirement/extraction, explicit legal start, old auto-start history unchanged, schema20 unchanged; existing pickup entitlement/phase rules retained. 808 core +10 guard +28 governance +57 web +15 browser =918 expected; full CI pending. G05-001/002/006 verified at LOG-0189; G05-003 pending public lifecycle test; G05-004 negative/boundary and final-tick kernel coverage verified, public reachable same-tick coverage remains open; G05-005 deferred. V18.4+ blocked; main/PLAY/constitution unchanged.
+
+
+## LOG-0191 — 基礎可運作版本優先
+LOG-0191: producer requests basic runnable version before V19, avoid overengineering. LOG-0190 accepted 918/918, 495/495; G05-003 public archived pickup verified. Existing full-extraction test now uses public schema20 CAS, retains oracle/paused/resumed coverage. No new runtime schema or feature count; 918 expected, pending CI. Prioritize ordinary complete loop, safe solution beyond 300 commands and representative repeated cycles; defer extra rare public same-tick coverage (G05-004 remains open, internal kernel already tested) and optional optimizations. Original data safety/regression/review gates retained; no claim of V18.4/5 completion, no durable/release claim. V18.4+ remain blocked until basic V18.3 gate confirmed.

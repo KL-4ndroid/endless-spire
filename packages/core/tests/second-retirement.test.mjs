@@ -1535,7 +1535,14 @@ test('V18.3b.2b real full extraction from schema19 retires exactly once and perm
  const source=read(oracle),q={kind:'extract',profileId:source.save.profileId,sourceRevision:source.save.revision,claimRevision:start.claimRevision,actions};
  const receipts=actions.flatMap(a=>apply(oracle,a).receipts);assert.equal(receipts.filter(r=>r.kind==='retreat').length,1);
  assert.equal(profileTowerSnapshot(read(oracle).save,b.c).phase,'preparation');
- const out=replayMultiRunContinuation(migration.bytes,[...batch,q],b.c,100);
+ // Use the public atomic writer for the normal full-extraction path, not
+ // only detached replay. Retain the existing independent lifecycle oracle.
+ const store=memory(migration.bytes),request={expectedBytes:migration.bytes,commands:[...batch,q]};
+ const committed=commitMultiRunSave(store,request,b.c,100),last=committed.save.acknowledgements.at(-1);
+ assert.equal(committed.status,'committed');assert.equal(store.writes(),1);
+ assert.equal(committed.save.bytes,store.read());assert.equal(JSON.parse(store.read()).schemaVersion,MULTI_RUN_SAVE_SCHEMA);
+ assert.equal(committed.save.acknowledgements.length,request.commands.length);
+ const out={state:committed.save.state,...last};
  checkFourthTerminal({...f,picked:start},out,oracle,'retreat',receipts);
  const paused=replayMultiRunContinuation(migration.bytes,[...batch,{...q,prepareOnly:true}],b.c,100);
  assert.deepEqual(paused.state.native.journal.base.lifecycle,out.retirement.preparation);assert.deepEqual(paused.receipts,receipts);

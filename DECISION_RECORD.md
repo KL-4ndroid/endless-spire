@@ -22,3 +22,7 @@ GOV-D-010 / LOG-0187 (approved 2026-12-15): producer requested headless developm
 
 
 GOV-D-011 / LOG-0188 (producer approved 2026-12-16): accept independent G05 PASS for exact LOG-0187, record REVIEW transition at count 5, retain six findings with original severity and exit conditions, preserve all prior debt and gates. Continue V18.3b.3 directly after closure CI, development-first and concentrated acceptance; no main merge or policy amendment.
+
+
+## LOG-0191 — 製作人基礎版優先指示
+2026-12-17 Asia/Taipei: 「盡量快速把V19之前的工作完成 不要太複雜，先完成基礎能正式跑起來的版本即可」。Implementation interpretation: combine work, avoid extra architecture/schema/rare-case exploration unless required for normal progression or data integrity. V18.4 still requires addressing 300-command interruption safely; merely raising the limit is not original V18.4 completion. V18.5 representative real multiple cycles first. Keep incomplete original acceptance and deferred debt explicit; no main merge authorization or durability/release waiver inferred.

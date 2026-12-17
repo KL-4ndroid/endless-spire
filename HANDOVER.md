@@ -64,3 +64,7 @@ Independent REVIEW LAB PASS at 7efca327abee48d50f75a5d9171f466c3a9773d2, 906/906
 
 ## LOG-0189–0190 — V18.3
 LOG-0189 accepted 915/915, 495/495. LOG-0190 preparation/pickup/start candidate: 918 expected; exact full CI then remaining V18.3 gates. V18.4+ blocked; no main/PLAY/constitution changes.
+
+
+## LOG-0191 — 基礎版優先
+LOG-0190 verified 918/918, 495/495. Test-only public extraction refinement pending 918 full CI. Prioritize normal loop, safe >300 command solution, representative repeated cycles; optional extra rare-case coverage deferred/open. No weakened trust or original release gates.

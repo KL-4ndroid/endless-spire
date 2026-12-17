@@ -6,11 +6,11 @@
     "pr": null
   },
   "revision": {
-    "plan": 189,
-    "log": "LOG-0190"
+    "plan": 190,
+    "log": "LOG-0191"
   },
   "observed": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "main": "e71f0ffdaa524776df233db107a38fda46cca66d",
     "play": {
       "branch": "feature/playable-alpha",
@@ -27,13 +27,13 @@
     }
   },
   "lastVerifiedCore": {
-    "commit": "407bf695f72c68912ae6f5e9a38a9be13bcc79f8",
-    "tree": "b342ed721db9be720d8d7a8721a087877b2e37fd",
-    "run": 49771688976,
-    "job": 153331807301,
-    "core": 805,
+    "commit": "2999e5127989d1475beba7c7303b5647f6be48d0",
+    "tree": "1beab6225dbd2fce3c5445bc23eca69f823f63e6",
+    "run": 49798074156,
+    "job": 153422689931,
+    "core": 808,
     "guard": 10,
-    "total": 815,
+    "total": 818,
     "tracked": 127,
     "matched": 127,
     "fail": 0,
@@ -41,21 +41,21 @@
     "skipped": 0,
     "todo": 0,
     "typecheck": "pass",
-    "artifact": 16986800913,
-    "artifactSha256": "a9ccc3a6f271acd36f4121764ae01dfff26b895e1f16c1b0fb0bf92af6383233",
+    "artifact": 16999552470,
+    "artifactSha256": "9bf4347acee8a87619e69efdda5dcc94bd342236956390b07de72d9580df845f",
     "shards": [
       {
-        "job": 153331807301,
+        "job": 153422689931,
         "name": "core-baseline",
-        "core": 719,
+        "core": 720,
         "files": 58,
         "tracked": 127,
         "matched": 127
       },
       {
-        "job": 153331806965,
+        "job": 153422690320,
         "name": "core-retirement",
-        "core": 86,
+        "core": 88,
         "files": 1,
         "tracked": 127,
         "matched": 127
@@ -87,9 +87,9 @@
       ]
     },
     "lastVerified": {
-      "commit": "407bf695f72c68912ae6f5e9a38a9be13bcc79f8",
-      "run": 49771688976,
-      "job": 153331806445,
+      "commit": "2999e5127989d1475beba7c7303b5647f6be48d0",
+      "run": 49798074156,
+      "job": 153422690507,
       "tests": 28,
       "tracked": 21,
       "matched": 21
@@ -119,7 +119,7 @@
       "webkit": 1
     },
     "role": "CORE",
-    "batchKind": "feature"
+    "batchKind": "repair"
   },
   "review": {
     "architecture": "accepted-G05-batch-5-closure-verified",
